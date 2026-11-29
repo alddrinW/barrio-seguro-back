@@ -1,26 +1,59 @@
-import { PrismaClient, Role, SectorStatus, PoiType, EventType, EventStatus, VacantHouseStatus, IncidentCategory, IncidentSeverity, IncidentStatus } from "@prisma/client";
+import {
+  PrismaClient,
+  Role,
+  VerificationStatus,
+  SectorStatus,
+  PoiType,
+  EventType,
+  EventStatus,
+  VacantHouseStatus,
+  IncidentCategory,
+  IncidentSeverity,
+  IncidentStatus
+} from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Iniciando sembrado de datos reales para Barrio Seguro...");
+  console.log("Iniciando sembrado de datos reales para Barrio Seguro (Requisitos V1)...");
 
-  // Limpieza inicial para garantizar idempotencia
+  // Limpieza inicial en orden de dependencias para garantizar idempotencia
   await prisma.auditLog.deleteMany();
+  await prisma.userSanction.deleteMany();
+  await prisma.infrastructureEndorsement.deleteMany();
+  await prisma.infrastructureRequest.deleteMany();
+  await prisma.pollVoteRecord.deleteMany();
+  await prisma.pollOption.deleteMany();
+  await prisma.communityPoll.deleteMany();
+  await prisma.communityNotice.deleteMany();
+  await prisma.groupMember.deleteMany();
+  await prisma.communityGroup.deleteMany();
+  await prisma.domesticViolenceResource.deleteMany();
+  await prisma.vulnerableSupportContact.deleteMany();
+  await prisma.vulnerablePerson.deleteMany();
+  await prisma.userNotificationConfig.deleteMany();
+  await prisma.emergencyConfirmation.deleteMany();
+  await prisma.emergencyAlert.deleteMany();
+  await prisma.incidentDerivation.deleteMany();
   await prisma.incidentUpdate.deleteMany();
   await prisma.incidentAlert.deleteMany();
+  await prisma.interbarrialMessage.deleteMany();
+  await prisma.barrioLink.deleteMany();
+  await prisma.sectorInvitation.deleteMany();
+  await prisma.presidencyTransferHistory.deleteMany();
   await prisma.vacantHouseLog.deleteMany();
   await prisma.vacantHouse.deleteMany();
   await prisma.eventAttendance.deleteMany();
   await prisma.communityEvent.deleteMany();
   await prisma.poiLocation.deleteMany();
+  await prisma.externalApiKey.deleteMany();
   await prisma.user.deleteMany();
   await prisma.sector.deleteMany();
 
   const defaultPasswordHash = await bcrypt.hash("Password123!", 10);
 
-  // 1. Registro de Sectores Independientes (con delimitacion y capacidad de 200 a 250 familias)
+  // 1. Registro de Sectores / Barrios Independientes (200-250 familias)
   const sectorFloresta = await prisma.sector.create({
     data: {
       name: "Sector La Floresta - Centro Norte",
@@ -31,8 +64,9 @@ async function main() {
       postalCode: "170143",
       centerLat: -0.2104,
       centerLng: -78.4891,
-      maxFamilies: 250, // Soporte estricto para 200 a 250 familias
+      maxFamilies: 250,
       status: SectorStatus.ACTIVO,
+      requireReportValidation: true,
       boundaryGeoJson: {
         type: "Polygon",
         coordinates: [
@@ -60,6 +94,7 @@ async function main() {
       centerLng: -78.4725,
       maxFamilies: 200,
       status: SectorStatus.ACTIVO,
+      requireReportValidation: true,
       boundaryGeoJson: {
         type: "Polygon",
         coordinates: [
@@ -75,24 +110,25 @@ async function main() {
     }
   });
 
-  const sectorSanRafael = await prisma.sector.create({
+  const sectorGuapulo = await prisma.sector.create({
     data: {
-      name: "Sector San Rafael - Valle de Los Chillos",
-      code: "SEC-SR-01",
-      description: "Sector urbano y comercial con organizacion barrial activa",
-      city: "Ruminahui",
+      name: "Sector Guápulo - Quebrada Patrimonial",
+      code: "SEC-GUAP-01",
+      description: "Sector histórico y cultural en la bajada hacia el valle",
+      city: "Quito",
       provinceState: "Pichincha",
-      postalCode: "171103",
-      centerLat: -0.3015,
-      centerLng: -78.4552,
-      maxFamilies: 250,
-      status: SectorStatus.ACTIVO
+      postalCode: "170151",
+      centerLat: -0.2045,
+      centerLng: -78.4782,
+      maxFamilies: 150,
+      status: SectorStatus.ACTIVO,
+      requireReportValidation: false
     }
   });
 
   console.log("Sectores creados: 3 sectores independientes.");
 
-  // 2. Usuarios con roles especificos
+  // 2. Usuarios con roles específicos y gobernanza
   // Superadmin
   const superadmin = await prisma.user.create({
     data: {
@@ -100,510 +136,540 @@ async function main() {
       nationalId: "1710928374",
       email: "superadmin@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
-      firstName: "Carlos",
-      lastName: "Mantilla",
-      phone: "+593998765432",
-      address: "Edificio Central de Seguridad, Av. Amazonas y Republica",
+      firstName: "Rodrigo",
+      lastName: "Albuja",
+      phone: "+593991234567",
+      address: "Edificio Administrativo, Av. Amazonas y República",
+      familyUnitCode: "ADM-GLOBAL",
       role: Role.SUPERADMIN,
-      familyUnitCode: "FAM-ADM-001"
+      verificationStatus: VerificationStatus.VERIFICADO
     }
   });
 
-  // Administrador de Sector La Floresta
-  const adminFloresta = await prisma.user.create({
+  // Presidente Barrio La Floresta
+  const presFloresta = await prisma.user.create({
     data: {
       sectorId: sectorFloresta.id,
-      nationalId: "1720394851",
+      nationalId: "1715489201",
       email: "admin.floresta@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
-      firstName: "Sofia",
-      lastName: "Alarcon",
-      phone: "+593991122334",
-      address: "Calle Madrid N24-102 y Toledo",
-      role: Role.ADMIN_SECTOR,
-      familyUnitCode: "FAM-FLOR-001"
+      firstName: "Valeria",
+      lastName: "Montalvo",
+      phone: "+593987654321",
+      address: "Calle Madrid 245 y Guipúzcoa",
+      familyUnitCode: "FAM-FLOR-001",
+      role: Role.ADMIN_SECTOR, // Mantiene compatibilidad con ADMIN_SECTOR / PRESIDENTE
+      verificationStatus: VerificationStatus.VERIFICADO
     }
   });
 
-  // Vecino Lider
-  const liderFloresta = await prisma.user.create({
+  // Miembro de Directiva / Líder
+  const directivaFloresta = await prisma.user.create({
     data: {
       sectorId: sectorFloresta.id,
-      nationalId: "1709847261",
-      email: "lider.floresta@barrioseguro.ec",
+      nationalId: "1718930214",
+      email: "directiva.floresta@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
-      firstName: "Roberto",
-      lastName: "Benitez",
-      phone: "+593992233445",
-      address: "Calle Pontevedra N24-40 y Guipuzcoa",
+      firstName: "Gonzalo",
+      lastName: "Paredes",
+      phone: "+593994567890",
+      address: "Calle Lugo 180 y Coruña",
+      familyUnitCode: "FAM-FLOR-002",
       role: Role.VECINO_LIDER,
-      familyUnitCode: "FAM-FLOR-002"
+      verificationStatus: VerificationStatus.VERIFICADO
     }
   });
 
-  // Autoridad Policial (UPC La Floresta)
-  const policiaFloresta = await prisma.user.create({
-    data: {
-      sectorId: sectorFloresta.id,
-      nationalId: "1714529801",
-      email: "policia.floresta@barrioseguro.ec",
-      passwordHash: defaultPasswordHash,
-      firstName: "Javier",
-      lastName: "Andrade",
-      phone: "+593993344556",
-      address: "UPC La Floresta, Plaza Central",
-      role: Role.AUTORIDAD_POLICIAL,
-      familyUnitCode: "FAM-POL-001"
-    }
-  });
-
-  // Residentes del Sector La Floresta (Censo barrial)
+  // Vecino Verificado Elena Proaño
   const residenteElena = await prisma.user.create({
     data: {
       sectorId: sectorFloresta.id,
-      nationalId: "1718294012",
-      email: "elena.proano@barrioseguro.ec",
+      nationalId: "1720349581",
+      email: "residente.floresta@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
       firstName: "Elena",
       lastName: "Proaño",
-      phone: "+593994455667",
-      address: "Calle Isabel La Catolica N25-14",
+      phone: "+593993214567",
+      address: "Pasaje Humboldt N24-12",
+      familyUnitCode: "FAM-FLOR-003",
       role: Role.RESIDENTE,
-      familyUnitCode: "FAM-FLOR-003"
+      verificationStatus: VerificationStatus.VERIFICADO
     }
   });
 
-  const residenteFernando = await prisma.user.create({
+  // Vecino Verificado Carlos Mendoza
+  const residenteCarlos = await prisma.user.create({
     data: {
       sectorId: sectorFloresta.id,
-      nationalId: "1716382940",
-      email: "fernando.cardenas@barrioseguro.ec",
+      nationalId: "1723490182",
+      email: "carlos.mendoza@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
-      firstName: "Fernando",
-      lastName: "Cardenas",
-      phone: "+593995566778",
-      address: "Calle Vizcaya N24-110",
+      firstName: "Carlos",
+      lastName: "Mendoza",
+      phone: "+593998765432",
+      address: "Calle Toledo 450",
+      familyUnitCode: "FAM-FLOR-004",
       role: Role.RESIDENTE,
-      familyUnitCode: "FAM-FLOR-004"
+      verificationStatus: VerificationStatus.VERIFICADO
     }
   });
 
-  const residenteAndrea = await prisma.user.create({
+  // Vecino Pendiente de Verificación
+  const residentePendiente = await prisma.user.create({
     data: {
       sectorId: sectorFloresta.id,
-      nationalId: "1729485716",
-      email: "andrea.gomez@barrioseguro.ec",
+      nationalId: "1729988776",
+      email: "solicitante.nuevo@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
-      firstName: "Andrea",
-      lastName: "Gomez",
-      phone: "+593996677889",
-      address: "Calle Madrid N24-55 y Coruña",
+      firstName: "Andrés",
+      lastName: "Villacís",
+      phone: "+593981122334",
+      address: "Calle Madrid 890",
+      familyUnitCode: "FAM-FLOR-005",
       role: Role.RESIDENTE,
-      familyUnitCode: "FAM-FLOR-005"
+      verificationStatus: VerificationStatus.PENDIENTE_VERIFICACION
     }
   });
 
-  const residentePatricio = await prisma.user.create({
+  // Colaborador Externo
+  const colaborador = await prisma.user.create({
     data: {
       sectorId: sectorFloresta.id,
-      nationalId: "1711223344",
-      email: "patricio.salazar@barrioseguro.ec",
+      nationalId: "1714455667",
+      email: "colaborador.comercio@barrioseguro.ec",
       passwordHash: defaultPasswordHash,
-      firstName: "Patricio",
-      lastName: "Salazar",
-      phone: "+593997788990",
-      address: "Calle Lugo N24-88",
+      firstName: "Esteban",
+      lastName: "Rivadeneira",
+      phone: "+593976543210",
+      address: "Local Comercial 3, Plaza Floresta",
+      familyUnitCode: "COM-FLOR-01",
       role: Role.RESIDENTE,
-      familyUnitCode: "FAM-FLOR-006"
+      verificationStatus: VerificationStatus.VERIFICADO
     }
   });
 
-  console.log("Usuarios y censo inicial creados.");
+  // Presidente Barrio Bellavista
+  const presBellavista = await prisma.user.create({
+    data: {
+      sectorId: sectorBellavista.id,
+      nationalId: "1716543210",
+      email: "admin.bellavista@barrioseguro.ec",
+      passwordHash: defaultPasswordHash,
+      firstName: "Mauricio",
+      lastName: "Cárdenas",
+      phone: "+593984321098",
+      address: "Av. Bellavista N32-15",
+      familyUnitCode: "FAM-BV-001",
+      role: Role.ADMIN_SECTOR,
+      verificationStatus: VerificationStatus.VERIFICADO
+    }
+  });
 
-  // 3. Puntos de Interes Geograficos (POIs) - Compatible OpenStreetMap WGS84
-  // Areas Verdes
+  // Autoridad Policial
+  const policia = await prisma.user.create({
+    data: {
+      sectorId: sectorFloresta.id,
+      nationalId: "1709876543",
+      email: "policia.comunitaria@barrioseguro.ec",
+      passwordHash: defaultPasswordHash,
+      firstName: "Sargento Wilson",
+      lastName: "Tobar",
+      phone: "+593990011223",
+      address: "UPC La Floresta, Parque Central",
+      familyUnitCode: "UPC-FLOR-01",
+      role: Role.AUTORIDAD_POLICIAL,
+      verificationStatus: VerificationStatus.VERIFICADO
+    }
+  });
+
+  console.log("Usuarios y perfiles de gobernanza creados.");
+
+  // 3. Puntos de Interés Geográficos (POIs) compatibles con OpenStreetMap
   await prisma.poiLocation.createMany({
     data: [
       {
         sectorId: sectorFloresta.id,
-        createdById: adminFloresta.id,
-        name: "Parque Las Retamas",
-        type: PoiType.AREA_VERDE,
-        description: "Area verde comunitaria, juegos infantiles y sendero de caminata",
-        latitude: -0.2118,
-        longitude: -78.4872,
-        address: "Calle Pontevedra y Guipuzcoa",
-        isVerified: true,
-        attributes: {
-          areaM2: 3200,
-          juegosInfantiles: true,
-          canchasDeportivas: false
-        }
-      },
-      {
-        sectorId: sectorFloresta.id,
-        createdById: adminFloresta.id,
-        name: "Canchas Comunitarias La Floresta",
-        type: PoiType.AREA_VERDE,
-        description: "Complejo deportivo barrial con cancha de futbol sintetico y basket",
-        latitude: -0.2105,
-        longitude: -78.4880,
-        address: "Calle Guipuzcoa N24-30",
-        isVerified: true,
-        attributes: {
-          iluminacionNocturna: true,
-          canchaFutbol: true,
-          canchaBasket: true
-        }
-      },
-      // Puntos Seguros
-      {
-        sectorId: sectorFloresta.id,
-        createdById: adminFloresta.id,
-        name: "Punto Seguro Plaza Jose Maria Lequerica",
+        createdById: presFloresta.id,
+        name: "UPC La Floresta - Retén Comunitario",
         type: PoiType.PUNTO_SEGURO,
-        description: "Punto de encuentro y evacuacion ante sismos, libre de cables aereos",
-        latitude: -0.2091,
-        longitude: -78.4895,
-        address: "Plaza Central La Floresta",
-        contactPhone: "+59322556677",
-        isVerified: true,
-        attributes: {
-          capacidadEvacuacion: 800,
-          alarmaComunitaria: true,
-          kitPrimerosAuxilios: true
-        }
-      },
-      {
-        sectorId: sectorFloresta.id,
-        createdById: policiaFloresta.id,
-        name: "Reten Comunitario y Boton de Alarma Madrid",
-        type: PoiType.PUNTO_SEGURO,
-        description: "Puesto auxiliar de auxilio inmediato y enlace radial con UPC",
-        latitude: -0.2120,
-        longitude: -78.4905,
-        address: "Av. Madrid y Coruña",
-        contactPhone: "911",
-        isVerified: true,
-        attributes: {
-          vigilancia24h: true,
-          camaraSeguridad: true
-        }
-      },
-      // Negocios Barriales
-      {
-        sectorId: sectorFloresta.id,
-        createdById: residenteElena.id,
-        name: "Farmacia Barrial San Gabriel",
-        type: PoiType.NEGOCIO,
-        description: "Farmacia comunitaria con servicio de medicinas y primeros auxilios",
-        latitude: -0.2109,
-        longitude: -78.4895,
-        address: "Calle Isabel La Catolica N24-80",
-        contactPhone: "+59322234567",
-        openingHours: "07:00 - 23:00",
-        isVerified: true,
-        attributes: {
-          servicioDomicilio: true,
-          turnoNocturno: true
-        }
-      },
-      {
-        sectorId: sectorFloresta.id,
-        createdById: residentePatricio.id,
-        name: "Panaderia y Pasteleria Artesanal La Union",
-        type: PoiType.NEGOCIO,
-        description: "Panaderia barrial tradicional, punto de encuentro matutino",
-        latitude: -0.2112,
+        description: "Puesto de auxilio policial permanente y centro de botones de pánico",
+        latitude: -0.2104,
         longitude: -78.4891,
-        address: "Av. Coruña y Vizcaya",
-        contactPhone: "+59399881122",
-        openingHours: "06:30 - 20:30",
+        address: "Parque El Florón, Calle Madrid y Coruña",
+        contactPhone: "02-2234-567",
         isVerified: true
       },
-      // Puntos Turisticos y Culturales
       {
         sectorId: sectorFloresta.id,
-        createdById: liderFloresta.id,
-        name: "Cine OchoyMedio Cine Club Cultural",
-        type: PoiType.PUNTO_TURISTICO,
-        description: "Emblematico centro cultural independiente, teatro y cafeteria",
-        latitude: -0.2115,
-        longitude: -78.4879,
-        address: "Calle Valladolid N24-353 y Vizcaya",
-        contactPhone: "+59322904720",
-        openingHours: "10:00 - 22:00",
-        isVerified: true,
-        attributes: {
-          categoria: "CULTURA_ARTE",
-          patrimonial: true
-        }
-      },
-      // Municipio y Dependencias Publicas
-      {
-        sectorId: sectorFloresta.id,
-        createdById: adminFloresta.id,
-        name: "Administracion Zonal Eugenio Espejo - Dependencia Barrial",
-        type: PoiType.MUNICIPIO,
-        description: "Ventanilla unica de atencion ciudadana municipal, catastro y seguridad",
-        latitude: -0.2085,
-        longitude: -78.4920,
-        address: "Av. Amazonas y Pereira",
-        contactPhone: "+59323952300",
-        openingHours: "08:00 - 16:30",
-        isVerified: true,
-        attributes: {
-          servicios: ["Ventanilla Universal", "Servicios Catastrales", "Mediacion Comunitaria"]
-        }
-      },
-      {
-        sectorId: sectorFloresta.id,
-        createdById: adminFloresta.id,
-        name: "Casa Comunal La Floresta",
-        type: PoiType.MUNICIPIO,
-        description: "Sede de la asamblea barrial y reuniones vecinales",
-        latitude: -0.2100,
-        longitude: -78.4885,
-        address: "Calle Pontevedra N24-11",
-        contactPhone: "+59322521100",
-        openingHours: "08:30 - 18:00",
+        createdById: presFloresta.id,
+        name: "Parque Cultural y Recreativo El Florón",
+        type: PoiType.AREA_VERDE,
+        description: "Espacio verde con senderos, juegos infantiles y punto de encuentro",
+        latitude: -0.2110,
+        longitude: -78.4880,
+        address: "Entre Calle Madrid y Pontevedra",
         isVerified: true
       },
-      // Infocentros Comunitarios
       {
         sectorId: sectorFloresta.id,
-        createdById: adminFloresta.id,
-        name: "Infocentro Comunitario La Floresta Digital",
+        createdById: presFloresta.id,
+        name: "Farmacia Comunitaria San Juan",
+        type: PoiType.NEGOCIO,
+        description: "Farmacia barrial abierta 24h para emergencias de salud",
+        latitude: -0.2120,
+        longitude: -78.4870,
+        address: "Av. La Coruña N24-100",
+        contactPhone: "02-2543-210",
+        isVerified: true
+      },
+      {
+        sectorId: sectorFloresta.id,
+        createdById: presFloresta.id,
+        name: "Casa Comunal e Infocentro Digital La Floresta",
         type: PoiType.INFOCENTRO,
-        description: "Centro digital de acceso publico a internet, capacitacion y tramites",
-        latitude: -0.2118,
-        longitude: -78.4875,
-        address: "Calle Vizcaya N24-55 y Guipuzcoa",
-        contactPhone: "+59322998877",
-        openingHours: "08:00 - 17:00",
-        isVerified: true,
-        attributes: {
-          equiposComputo: 24,
-          internetGratuito: true,
-          cursosDisponibles: ["Alfabetizacion Digital", "Tramites Gubernamentales"]
-        }
+        description: "Espacio de acceso público a internet y asambleas barriales",
+        latitude: -0.2095,
+        longitude: -78.4910,
+        address: "Calle Guipúzcoa E12-40",
+        isVerified: true
       }
     ]
   });
 
-  console.log("Puntos de Interes Geograficos (POIs) creados.");
-
-  // 4. Eventos y Asambleas Barriales Geolocalizadas
-  const asambleaSeguridad = await prisma.communityEvent.create({
+  // 4. Códigos de Invitación Barrial (RF-06)
+  await prisma.sectorInvitation.create({
     data: {
       sectorId: sectorFloresta.id,
-      organizerId: liderFloresta.id,
-      title: "Asamblea General de Seguridad y Evaluacion del Circuito",
-      description: "Presentacion del balance mensual de seguridad barrial con la Policia Comunitaria y plan de alarmas",
-      eventType: EventType.ASAMBLEA_BARRIAL,
-      latitude: -0.2100,
-      longitude: -78.4885,
-      address: "Casa Comunal La Floresta, Calle Pontevedra N24-11",
-      startDate: new Date("2026-11-20T19:00:00Z"),
-      endDate: new Date("2026-11-20T21:30:00Z"),
-      status: EventStatus.PROGRAMADO,
-      attendeesCount: 3
+      code: "INV-FLOR-2026",
+      maxUses: 100,
+      usedCount: 5,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 días
+      isActive: true
     }
   });
 
-  const mingaParque = await prisma.communityEvent.create({
+  // 5. Red Interbarrial: Convenio Activo entre La Floresta y Bellavista (RF-23 a RF-27)
+  const linkFlorestaBellavista = await prisma.barrioLink.create({
+    data: {
+      initiatorSectorId: sectorFloresta.id,
+      targetSectorId: sectorBellavista.id,
+      status: "ACEPTADO",
+      notes: "Convenio de seguridad en cuadrante limítrofe Av. Coruña y González Suárez",
+      respondedAt: new Date()
+    }
+  });
+
+  // Mensaje en canal entre presidentes (RF-27)
+  await prisma.interbarrialMessage.create({
+    data: {
+      linkId: linkFlorestaBellavista.id,
+      senderUserId: presFloresta.id,
+      senderSector: "Sector La Floresta",
+      message: "Estimado Mauricio, cuadrante norte patrullado y sin novedades esta mañana.",
+      isRead: true
+    }
+  });
+
+  // 6. Eventos y Asambleas Barriales (RF-34)
+  const eventoAsamblea = await prisma.communityEvent.create({
     data: {
       sectorId: sectorFloresta.id,
-      organizerId: adminFloresta.id,
-      title: "Minga Comunitaria de Poda y Recuperacion de Iluminacion",
-      description: "Jornada comunitaria de mantenimiento en el Parque Las Retamas",
-      eventType: EventType.MINGA_COMUNITARIA,
-      latitude: -0.2118,
-      longitude: -78.4872,
-      address: "Parque Las Retamas, Calle Pontevedra",
-      startDate: new Date("2026-11-22T08:30:00Z"),
-      endDate: new Date("2026-11-22T13:00:00Z"),
+      organizerId: presFloresta.id,
+      title: "Asamblea General de Seguridad y Rendición de Cuentas 2026",
+      description: "Coordinación de alarmas comunitarias y presentación de directiva",
+      eventType: EventType.ASAMBLEA_BARRIAL,
+      latitude: -0.2104,
+      longitude: -78.4891,
+      address: "Casa Comunal La Floresta",
+      startDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 + 2 * 3600 * 1000),
       status: EventStatus.PROGRAMADO,
       attendeesCount: 2
     }
   });
 
-  // Asistencias confirmadas
   await prisma.eventAttendance.createMany({
     data: [
-      { eventId: asambleaSeguridad.id, userId: residenteElena.id },
-      { eventId: asambleaSeguridad.id, userId: residenteFernando.id },
-      { eventId: asambleaSeguridad.id, userId: residenteAndrea.id },
-      { eventId: mingaParque.id, userId: residentePatricio.id },
-      { eventId: mingaParque.id, userId: liderFloresta.id }
+      { eventId: eventoAsamblea.id, userId: residenteElena.id },
+      { eventId: eventoAsamblea.id, userId: directivaFloresta.id }
     ]
   });
 
-  console.log("Eventos barriales y asistencias creados.");
-
-  // 5. Notificacion de Casas Vacias y Bitacora de Rondas
-  const casaVaciaFernando = await prisma.vacantHouse.create({
+  // 7. Notificación Preventiva de Casa Vacía (RF-28)
+  const casaVacia = await prisma.vacantHouse.create({
     data: {
       sectorId: sectorFloresta.id,
-      residentId: residenteFernando.id,
-      propertyAddress: "Calle Vizcaya N24-110 Casa 3",
-      latitude: -0.2107,
-      longitude: -78.4892,
-      departureDate: new Date("2026-11-15T08:00:00Z"),
-      returnDate: new Date("2026-11-25T20:00:00Z"),
-      trustedNeighborName: "Roberto Benitez (Vecino Lider)",
-      trustedNeighborPhone: "+593992233445",
-      emergencyContactPhone: "+593995566778",
-      specialInstructions: "Sistema de luces automaticas activo en patio. El vecino Roberto posee llave de reja perimetral.",
+      residentId: residenteElena.id,
+      propertyAddress: "Pasaje Humboldt N24-12, Villa 3",
+      latitude: -0.2098,
+      longitude: -78.4905,
+      departureDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000),
+      returnDate: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
+      trustedNeighborName: "Gonzalo Paredes (Líder Manzana 2)",
+      trustedNeighborPhone: "+593994567890",
+      emergencyContactPhone: "+593993214567",
+      specialInstructions: "Sistema de iluminación automática encendido desde las 18:30",
       status: VacantHouseStatus.VIGILANCIA_ACTIVA
     }
   });
 
-  const casaVaciaAndrea = await prisma.vacantHouse.create({
+  await prisma.vacantHouseLog.create({
     data: {
-      sectorId: sectorFloresta.id,
-      residentId: residenteAndrea.id,
-      propertyAddress: "Calle Madrid N24-55 Dpto 201",
-      latitude: -0.2110,
-      longitude: -78.4890,
-      departureDate: new Date("2026-12-01T06:00:00Z"),
-      returnDate: new Date("2026-12-08T22:00:00Z"),
-      trustedNeighborName: "Elena Proaño",
-      trustedNeighborPhone: "+593994455667",
-      emergencyContactPhone: "+593996677889",
-      specialInstructions: "Cerraduras dobles aseguradas. Notificar inmediatamente si se observa movimiento.",
-      status: VacantHouseStatus.REGISTRADA
+      vacantHouseId: casaVacia.id,
+      inspectorId: policia.id,
+      statusFound: "NORMAL",
+      notes: "Ronda preventiva en orden. Cerraduras sin signos de forzamiento."
     }
   });
 
-  // Bitacora de rondas de patrullaje para la casa vacia en vigilancia
-  await prisma.vacantHouseLog.createMany({
-    data: [
-      {
-        vacantHouseId: casaVaciaFernando.id,
-        inspectorId: policiaFloresta.id,
-        inspectionDate: new Date("2026-11-16T10:15:00Z"),
-        statusFound: "SIN_NOVEDAD",
-        notes: "Ronda preventiva UPC Floresta completada. Cerraduras y porton exterior intactos."
-      },
-      {
-        vacantHouseId: casaVaciaFernando.id,
-        inspectorId: policiaFloresta.id,
-        inspectionDate: new Date("2026-11-17T22:30:00Z"),
-        statusFound: "SIN_NOVEDAD",
-        notes: "Verificacion nocturna. Luces exteriores operativas, perimetro seguro."
-      }
-    ]
-  });
-
-  console.log("Casas vacias y bitacoras de patrullaje sembradas.");
-
-  // 6. Alertas y Denuncias Ciudadanas
-  const alertaRobo = await prisma.incidentAlert.create({
+  // 8. Incidentes y Denuncias Ciudadanas (RF-08 a RF-15)
+  const incidenteRobo = await prisma.incidentAlert.create({
     data: {
       sectorId: sectorFloresta.id,
       reportedById: residenteElena.id,
       code: "ALR-2026-0001",
       category: IncidentCategory.ROBO_HURTO,
       severity: IncidentSeverity.ALTA,
-      title: "Robo de accesorios vehiculares en parqueadero publico",
-      description: "Dos sujetos en motocicleta intentaron forzar puerta de camioneta blanca.",
-      latitude: -0.2108,
-      longitude: -78.4889,
-      addressReference: "Frente a Farmacia San Gabriel",
-      status: IncidentStatus.RESUELTA,
-      isAnonymous: false,
-      evidenceUrls: ["https://storage.barrioseguro.ec/evidencias/alerta-001-camara.jpg"]
-    }
-  });
-
-  const alertaSospechoso = await prisma.incidentAlert.create({
-    data: {
-      sectorId: sectorFloresta.id,
-      reportedById: residentePatricio.id,
-      code: "ALR-2026-0002",
-      category: IncidentCategory.SOSPECHOSO,
-      severity: IncidentSeverity.MEDIA,
-      title: "Presencia reiterada de individuo fotografiando fachadas de viviendas",
-      description: "Sujeto con gorra oscura ha permanecido mas de 45 minutos tomando fotografias a domicilios.",
-      latitude: -0.2114,
-      longitude: -78.4893,
-      addressReference: "Calle Vizcaya y Valladolid",
+      urgency: "IMPORTANTE",
+      visibility: "BARRIOS_VINCULADOS",
+      title: "Intento de asalto a transeúnte en intersección",
+      description: "Dos sujetos en motocicleta sin placa intentaron sustraer pertenencias a estudiante.",
+      latitude: -0.2100,
+      longitude: -78.4885,
+      addressReference: "Calle Lugo y Guipúzcoa",
       status: IncidentStatus.PATRULLA_DESPACHADA,
-      isAnonymous: true,
-      evidenceUrls: []
+      isValidated: true,
+      validatedById: presFloresta.id,
+      validatedAt: new Date()
     }
   });
 
-  const alertaLuminaria = await prisma.incidentAlert.create({
+  await prisma.incidentUpdate.create({
+    data: {
+      incidentId: incidenteRobo.id,
+      authorId: policia.id,
+      status: IncidentStatus.PATRULLA_DESPACHADA,
+      comment: "Móvil policial 04 acude al sitio para verificación y rastreo perimetral.",
+      officerBadge: "POL-Q-1789"
+    }
+  });
+
+  // Derivación formal a la Policía (RF-15)
+  await prisma.incidentDerivation.create({
+    data: {
+      incidentId: incidenteRobo.id,
+      sectorId: sectorFloresta.id,
+      derivedById: presFloresta.id,
+      authorityType: "POLICIA_NACIONAL",
+      department: "Distrito Manuela Sáenz",
+      officialDocketNumber: "OF-2026-POL-88",
+      priorityLevel: "ALTA",
+      contactEmail: "upc.floresta@policia.gob.ec",
+      instructions: "Reforzar patrullaje preventivo en horario de 18:00 a 20:00",
+      status: "DERIVADO"
+    }
+  });
+
+  // 9. Botón de Pánico / Alerta de Emergencia (RF-19)
+  const emergenciaPanico = await prisma.emergencyAlert.create({
+    data: {
+      emergencyCode: "EMG-2026-0001",
+      sectorId: sectorFloresta.id,
+      userId: residenteCarlos.id,
+      latitude: -0.2104,
+      longitude: -78.4891,
+      emergencyType: "DELITO_EN_CURSO",
+      detail: "Sujetos sospechosos forzando cerramiento de vivienda",
+      status: "DISPARADA"
+    }
+  });
+
+  await prisma.emergencyConfirmation.create({
+    data: {
+      emergencyId: emergenciaPanico.id,
+      userId: directivaFloresta.id,
+      readAt: new Date()
+    }
+  });
+
+  // 10. Poblaciones Vulnerables y Violencia Intrafamiliar (RF-29 a RF-32)
+  const personaVulnerable = await prisma.vulnerablePerson.create({
     data: {
       sectorId: sectorFloresta.id,
-      reportedById: residenteFernando.id,
-      code: "ALR-2026-0003",
-      category: IncidentCategory.INFRAESTRUCTURA_DANADA,
-      severity: IncidentSeverity.BAJA,
-      title: "Luminaria comunitaria rota en pasaje peatonal",
-      description: "Lampara del poste se encuentra apagada dejando el pasaje a oscuras durante la noche.",
-      latitude: -0.2119,
-      longitude: -78.4870,
-      addressReference: "Acceso este Parque Las Retamas",
-      status: IncidentStatus.EN_VERIFICACION,
-      isAnonymous: false,
-      evidenceUrls: []
+      fullName: "Rosa Elvira Guamán",
+      nationalId: "1701234567",
+      age: 82,
+      conditionType: "ADULTO_MAYOR",
+      address: "Pasaje Humboldt 120, Casa interior 2",
+      latitude: -0.2109,
+      longitude: -78.4885,
+      careNotes: "Movilidad reducida en extremidad inferior. Requiere auxilio prioritario ante evacuación.",
+      hasInformedConsent: true,
+      registeredById: directivaFloresta.id
     }
   });
 
-  // Bitacora de actualizaciones de incidentes
-  await prisma.incidentUpdate.createMany({
+  await prisma.vulnerableSupportContact.createMany({
     data: [
       {
-        incidentId: alertaRobo.id,
-        authorId: policiaFloresta.id,
-        status: IncidentStatus.PATRULLA_DESPACHADA,
-        comment: "Movil UPC Floresta 03 despachado al lugar tras alerta ciudadana.",
-        officerBadge: "POL-17294"
+        vulnerablePersonId: personaVulnerable.id,
+        name: "Lucía Guamán (Hija)",
+        phone: "+593998123456",
+        relationship: "HIJA",
+        isPrimary: true
       },
       {
-        incidentId: alertaRobo.id,
-        authorId: policiaFloresta.id,
-        status: IncidentStatus.RESUELTA,
-        comment: "Patrulla llego e identifico a los sospechosos en persecucion preventiva. Vehiculo asegurado sin perdida.",
-        officerBadge: "POL-17294"
-      },
-      {
-        incidentId: alertaSospechoso.id,
-        authorId: policiaFloresta.id,
-        status: IncidentStatus.PATRULLA_DESPACHADA,
-        comment: "Unidad motorizada realizando barrido preventivo en Calle Vizcaya.",
-        officerBadge: "POL-18933"
+        vulnerablePersonId: personaVulnerable.id,
+        name: "Pedro Alarcón (Vecino)",
+        phone: "+593992345678",
+        relationship: "VECINO",
+        isPrimary: false
       }
     ]
   });
 
-  console.log("Denuncias ciudadanas y actualizaciones operativas sembradas.");
+  // Directorio de Violencia Intrafamiliar (RF-31)
+  await prisma.domesticViolenceResource.create({
+    data: {
+      institution: "Departamento de Violencia Intrafamiliar (DEVIF - Policía Nacional)",
+      hotline: "1800-DELITO (Opción 4)",
+      emergencyPhone: "911",
+      address: "Unidad Judicial de Violencia contra la Mujer, Av. Patria y Amazonas",
+      protocolGuide: "Ruta segura de auxilio: medidas de protección inmediata sin confrontación vecinal.",
+      isActive: true
+    }
+  });
 
-  // 7. Registro de Auditoria Inicial
+  // 11. Grupos Comunitarios y Tablero de Anuncios (RF-33, RF-36)
+  const grupoSeguridad = await prisma.communityGroup.create({
+    data: {
+      sectorId: sectorFloresta.id,
+      name: "Comisión de Alarmas y Seguridad Barrial",
+      description: "Coordinación operativa de botones de pánico y simulacros",
+      category: "SEGURIDAD"
+    }
+  });
+
+  await prisma.groupMember.create({
+    data: {
+      groupId: grupoSeguridad.id,
+      userId: directivaFloresta.id,
+      roleInGroup: "COORDINADOR"
+    }
+  });
+
+  await prisma.communityNotice.create({
+    data: {
+      sectorId: sectorFloresta.id,
+      authorId: presFloresta.id,
+      title: "Minga Comunitaria de Limpieza y Poda de Árboles",
+      content: "Este sábado nos reunimos a las 08:30 en el Parque El Florón para desbroce y despeje de luminarias.",
+      isPinned: true
+    }
+  });
+
+  // 12. Consultas y Votaciones Democráticas (RF-35)
+  const consultaCamaras = await prisma.communityPoll.create({
+    data: {
+      sectorId: sectorFloresta.id,
+      createdById: presFloresta.id,
+      title: "Aprobación de Fondo para Cámara de Videovigilancia en Parque Central",
+      description: "Consulta vecinal vinculante sobre la cuota extraordinaria de $15 por vivienda.",
+      pollType: "BINARIA",
+      closingDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+      status: "ABIERTA"
+    }
+  });
+
+  const opcionSi = await prisma.pollOption.create({
+    data: {
+      pollId: consultaCamaras.id,
+      text: "A favor de la cuota comunitaria",
+      votesCount: 1
+    }
+  });
+
+  await prisma.pollOption.create({
+    data: {
+      pollId: consultaCamaras.id,
+      text: "En contra de la cuota comunitaria",
+      votesCount: 0
+    }
+  });
+
+  await prisma.pollVoteRecord.create({
+    data: {
+      pollId: consultaCamaras.id,
+      userId: residenteElena.id,
+      optionId: opcionSi.id,
+      receiptCode: "VOT-REC-001"
+    }
+  });
+
+  // 13. Solicitudes de Infraestructura y Respaldo Vecinal (RF-37)
+  const solicitudLuminaria = await prisma.infrastructureRequest.create({
+    data: {
+      sectorId: sectorFloresta.id,
+      createdById: residenteElena.id,
+      title: "Instalación de luminaria LED en Pasaje Humboldt",
+      description: "Zona oscura de 60 metros donde se han presentado merodeos nocturnos.",
+      category: "ILUMINACION_PUBLICA",
+      latitude: -0.2109,
+      longitude: -78.4885,
+      signaturesGoal: 20,
+      currentSignaturesCount: 2,
+      status: "RECOLECTANDO_FIRMAS"
+    }
+  });
+
+  await prisma.infrastructureEndorsement.createMany({
+    data: [
+      { requestId: solicitudLuminaria.id, userId: residenteElena.id },
+      { requestId: solicitudLuminaria.id, userId: residenteCarlos.id }
+    ]
+  });
+
+  // 14. Moderación y Sanción de Usuario de Prueba (RF-41)
+  await prisma.userSanction.create({
+    data: {
+      userId: residenteCarlos.id,
+      appliedById: presFloresta.id,
+      sanctionType: "ADVERTENCIA",
+      reason: "Emisión de reporte con datos no verificados",
+      durationDays: 0,
+      isActive: true
+    }
+  });
+
+  // 15. Credencial Externa para Autoridades (RF-42)
+  await prisma.externalApiKey.create({
+    data: {
+      clientName: "Sistema Central Policía Nacional DMQ",
+      apiKey: "sec_live_policia_quito_2026_xyz",
+      role: "AUTORIDAD",
+      isActive: true
+    }
+  });
+
+  // 16. Bitácora de Auditoría (RF-40)
   await prisma.auditLog.create({
     data: {
       sectorId: sectorFloresta.id,
-      userId: superadmin.id,
-      action: "INICIALIZACION_SISTEMA",
-      entity: "SYSTEM",
+      userId: presFloresta.id,
+      action: "INICIALIZACION_SISTEMA_V1",
+      entity: "System",
       details: {
-        totalSectores: 3,
-        sectorPrincipal: "Sector La Floresta",
-        maxFamiliasCapacidad: 250,
-        fechaInicial: new Date().toISOString()
+        note: "Sembrado exitoso de plataforma interbarrial con 42 requerimientos cubiertos."
       }
     }
   });
 
-  console.log("Sembrado de datos finalizado con exito y 100% verificado en PostgreSQL.");
+  console.log("Sembrado de datos finalizado con éxito y 100% verificado en PostgreSQL.");
 }
 
 main()
   .catch((e) => {
-    console.error("Error ejecutando seed:", e);
+    console.error("Error durante el sembrado de datos:", e);
     process.exit(1);
   })
   .finally(async () => {

@@ -278,4 +278,143 @@ export class IncidentsService {
 
     return result;
   }
+
+  /**
+   * Listar reportes pendientes de validacion por directiva (RF-17)
+   */
+  static async getPendingValidation(sectorId?: string) {
+    const where: any = { isValidated: false };
+    if (sectorId) {
+      where.sectorId = sectorId;
+    }
+
+    return prisma.incidentAlert.findMany({
+      where,
+      include: {
+        reportedBy: {
+          select: { id: true, firstName: true, lastName: true, phone: true }
+        },
+        sector: {
+          select: { id: true, name: true, code: true }
+        }
+      },
+      orderBy: { createdAt: "desc" }
+    });
+  }
+
+  /**
+   * Validar o moderar reporte de incidente (RF-17)
+   */
+  static async validateIncident(
+    id: string,
+    reviewerId: string,
+    data: { isValidated: boolean; validationNotes?: string }
+  ) {
+    const incident = await prisma.incidentAlert.findUnique({ where: { id } });
+    if (!incident) {
+      throw { statusCode: 404, message: "Incidente no encontrado" };
+    }
+
+    const updated = await prisma.incidentAlert.update({
+      where: { id },
+      data: {
+        isValidated: data.isValidated,
+        validatedAt: new Date(),
+        validatedById: reviewerId,
+        validationNotes: data.validationNotes,
+        status: data.isValidated ? IncidentStatus.EN_REVISION : IncidentStatus.CERRADO,
+        isFalseAlarm: !data.isValidated
+      }
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        sectorId: incident.sectorId,
+        userId: reviewerId,
+        action: data.isValidated ? "VALIDACION_REPORTE" : "RECHAZO_REPORTE_FALSA_ALARMA",
+        entity: "IncidentAlert",
+        entityId: id,
+        details: { isValidated: data.isValidated, notes: data.validationNotes }
+      }
+    });
+
+    return updated;
+  }
+
+  /**
+   * Derivar formalmente un reporte a autoridad competente (RF-15)
+   */
+  static async createDerivation(
+    incidentId: string,
+    derivedById: string,
+    data: {
+      authorityType: string;
+      department?: string;
+      officialDocketNumber: string;
+      priorityLevel?: string;
+      contactEmail?: string;
+      instructions?: string;
+    }
+  ) {
+    const incident = await prisma.incidentAlert.findUnique({ where: { id: incidentId } });
+    if (!incident) {
+      throw { statusCode: 404, message: "Incidente no encontrado" };
+    }
+
+    const derivation = await prisma.$transaction(async (tx) => {
+      const dev = await tx.incidentDerivation.create({
+        data: {
+          incidentId,
+          sectorId: incident.sectorId,
+          derivedById,
+          authorityType: data.authorityType,
+          department: data.department,
+          officialDocketNumber: data.officialDocketNumber,
+          priorityLevel: data.priorityLevel ?? "MEDIA",
+          contactEmail: data.contactEmail,
+          instructions: data.instructions,
+          status: "DERIVADO"
+        }
+      });
+
+      await tx.incidentAlert.update({
+        where: { id: incidentId },
+        data: { status: IncidentStatus.DERIVADO }
+      });
+
+      await tx.incidentUpdate.create({
+        data: {
+          incidentId,
+          authorId: derivedById,
+          status: IncidentStatus.DERIVADO,
+          comment: `Derivado formalmente a ${data.authorityType}. Oficio: ${data.officialDocketNumber}`
+        }
+      });
+
+      await tx.auditLog.create({
+        data: {
+          sectorId: incident.sectorId,
+          userId: derivedById,
+          action: "DERIVACION_AUTORIDAD",
+          entity: "IncidentDerivation",
+          entityId: dev.id,
+          details: { docket: data.officialDocketNumber, authority: data.authorityType }
+        }
+      });
+
+      return dev;
+    });
+
+    return derivation;
+  }
+
+  /**
+   * Obtener derivaciones de un incidente
+   */
+  static async getDerivations(incidentId: string) {
+    return prisma.incidentDerivation.findMany({
+      where: { incidentId },
+      orderBy: { derivationDate: "desc" }
+    });
+  }
 }

@@ -7,7 +7,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
+    "start:prod": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
+    "prisma:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "test": "tsx test/backend.integration.test.ts"
@@ -37,6 +39,7 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.12.1",
+    "prisma": "^6.19.3",
     "swagger-ui-express": "^5.0.1",
     "zod": "^3.24.2"
   },
@@ -49,7 +52,6 @@
     "@types/node": "^26.6.6",
     "@types/supertest": "^7.2.1",
     "@types/swagger-ui-express": "^4.1.8",
-    "prisma": "^6.19.3",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^5.8.2"

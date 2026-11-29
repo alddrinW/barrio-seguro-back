@@ -13,6 +13,19 @@ enum Role {
   VECINO_LIDER
   RESIDENTE
   AUTORIDAD_POLICIAL
+  PRESIDENTE
+  DIRECTIVA
+  VECINO_VERIFICADO
+  COLABORADOR_EXTERNO
+  AUTORIDAD
+}
+
+enum VerificationStatus {
+  PENDIENTE_VERIFICACION
+  VERIFICADO
+  RECHAZADO
+  SUSPENDIDO
+  BLOQUEADO
 }
 
 enum SectorStatus {
@@ -60,6 +73,11 @@ enum IncidentCategory {
   INFRAESTRUCTURA_DANADA
   ACCIDENTE_TRANSITO
   EMERGENCIA_MEDICA
+  SEGURIDAD
+  VIALIDAD
+  SERVICIOS
+  CONVIVENCIA
+  EMERGENCIA
   OTRO
 }
 
@@ -68,70 +86,159 @@ enum IncidentSeverity {
   MEDIA
   ALTA
   CRITICA
+  INFORMATIVO
+  IMPORTANTE
+  EMERGENCIA
 }
 
 enum IncidentStatus {
   EMITIDA
+  RECIBIDO
   EN_VERIFICACION
+  EN_REVISION
   PATRULLA_DESPACHADA
+  DERIVADO
   RESUELTA
+  ATENDIDO
   FALSA_ALARMA
+  CERRADO
 }
 
 model Sector {
-  id              String        @id @default(uuid())
-  name            String
-  code            String        @unique
-  description     String?
-  city            String
-  provinceState   String
-  postalCode      String?
-  centerLat       Float
-  centerLng       Float
-  boundaryGeoJson Json?
-  maxFamilies     Int           @default(250)
-  status          SectorStatus  @default(ACTIVO)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                      String        @id @default(uuid())
+  name                    String
+  code                    String        @unique
+  description             String?
+  city                    String
+  provinceState           String
+  postalCode              String?
+  centerLat               Float
+  centerLng               Float
+  boundaryGeoJson         Json?
+  maxFamilies             Int           @default(250)
+  status                  SectorStatus  @default(ACTIVO)
+  requireReportValidation Boolean       @default(true)
+  presidentId             String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
 
-  users           User[]
-  pois            PoiLocation[]
-  events          CommunityEvent[]
-  vacantHouses    VacantHouse[]
-  incidents       IncidentAlert[]
-  auditLogs       AuditLog[]
+  users                   User[]
+  pois                    PoiLocation[]
+  events                  CommunityEvent[]
+  vacantHouses            VacantHouse[]
+  incidents               IncidentAlert[]
+  auditLogs               AuditLog[]
+  barrioLinksInitiated    BarrioLink[]  @relation("InitiatorBarrio")
+  barrioLinksTarget       BarrioLink[]  @relation("TargetBarrio")
+  vulnerablePersons       VulnerablePerson[]
+  communityGroups         CommunityGroup[]
+  communityNotices        CommunityNotice[]
+  communityPolls          CommunityPoll[]
+  infrastructureRequests  InfrastructureRequest[]
+  sectorInvitations       SectorInvitation[]
+  emergencyAlerts         EmergencyAlert[]
+  presidencyTransfers     PresidencyTransferHistory[]
 
   @@map("sectors")
 }
 
 model User {
-  id                   String            @id @default(uuid())
+  id                   String             @id @default(uuid())
   sectorId             String
-  sector               Sector            @relation(fields: [sectorId], references: [id], onDelete: Cascade)
-  nationalId           String            @unique
-  email                String            @unique
+  sector               Sector             @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  nationalId           String             @unique
+  email                String             @unique
   passwordHash         String
   firstName            String
   lastName             String
   phone                String
   address              String
   familyUnitCode       String?
-  role                 Role              @default(RESIDENTE)
-  isActive             Boolean           @default(true)
+  role                 Role               @default(RESIDENTE)
+  verificationStatus   VerificationStatus @default(VERIFICADO)
+  verifiedAt           DateTime?
+  verifiedById         String?
+  warningCount         Int                @default(0)
+  suspendedUntil       DateTime?
+  isActive             Boolean            @default(true)
   lastLoginAt          DateTime?
-  createdAt            DateTime          @default(now())
-  updatedAt            DateTime          @updatedAt
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
 
   createdPois          PoiLocation[]
   organizedEvents      CommunityEvent[]
   eventAttendances     EventAttendance[]
-  vacantHouses         VacantHouse[]     @relation("ResidentVacantHouses")
-  inspectionsConducted VacantHouseLog[]  @relation("InspectorLogs")
-  reportedIncidents    IncidentAlert[]   @relation("UserReportedIncidents")
+  vacantHouses         VacantHouse[]      @relation("ResidentVacantHouses")
+  inspectionsConducted VacantHouseLog[]   @relation("InspectorLogs")
+  reportedIncidents    IncidentAlert[]    @relation("UserReportedIncidents")
   incidentUpdates      IncidentUpdate[]
   auditLogs            AuditLog[]
+  emergencyAlerts      EmergencyAlert[]
+  emergencyConfirmations EmergencyConfirmation[]
+  notificationConfig   UserNotificationConfig?
+  groupMemberships     GroupMember[]
+  pollVotes            PollVoteRecord[]
+  infrastructureEndorsements InfrastructureEndorsement[]
+  sanctionsReceived    UserSanction[]     @relation("SanctionedUser")
+  sanctionsApplied     UserSanction[]     @relation("ModeratorUser")
 
   @@map("users")
+}
+
+model PresidencyTransferHistory {
+  id                  String   @id @default(uuid())
+  sectorId            String
+  sector              Sector   @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  previousPresidentId String
+  newPresidentId      String
+  reason              String
+  documentUrl         String?
+  transferredAt       DateTime @default(now())
+
+  @@map("presidency_transfer_histories")
+}
+
+model SectorInvitation {
+  id        String   @id @default(uuid())
+  sectorId  String
+  sector    Sector   @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  code      String   @unique
+  maxUses   Int      @default(50)
+  usedCount Int      @default(0)
+  expiresAt DateTime
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("sector_invitations")
+}
+
+model BarrioLink {
+  id                String    @id @default(uuid())
+  initiatorSectorId String
+  initiatorSector   Sector    @relation("InitiatorBarrio", fields: [initiatorSectorId], references: [id], onDelete: Cascade)
+  targetSectorId    String
+  targetSector      Sector    @relation("TargetBarrio", fields: [targetSectorId], references: [id], onDelete: Cascade)
+  status            String    @default("PENDIENTE") // PENDIENTE, ACEPTADO, RECHAZADO, DISUELTO
+  notes             String?
+  requestedAt       DateTime  @default(now())
+  respondedAt       DateTime?
+
+  messages          InterbarrialMessage[]
+
+  @@map("barrio_links")
+}
+
+model InterbarrialMessage {
+  id           String     @id @default(uuid())
+  linkId       String
+  link         BarrioLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  senderUserId String
+  senderSector String
+  message      String
+  sentAt       DateTime   @default(now())
+  isRead       Boolean    @default(false)
+
+  @@map("interbarrial_messages")
 }
 
 model PoiLocation {
@@ -240,6 +347,8 @@ model IncidentAlert {
   code             String           @unique
   category         IncidentCategory
   severity         IncidentSeverity
+  urgency          String           @default("INFORMATIVO") // INFORMATIVO, IMPORTANTE, EMERGENCIA
+  visibility       String           @default("SOLO_BARRIO") // SOLO_BARRIO, BARRIOS_VINCULADOS, SOLO_AUTORIDADES
   title            String
   description      String
   latitude         Float
@@ -247,11 +356,17 @@ model IncidentAlert {
   addressReference String
   status           IncidentStatus   @default(EMITIDA)
   isAnonymous      Boolean          @default(false)
+  isValidated      Boolean          @default(true)
+  validatedAt      DateTime?
+  validatedById    String?
+  validationNotes  String?
+  isFalseAlarm     Boolean          @default(false)
   evidenceUrls     String[]         @default([])
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
   updates          IncidentUpdate[]
+  derivations      IncidentDerivation[]
 
   @@map("incident_alerts")
 }
@@ -268,6 +383,267 @@ model IncidentUpdate {
   createdAt    DateTime       @default(now())
 
   @@map("incident_updates")
+}
+
+model IncidentDerivation {
+  id                   String        @id @default(uuid())
+  incidentId           String
+  incident             IncidentAlert @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  sectorId             String
+  derivedById          String
+  authorityType        String        // POLICIA_NACIONAL, MUNICIPIO, TRANSITO, BOMBEROS
+  department           String?
+  officialDocketNumber String
+  priorityLevel        String        @default("MEDIA")
+  contactEmail         String?
+  instructions         String?
+  responseReport       String?
+  respondedAt          DateTime?
+  status               String        @default("DERIVADO") // DERIVADO, ATENDIDO, DESESTIMADO
+  derivationDate       DateTime      @default(now())
+
+  @@map("incident_derivations")
+}
+
+model EmergencyAlert {
+  id            String   @id @default(uuid())
+  emergencyCode String   @unique
+  sectorId      String
+  sector        Sector   @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  latitude      Float
+  longitude     Float
+  emergencyType String
+  detail        String?
+  status        String   @default("DISPARADA") // DISPARADA, EN_ATENCION, ESCALADA, RESUELTA, CANCELADA
+  dispatchedAt  DateTime @default(now())
+  resolvedAt    DateTime?
+
+  confirmations EmergencyConfirmation[]
+
+  @@map("emergency_alerts")
+}
+
+model EmergencyConfirmation {
+  id          String         @id @default(uuid())
+  emergencyId String
+  emergency   EmergencyAlert @relation(fields: [emergencyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt      DateTime       @default(now())
+
+  @@unique([emergencyId, userId])
+  @@map("emergency_confirmations")
+}
+
+model UserNotificationConfig {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushEnabled          Boolean  @default(true)
+  smsEnabled           Boolean  @default(true)
+  emailEnabled         Boolean  @default(true)
+  categoriesSubscribed Json?
+  updatedAt            DateTime @updatedAt
+
+  @@map("user_notification_configs")
+}
+
+model VulnerablePerson {
+  id                 String   @id @default(uuid())
+  sectorId           String
+  sector             Sector   @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  fullName           String
+  nationalId         String
+  age                Int?
+  conditionType      String   // ADULTO_MAYOR, DISCAPACIDAD_MOTRIZ, DISCAPACIDAD_VISUAL_AUDITIVA, CONDICION_MEDICA_CRITICA, OTRO
+  address            String
+  latitude           Float?
+  longitude          Float?
+  careNotes          String?
+  hasInformedConsent Boolean  @default(true)
+  registeredById     String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  supportContacts    VulnerableSupportContact[]
+
+  @@map("vulnerable_persons")
+}
+
+model VulnerableSupportContact {
+  id                 String           @id @default(uuid())
+  vulnerablePersonId String
+  vulnerablePerson   VulnerablePerson @relation(fields: [vulnerablePersonId], references: [id], onDelete: Cascade)
+  name               String
+  phone              String
+  relationship       String
+  isPrimary          Boolean          @default(false)
+
+  @@map("vulnerable_support_contacts")
+}
+
+model DomesticViolenceResource {
+  id             String   @id @default(uuid())
+  institution    String
+  hotline        String
+  emergencyPhone String
+  address        String?
+  protocolGuide  String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  @@map("domestic_violence_resources")
+}
+
+model CommunityGroup {
+  id          String        @id @default(uuid())
+  sectorId    String
+  sector      Sector        @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  category    String        @default("COMISION") // DIRECTIVA, FIESTAS, DEPORTES, SEGURIDAD, OTRO
+  createdAt   DateTime      @default(now())
+
+  members     GroupMember[]
+
+  @@map("community_groups")
+}
+
+model GroupMember {
+  id          String         @id @default(uuid())
+  groupId     String
+  group       CommunityGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleInGroup String         @default("MIEMBRO")
+  joinedAt    DateTime       @default(now())
+
+  @@unique([groupId, userId])
+  @@map("group_members")
+}
+
+model CommunityNotice {
+  id        String    @id @default(uuid())
+  sectorId  String
+  sector    Sector    @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  authorId  String
+  title     String
+  content   String
+  isPinned  Boolean   @default(false)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@map("community_notices")
+}
+
+model CommunityPoll {
+  id          String        @id @default(uuid())
+  sectorId    String
+  sector      Sector        @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  createdById String
+  title       String
+  description String?
+  pollType    String        @default("BINARIA") // BINARIA, OPCION_MULTIPLE, ELECCION_COMITE
+  closingDate DateTime
+  status      String        @default("ABIERTA") // ABIERTA, CERRADA, ANULADA
+  createdAt   DateTime      @default(now())
+
+  options     PollOption[]
+  voteRecords PollVoteRecord[]
+
+  @@map("community_polls")
+}
+
+model PollOption {
+  id         String         @id @default(uuid())
+  pollId     String
+  poll       CommunityPoll  @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  text       String
+  votesCount Int            @default(0)
+
+  votes      PollVoteRecord[]
+
+  @@map("poll_options")
+}
+
+model PollVoteRecord {
+  id          String        @id @default(uuid())
+  pollId      String
+  poll        CommunityPoll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  optionId    String
+  option      PollOption    @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  receiptCode String
+  votedAt     DateTime      @default(now())
+
+  @@unique([pollId, userId])
+  @@map("poll_vote_records")
+}
+
+model InfrastructureRequest {
+  id                     String                      @id @default(uuid())
+  sectorId               String
+  sector                 Sector                      @relation(fields: [sectorId], references: [id], onDelete: Cascade)
+  createdById            String
+  title                  String
+  description            String
+  category               String                      // REDUCTOR_VELOCIDAD, SENALIZACION_VIAL, ILUMINACION_PUBLICA, BACHEO_ASFALTO, PARQUE_AREA_VERDE, OTRO
+  latitude               Float
+  longitude              Float
+  signaturesGoal         Int                         @default(30)
+  currentSignaturesCount Int                         @default(1)
+  mediaUrls              Json?
+  dossierUrl             String?
+  status                 String                      @default("RECOLECTANDO_FIRMAS") // RECOLECTANDO_FIRMAS, META_ALCANZADA, DOCUMENTO_GENERADO, PRESENTADO_MUNICIPIO, OBRA_ATENDIDA
+  createdAt              DateTime                    @default(now())
+  updatedAt              DateTime                    @updatedAt
+
+  endorsements           InfrastructureEndorsement[]
+
+  @@map("infrastructure_requests")
+}
+
+model InfrastructureEndorsement {
+  id         String                @id @default(uuid())
+  requestId  String
+  request    InfrastructureRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endorsedAt DateTime              @default(now())
+
+  @@unique([requestId, userId])
+  @@map("infrastructure_endorsements")
+}
+
+model UserSanction {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation("SanctionedUser", fields: [userId], references: [id], onDelete: Cascade)
+  appliedById  String
+  appliedBy    User     @relation("ModeratorUser", fields: [appliedById], references: [id])
+  sanctionType String   // ADVERTENCIA, SUSPENSION_TEMPORAL, BLOQUEO_DEFINITIVO
+  reason       String
+  durationDays Int?
+  incidentId   String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@map("user_sanctions")
+}
+
+model ExternalApiKey {
+  id         String    @id @default(uuid())
+  clientName String
+  apiKey     String    @unique
+  role       String    @default("AUTORIDAD")
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@map("external_api_keys")
 }
 
 model AuditLog {

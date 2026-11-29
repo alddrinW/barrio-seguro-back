@@ -207,4 +207,132 @@ export class SectorsService {
       activeVacantHouses
     };
   }
+
+  /**
+   * Traspaso legal de presidencia barrial con preservacion historica (RF-05, RN-07)
+   */
+  static async transferPresidency(
+    sectorId: string,
+    currentPresidentUserId: string,
+    data: { newPresidentUserId: string; reason: string; documentUrl?: string }
+  ) {
+    const sector = await prisma.sector.findUnique({
+      where: { id: sectorId }
+    });
+
+    if (!sector) {
+      throw { statusCode: 404, message: "Sector no encontrado" };
+    }
+
+    const newPresident = await prisma.user.findFirst({
+      where: {
+        id: data.newPresidentUserId,
+        sectorId,
+        verificationStatus: "VERIFICADO"
+      }
+    });
+
+    if (!newPresident) {
+      throw {
+        statusCode: 422,
+        message: "El usuario designado para la presidencia debe ser un vecino verificado del mismo sector"
+      };
+    }
+
+    const transfer = await prisma.$transaction(async (tx) => {
+      // Registrar traspaso historico inmutable
+      const record = await tx.presidencyTransferHistory.create({
+        data: {
+          sectorId,
+          previousPresidentId: currentPresidentUserId,
+          newPresidentId: data.newPresidentUserId,
+          reason: data.reason,
+          documentUrl: data.documentUrl
+        }
+      });
+
+      // Actualizar roles
+      await tx.user.update({
+        where: { id: data.newPresidentUserId },
+        data: { role: "ADMIN_SECTOR" }
+      });
+
+      if (currentPresidentUserId !== data.newPresidentUserId) {
+        await tx.user.update({
+          where: { id: currentPresidentUserId },
+          data: { role: "VECINO_LIDER" }
+        });
+      }
+
+      await tx.sector.update({
+        where: { id: sectorId },
+        data: { presidentId: data.newPresidentUserId }
+      });
+
+      await tx.auditLog.create({
+        data: {
+          sectorId,
+          userId: currentPresidentUserId,
+          action: "TRASPASO_PRESIDENCIA",
+          entity: "Sector",
+          entityId: sectorId,
+          details: {
+            previousPresidentId: currentPresidentUserId,
+            newPresidentId: data.newPresidentUserId,
+            reason: data.reason
+          }
+        }
+      });
+
+      return record;
+    });
+
+    return {
+      sectorId,
+      transferId: transfer.id,
+      previousPresidentId: currentPresidentUserId,
+      newPresidentId: data.newPresidentUserId,
+      reason: data.reason,
+      transferredAt: transfer.transferredAt
+    };
+  }
+
+  /**
+   * Generar invitaciones mediante enlace y codigo alfanumerico (RF-06)
+   */
+  static async createInvitation(
+    sectorId: string,
+    data: { maxUses?: number; expiresInDays?: number }
+  ) {
+    const sector = await prisma.sector.findUnique({
+      where: { id: sectorId }
+    });
+
+    if (!sector) {
+      throw { statusCode: 404, message: "Sector no encontrado" };
+    }
+
+    const days = data.expiresInDays ?? 30;
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const code = `INV-${sector.code.replace(/[^A-Z0-9]/g, "")}-${randomSuffix}`;
+
+    const invitation = await prisma.sectorInvitation.create({
+      data: {
+        sectorId,
+        code,
+        maxUses: data.maxUses ?? 50,
+        expiresAt
+      }
+    });
+
+    return {
+      invitationId: invitation.id,
+      sectorId,
+      code: invitation.code,
+      maxUses: invitation.maxUses,
+      expiresAt: invitation.expiresAt,
+      inviteUrl: `https://app.barrioseguro.ec/join?code=${invitation.code}`
+    };
+  }
 }

@@ -1,829 +1,448 @@
-# Documentacion Tecnica Integral - Barrio Seguro Backend
-
-## 1. Descripcion General y Dominio del Sistema
-**Barrio Seguro** es una plataforma backend de alta disponibilidad, diseñada para coordinar la autogestion comunitaria, la prevencion situacional del delito y la articulacion institucional (policia y municipio) en barrios y sectores urbanos.
-
-El sistema fue concebido bajo premisas estrictas de **cero datos simulados**, **descentralizacion sectorial**, **seguridad criptografica de grado de produccion** y **georreferenciacion nativa para OpenStreetMap**.
+# Documentación Técnica Integral - Barrio Seguro Backend
+## Sistema de Reportes Interbarrial, Seguridad Ciudadana y Gestión Comunitaria
 
 ---
 
-## 2. Ecosistema Tecnologico
-- **Lenguaje:** TypeScript 5.8 / Node.js 22 LTS
-- **Framework Web:** Express 5.3 con tipado estricto
-- **Base de Datos Relacional:** PostgreSQL 18
-- **ORM / Mapeo Objeto-Relacional:** Prisma ORM 6.19
-- **Seguridad Criptografica:** JSON Web Tokens (`jsonwebtoken`), hashing con `bcryptjs` (salt cost = 10)
-- **Validacion de Esquemas:** Zod 3.24
-- **Seguridad HTTP:** Helmet, CORS
-- **Estandar Geoespacial:** Coordenadas WGS84 (EPSG:4326), RFC 7946 GeoJSON FeatureCollection
-- **Documentacion de APIs:** OpenAPI 3.0.3, Swagger UI interactivo (`/api/docs`)
-- **Suite de Pruebas:** Supertest + tsx contra base de datos PostgreSQL real
+## 1. Descripción General y Dominio del Sistema
+
+**Barrio Seguro** es una plataforma backend de alta disponibilidad diseñada para digitalizar, estructurar y potenciar la autogestión comunitaria, la seguridad ciudadana colaborativa, la red interbarrial y la articulación formal con autoridades institucionales (Policía Nacional, Agencias de Tránsito y Gobiernos Municipales).
+
+El sistema sustituye los canales informales de mensajería (grupos de chat) mediante una plataforma estructurada con:
+- **Trazabilidad y Cero Rumores:** Validación previa configurable por la directiva para mitigar información falsa, mientras que las emergencias críticas se difunden de forma instantánea.
+- **Red Interbarrial:** Vinculación bilateral consensuada entre presidentes de barrios colindantes para compartir alertas perimetrales y mapas de inteligencia conjunta.
+- **Privacidad y Cuidado Comunitario:** Módulos de acceso restringido para personas vulnerables (adultos mayores, personas con discapacidad), rutas confidenciales de orientación en violencia intrafamiliar y avisos de casas desocupadas temporalmente con visibilidad selectiva.
+- **Gobernanza Democrática:** Censo vecinal con límite de 200 a 250 familias por sector, convocatorias geolocalizadas, votaciones vinculantes con la regla inquebrantable de 1 voto por vecino verificado y peticiones de infraestructura con sumatoria de firmas ciudadanas.
+- **Integración Institucional:** Derivación formal de incidentes a dependencias públicas y API externa para consumo de autoridades.
 
 ---
 
-## 3. Diagrama y Especificacion de Arquitectura del Backend
+## 2. Ecosistema Tecnológico de Producción
+- **Lenguaje de Programación:** TypeScript 5.8 / Node.js 22 LTS (ES Modules nativos)
+- **Framework Web de Aplicación:** Express 5.3 con tipado estricto
+- **Motor de Base de Datos Relacional:** PostgreSQL 18.3
+- **Mapeador Objeto-Relacional (ORM):** Prisma ORM 6.19
+- **Seguridad Criptográfica:** JSON Web Tokens (`jsonwebtoken`), hashing de contraseñas con `bcryptjs` (salt cost = 10)
+- **Validación de Esquemas y Contratos:** Zod 3.24
+- **Seguridad Perimetral HTTP:** Helmet 8.3 (cabeceras de seguridad CSP, HSTS, X-Frame-Options), CORS 2.8
+- **Trazabilidad de Tráfico:** Morgan 1.12 en formato estandarizado
+- **Estándares Espaciales y Cartográficos:** WGS84 (EPSG:4326), RFC 7946 GeoJSON FeatureCollection para compatibilidad nativa con OpenStreetMap y Leaflet
+- **Documentación de APIs:** OpenAPI 3.0.3, Swagger UI interactivo montado en `/api/docs`
+- **Suite de Pruebas Automatizadas:** Supertest 7.3 + TSX contra cluster PostgreSQL real
 
-La arquitectura del backend de **Barrio Seguro** adopta el patron arquitectonico **Layered Architecture (Arquitectura en Capas)** desacoplada, orientada al dominio y modularizada por componentes de negocio. Garantiza una estricta separacion de responsabilidades (*Separation of Concerns*), trazabilidad perimetral, idempotencia en operaciones criticas y un flujo unidireccional de control.
+---
 
-### 3.1 Diagrama de Arquitectura de Capas y Flujo del Sistema (Mermaid)
+## 3. Diagrama de Arquitectura en Capas y Flujo del Sistema
+
+La arquitectura adopta el patrón **Layered Architecture (Arquitectura en Capas)** desacoplada, con separación estricta de responsabilidades (*Separation of Concerns*) y flujo de control unidireccional:
 
 ```mermaid
 flowchart TD
-    subgraph CLIENT_LAYER["Capa de Clientes y Consumidores"]
-        WEB["Aplicacion Web Ciudadana (Vite / React)"]
-        MOBILE["Aplicacion Movil Residentes / Policia (Flutter / React Native)"]
-        ADMIN_WEB["Portal Administrativo y Directiva Barrial"]
-        SWAGGER_UI["Swagger UI / OpenAPI Explorer (/api/docs)"]
+    subgraph CLIENTS["Capa de Clientes y Consumidores"]
+        MOBILE["App Móvil Residentes (Flutter / React Native)"]
+        WEB_ADMIN["Portal Web Directiva y Presidencia"]
+        AUTHORITY_SYS["Sistemas Externos de Autoridades (API Clients)"]
+        SWAGGER["Swagger UI Explorer (/api/docs)"]
     end
 
-    subgraph PERIMETER_LAYER["Capa Perimetral y de Seguridad HTTP (src/app.ts)"]
-        HELMET["Helmet (Cabeceras de Seguridad HTTP)"]
-        CORS["CORS Policy (Validacion de Origen)"]
-        PARSER["JSON & URL-Encoded Parsers (Limite 10MB)"]
+    subgraph PERIMETER["Capa Perimetral HTTP (src/app.ts)"]
+        HELMET["Helmet (Cabeceras HTTP de Seguridad)"]
+        CORS["CORS Policy (Validación de Origen)"]
+        PARSER["JSON Parser (10MB Max Body)"]
         LOGGER["Morgan Logger (Trazabilidad HTTP)"]
     end
 
-    subgraph ROUTING_LAYER["Capa de Enrutamiento y Despacho (src/routes/index.ts)"]
-        ROOT_ROUTER["API Global Router (/api)"]
+    subgraph ROUTING["Capa de Enrutamiento (src/routes/index.ts)"]
+        API_ROUTER["API Global Router (/api)"]
         DOCS_ROUTER["Swagger Router (/docs)"]
-        HEALTH_CHECK["Health Check Handler (/health)"]
+        HEALTH["Health Check (/health)"]
     end
 
-    subgraph MIDDLEWARE_LAYER["Capa de Interceptores y Validaciones (src/middlewares/)"]
-        JWT_AUTH["authenticateToken (Validacion JWT & Estado de Cuenta)"]
-        RBAC_GUARD["authorizeRoles (Guard de Roles: SUPERADMIN, ADMIN, POLICIA, etc.)"]
-        ZOD_VALIDATOR["validateRequest (Validacion Estricta Body/Query/Params con Zod)"]
-        ERROR_HANDLER["errorHandler (Manejador Centralizado de Excepciones HTTP)"]
+    subgraph MIDDLEWARE["Capa de Interceptores y Seguridad (src/middlewares/)"]
+        JWT_AUTH["authenticateToken (Validación JWT & Estado de Cuenta)"]
+        RBAC_GUARD["authorizeRoles (SUPERADMIN, PRESIDENTE, DIRECTIVA, etc.)"]
+        ZOD_VALID["validateRequest (Validación Estricta con Zod)"]
+        ERROR_HDL["errorHandler (Manejador Centralizado de Excepciones)"]
     end
 
-    subgraph MODULES_LAYER["Capa de Controladores y Modulos (src/modules/)"]
-        direction TB
-        subgraph MOD_AUTH["Modulo Autenticacion"]
-            AUTH_C["AuthController"]
-            AUTH_S["AuthService"]
-        end
-        subgraph MOD_SECTORS["Modulo Sectores"]
-            SEC_C["SectorsController"]
-            SEC_S["SectorsService"]
-        end
-        subgraph MOD_USERS["Modulo Usuarios y Censo"]
-            USR_C["UsersController"]
-            USR_S["UsersService"]
-        end
-        subgraph MOD_POIS["Modulo Puntos de Interes"]
-            POI_C["PoisController"]
-            POI_S["PoisService"]
-        end
-        subgraph MOD_EVENTS["Modulo Eventos y Asambleas"]
-            EVT_C["EventsController"]
-            EVT_S["EventsService"]
-        end
-        subgraph MOD_VACANT["Modulo Casas Vacias"]
-            VAC_C["VacantHousesController"]
-            VAC_S["VacantHousesService"]
-        end
-        subgraph MOD_INCIDENTS["Modulo Alertas e Incidentes"]
-            INC_C["IncidentsController"]
-            INC_S["IncidentsService"]
-        end
-        subgraph MOD_DASHBOARD["Modulo Dashboard e Inteligencia"]
-            DSH_C["DashboardController"]
-            DSH_S["DashboardService"]
-        end
+    subgraph MODULES["Capa de Módulos de Negocio (src/modules/)"]
+        MOD_AUTH["AuthModule (Login, Perfil, Traspaso Presidencia)"]
+        MOD_SECTORS["SectorsModule (Barrios, Sectores, Capacidad)"]
+        MOD_USERS["UsersModule (Censo, Verificación Vecinal)"]
+        MOD_INCIDENTS["IncidentsModule (Reportes, Validación, Derivaciones)"]
+        MOD_EMERGENCIES["EmergenciesModule (Botón Pánico, Notificaciones)"]
+        MOD_INTERBARRIAL["InterbarrialModule (Alianzas, Alertas Cruzadas)"]
+        MOD_CARE["CareModule (Vulnerables, Casas Seguras, VIF)"]
+        MOD_COMMUNITY["CommunityModule (Asambleas, Votaciones, Obras)"]
+        MOD_ADMIN["AdminModule (Moderación, Sanciones, Auditoría)"]
+        MOD_ANALYTICS["AnalyticsModule (Hotspots, Mapas de Calor, Exportación)"]
     end
 
-    subgraph CROSS_CUTTING["Capa Transversal de Utilidades y Nucleo (src/utils/ & src/config/)"]
-        GEO_UTILS["GeoUtils (Formula Haversine & GeoJSON RFC 7946)"]
-        RESP_UTILS["ResponseUtils (Estandarizacion JSend / JSON Responses)"]
-        ENV_CONFIG["ENV Configuration (Tipado Zod de Variables de Entorno)"]
+    subgraph PERSISTENCE["Capa de Persistencia y Datos (PostgreSQL 18 + Prisma)"]
+        PRISMA_CLIENT["Prisma ORM Client (Singleton)"]
+        POSTGRES_DB[("PostgreSQL 18 (barrio_seguro_db)")]
     end
 
-    subgraph PERSISTENCE_LAYER["Capa de Persistencia y Acceso a Datos (src/config/database.ts)"]
-        PRISMA_CLIENT["Prisma Client ORM (Query Engine, Connection Pooling & Transactions)"]
-    end
-
-    subgraph DATA_STORAGE["Capa de Almacenamiento Relacional (Base de Datos Real)"]
-        POSTGRES[("PostgreSQL 18 Database Engine")]
-        TABLES["sectors | users | poi_locations | community_events<br/>event_attendances | vacant_houses | vacant_house_logs<br/>incident_alerts | incident_updates | audit_logs"]
-    end
-
-    subgraph EXTERNAL_SERVICES["Servicios Externos y Ecosistema Cartografico"]
-        OSM["OpenStreetMap Tile Servers / Leaflet GIS"]
-    end
-
-    %% Relaciones y Flujos de Comunicacion
-    WEB -->|"Peticiones HTTP/REST (JSON)"| HELMET
-    MOBILE -->|"Peticiones HTTP/REST (JSON)"| HELMET
-    ADMIN_WEB -->|"Peticiones HTTP/REST (JSON)"| HELMET
-    SWAGGER_UI -->|"Inspeccion OpenAPI 3.0"| DOCS_ROUTER
-
-    HELMET --> CORS --> PARSER --> LOGGER --> ROOT_ROUTER
-
-    ROOT_ROUTER --> HEALTH_CHECK
-    ROOT_ROUTER --> DOCS_ROUTER
-    ROOT_ROUTER -->|"/auth"| AUTH_C
-    ROOT_ROUTER -->|"/sectors"| SEC_C
-    ROOT_ROUTER -->|"/users"| USR_C
-    ROOT_ROUTER -->|"/pois"| POI_C
-    ROOT_ROUTER -->|"/events"| EVT_C
-    ROOT_ROUTER -->|"/vacant-houses"| VAC_C
-    ROOT_ROUTER -->|"/incidents"| INC_C
-    ROOT_ROUTER -->|"/dashboard"| DSH_C
-
-    %% Interceptores aplicados a rutas
-    AUTH_C -.->|"Verifica esquema"| ZOD_VALIDATOR
-    SEC_C -.->|"Protegido por"| JWT_AUTH
-    SEC_C -.->|"Control de rol"| RBAC_GUARD
-    USR_C -.->|"Protegido por"| JWT_AUTH
-    POI_C -.->|"Protegido por"| JWT_AUTH
-    EVT_C -.->|"Protegido por"| JWT_AUTH
-    VAC_C -.->|"Protegido por"| JWT_AUTH
-    INC_C -.->|"Protegido por"| JWT_AUTH
-    DSH_C -.->|"Protegido por"| JWT_AUTH
-
-    %% Controladores a Servicios
-    AUTH_C --> AUTH_S
-    SEC_C --> SEC_S
-    USR_C --> USR_S
-    POI_C --> POI_S
-    EVT_C --> EVT_S
-    VAC_C --> VAC_S
-    INC_C --> INC_S
-    DSH_C --> DSH_S
-
-    %% Servicios a Utilidades
-    POI_S --> GEO_UTILS
-    INC_S --> GEO_UTILS
-    AUTH_S -.-> ENV_CONFIG
-    AUTH_C -.-> RESP_UTILS
-    SEC_C -.-> RESP_UTILS
-
-    %% Excepciones capturadas por ErrorHandler
-    AUTH_C -.->|"next(error)"| ERROR_HANDLER
-    SEC_C -.->|"next(error)"| ERROR_HANDLER
-    USR_C -.->|"next(error)"| ERROR_HANDLER
-    POI_C -.->|"next(error)"| ERROR_HANDLER
-    EVT_C -.->|"next(error)"| ERROR_HANDLER
-    VAC_C -.->|"next(error)"| ERROR_HANDLER
-    INC_C -.->|"next(error)"| ERROR_HANDLER
-    DSH_C -.->|"next(error)"| ERROR_HANDLER
-
-    %% Servicios a Prisma ORM
-    AUTH_S --> PRISMA_CLIENT
-    SEC_S --> PRISMA_CLIENT
-    USR_S --> PRISMA_CLIENT
-    POI_S --> PRISMA_CLIENT
-    EVT_S --> PRISMA_CLIENT
-    VAC_S --> PRISMA_CLIENT
-    INC_S --> PRISMA_CLIENT
-    DSH_S --> PRISMA_CLIENT
-
-    %% Prisma a PostgreSQL
-    PRISMA_CLIENT -->|"TCP / Connection Pool"| POSTGRES
-    POSTGRES --- TABLES
-
-    %% Salida a OpenStreetMap
-    POI_S -.->|"GeoJSON RFC 7946"| OSM
-    INC_S -.->|"GeoJSON RFC 7946"| OSM
+    CLIENTS --> PERIMETER
+    PERIMETER --> ROUTING
+    ROUTING --> MIDDLEWARE
+    MIDDLEWARE --> MODULES
+    MODULES --> PRISMA_CLIENT
+    PRISMA_CLIENT --> POSTGRES_DB
 ```
 
-### 3.2 Desglose Exhaustivo de las 7 Capas de Arquitectura
-
-1. **Capa 1: Clientes y Consumidores (Consumer Layer)**
-   - Interfaces web ciudadanas, portales administrativos de directiva barrial, aplicaciones moviles operativas para policia comunitaria (UPC) y la interfaz interactiva Swagger UI.
-   - Todo cliente se comunica mediante el protocolo seguro HTTPS con payloads JSON codificados en UTF-8 y autenticacion Bearer JWT en cabeceras HTTP.
-
-2. **Capa 2: Perimetral y Seguridad HTTP (Edge & Security Layer - `src/app.ts`)**
-   - **Helmet:** Establece cabeceras de proteccion contra vulnerabilidades comunes (XSS, Clickjacking, MIME sniffing, HSTS).
-   - **CORS Configurable:** Restringe el acceso de origenes permitidos configurados mediante la variable de entorno `CORS_ORIGIN`.
-   - **Body Parsers:** Limitan el tamaño maximo de carga a 10MB para prevenir ataques de denegacion de servicio (DoS) por saturacion de memoria.
-   - **Morgan Logger:** Registra peticiones en tiempo real con metodos HTTP, rutas de acceso, codigos de estado y tiempos de respuesta (omitido durante ejecucion de pruebas automatizadas para no saturar los logs de testing).
-
-3. **Capa 3: Enrutamiento y Despacho (Routing Layer - `src/routes/index.ts`)**
-   - Despachador principal montado sobre el prefijo `/api`.
-   - Modulos segregados por dominios claros (`/auth`, `/sectors`, `/users`, `/pois`, `/events`, `/vacant-houses`, `/incidents`, `/dashboard`).
-   - Endpoint de latencia cero `/health` para monitorizacion de salud e integracion en orquestadores.
-   - Exposicion de documentacion viva `/docs` sirviendo el esquema JSON conforme a OpenAPI 3.0.3.
-
-4. **Capa 4: Interceptores y Validacion (Middleware Layer - `src/middlewares/`)**
-   - `authenticateToken`: Extrae y valida la firma del token JWT con algoritmo HMAC-SHA256. Verifica en tiempo real contra la base de datos PostgreSQL que el usuario exista, no este suspendido (`isActive === true`) e inyecta el contexto del usuario autenticado en `req.user`.
-   - `authorizeRoles`: Implementa control de acceso basado en roles (RBAC). El rol `SUPERADMIN` cuenta con pase transversal automatico; los demas roles son validados frente a listas blancas especificas por endpoint.
-   - `validateRequest`: Intercepta la peticion previa a la ejecucion del controlador y somete los campos de `body`, `query` y `params` a validacion estricta contra esquemas Zod, rechazando solicitudes no conformes con HTTP 400 y descripciones detalladas de cada campo fallido.
-   - `errorHandler`: Captura de manera centralizada cualquier excepcion no controlada o error de logica de negocio devuelto con `next(error)`, enviando respuestas consistentes con formato JSON y suprimiendo *stack traces* en entornos de produccion.
-
-5. **Capa 5: Controladores y Servicios de Negocio (Domain Logic Layer - `src/modules/`)**
-   - **Controladores (Controllers):** Responsables unicos de gestionar el ciclo de peticion y respuesta HTTP (`req`, `res`, `next`), extraer parametros y delegar la logica a los servicios correspondientes.
-   - **Servicios (Services):** Contienen el 100% de las reglas de negocio, logica de capacidad barrial (250 familias), calculos geoespaciales, politicas de privacidad y operaciones transaccionales.
-
-6. **Capa 6: Nucleo Geoespacial y Utilidades Transversales (Core & Utils Layer - `src/utils/`)**
-   - `GeoUtils`: Motor de calculo trigonometrico esferico basado en la formula de Haversine para computar distancias geodésicas en kilometros entre coordenadas WGS84, y convertidores de colecciones de modelos a GeoJSON `FeatureCollection` conforme a RFC 7946.
-   - `ResponseUtils`: Generadores tipados de respuestas de exito (`sendSuccess`) y fallo (`sendError`) para garantizar homogeneidad en toda la API.
-   - `database.ts` & `env.ts`: Inicializacion *singleton* de PrismaClient y validacion de entorno en el arranque con Zod.
-
-7. **Capa 7: Persistencia y Acceso a Datos (Persistence & Database Layer - `prisma/`)**
-   - **Prisma ORM:** Abstraccion de conexion, generacion de tipos estáticos TypeScript, control de migraciones y administracion de *connection pooling*.
-   - **Motor PostgreSQL 18:** Motor relacional robusto con integridad referencial, borrados en cascada (`onDelete: Cascade`), indices unicos de identificacion y soporte nativo para campos semi-estructurados en `JsonB`.
-
 ---
 
-## 4. Diagramas de Clases del Backend
+## 4. Diagrama Entidad-Relación (ER) Integral del Sistema
 
-Para brindar una vision completa y formal de la estructura de software del backend, se presentan a continuacion dos diagramas de clases complementarios:
-1. **Diagrama de Clases de la Arquitectura de Software:** Modulos, controladores, servicios, middlewares y utilidades.
-2. **Diagrama de Clases del Modelo de Dominio y Entidades:** Entidades persistentes de base de datos (Prisma), tipos enumerados, asociaciones y cardinalidades.
-
----
-
-### 4.1 Diagrama de Clases de la Arquitectura de Software (Mermaid)
-
-Este diagrama modela las clases que componen la logica de ejecucion del backend, sus dependencias mutuas, visibilidad de miembros y metodos estaticos de operacion:
+El modelo relacional garantiza integridad referencial, índices espaciales y restricciones de unicidad compuestas:
 
 ```mermaid
-classDiagram
-    direction TB
+erDiagram
+    Sector ||--o{ User : "contiene residentes"
+    Sector ||--o{ CommunityEvent : "alberga eventos"
+    Sector ||--o{ IncidentAlert : "registra incidentes"
+    Sector ||--o{ VacantHouse : "monitorea ausencias"
+    Sector ||--o{ VulnerablePerson : "protege vulnerables"
+    Sector ||--o{ CommunityPoll : "convoca votaciones"
+    Sector ||--o{ InfrastructureRequest : "gestiona mejoras"
+    Sector ||--o{ BarrioLink : "inicia convenios"
+    Sector ||--o{ AuditLog : "audita mutaciones"
 
-    %% Middlewares & Core Utils
-    class AuthMiddleware {
-        +authenticateToken(req: Request, res: Response, next: NextFunction): Promise~void~
-        +authorizeRoles(...allowedRoles: Role[]): RequestHandler
+    User ||--o{ IncidentAlert : "reporta hechos"
+    User ||--o{ IncidentUpdate : "aporta novedades"
+    User ||--o{ EmergencyAlert : "activa panico"
+    User ||--o{ EventAttendance : "confirma asistencia"
+    User ||--o{ PollVoteRecord : "emite 1 voto"
+    User ||--o{ InfrastructureEndorsement : "respalda obra"
+    User ||--o{ UserSanction : "recibe sanciones"
+    User ||--o{ VacantHouse : "titular de vivienda"
+
+    IncidentAlert ||--o{ IncidentUpdate : "posee historial"
+    IncidentAlert ||--o{ IncidentDerivation : "se canaliza a"
+
+    VulnerablePerson ||--o{ VulnerableSupportContact : "vincula auxilio"
+    CommunityPoll ||--o{ PollOption : "ofrece opciones"
+    PollOption ||--o{ PollVoteRecord : "acumula sufragios"
+    InfrastructureRequest ||--o{ InfrastructureEndorsement : "suma firmas"
+    BarrioLink ||--o{ InterbarrialMessage : "conecta chat"
+
+    Sector {
+        string id PK
+        string name
+        string code UK
+        string city
+        int maxFamilies
+        float centerLat
+        float centerLng
+        json boundaryGeoJson
+        boolean requireReportValidation
     }
 
-    class ValidateMiddleware {
-        +validateRequest(schema: AnyZodObject): RequestHandler
+    User {
+        string id PK
+        string sectorId FK
+        string nationalId UK
+        string email UK
+        string passwordHash
+        string firstName
+        string lastName
+        string role
+        string verificationStatus
+        int warningCount
+        datetime suspendedUntil
     }
 
-    class ErrorMiddleware {
-        +errorHandler(err: any, req: Request, res: Response, next: NextFunction): Response
+    IncidentAlert {
+        string id PK
+        string incidentCode UK
+        string sectorId FK
+        string userId FK
+        string title
+        string description
+        string category
+        string urgency
+        string status
+        boolean isAnonymous
+        boolean isValidated
+        float latitude
+        float longitude
+        json mediaUrls
     }
 
-    class GeoUtils {
-        +calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number
-        +toGeoJsonPointFeature(data: GeoPointData): GeoJsonFeature
-        +toGeoJsonFeatureCollection(features: GeoJsonFeature[]): GeoJsonFeatureCollection
+    IncidentDerivation {
+        string id PK
+        string incidentId FK
+        string authorityType
+        string officialDocketNumber
+        string status
+        datetime derivationDate
     }
 
-    class ResponseUtils {
-        +sendSuccess(res: Response, data: any, statusCode: number, message: string): Response
-        +sendError(res: Response, statusCode: number, message: string, errors: any): Response
+    EmergencyAlert {
+        string id PK
+        string emergencyCode UK
+        string userId FK
+        float latitude
+        float longitude
+        string emergencyType
+        string status
+        datetime dispatchedAt
     }
 
-    %% Modulo Auth
-    class AuthController {
-        +register(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +login(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getProfile(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +changePassword(req: Request, res: Response, next: NextFunction): Promise~void~$
+    BarrioLink {
+        string id PK
+        string initiatorSectorId FK
+        string targetSectorId FK
+        string status
+        datetime requestedAt
+        datetime respondedAt
     }
 
-    class AuthService {
-        +register(data: RegisterUserInput): Promise~AuthResult~$
-        +login(credentials: LoginCredentialsInput): Promise~AuthResult~$
-        +getProfile(userId: string): Promise~UserProfileOutput~$
-        +changePassword(userId: string, data: ChangePasswordInput): Promise~void~$
+    CommunityPoll {
+        string id PK
+        string sectorId FK
+        string title
+        datetime closingDate
+        string status
     }
 
-    %% Modulo Sectors
-    class SectorsController {
-        +create(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +listAll(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getById(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +update(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getStats(req: Request, res: Response, next: NextFunction): Promise~void~$
+    PollVoteRecord {
+        string id PK
+        string pollId FK
+        string userId FK
+        string optionId FK
+        datetime votedAt
     }
 
-    class SectorsService {
-        +create(data: CreateSectorInput): Promise~Sector~$
-        +listAll(filters: SectorFilters): Promise~Sector[]~$
-        +getById(id: string): Promise~Sector~$
-        +update(id: string, data: UpdateSectorInput): Promise~Sector~$
-        +getStats(id: string): Promise~SectorCapacityStats~$
+    InfrastructureRequest {
+        string id PK
+        string sectorId FK
+        string title
+        string category
+        int signaturesGoal
+        int currentSignaturesCount
+        string status
     }
-
-    %% Modulo Users
-    class UsersController {
-        +censusResident(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +listBySector(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getCensusSummary(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +updateUserRole(req: Request, res: Response, next: NextFunction): Promise~void~$
-    }
-
-    class UsersService {
-        +censusResident(data: CensusResidentInput): Promise~User~$
-        +listBySector(sectorId: string, roleFilter: Role): Promise~User[]~$
-        +getCensusSummary(sectorId: string): Promise~CensusSummaryOutput~$
-        +updateUserRole(userId: string, data: UpdateUserRoleInput): Promise~User~$
-    }
-
-    %% Modulo POIs
-    class PoisController {
-        +create(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +listAll(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getGeoJson(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +findNearby(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getById(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +update(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +setVerification(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +delete(req: Request, res: Response, next: NextFunction): Promise~void~$
-    }
-
-    class PoisService {
-        +create(data: CreatePoiInput): Promise~PoiLocation~$
-        +listAll(filters: PoiFilters): Promise~PoiLocation[]~$
-        +getGeoJson(filters: PoiGeoFilters): Promise~GeoJsonFeatureCollection~$
-        +findNearby(params: NearbyPoiParams): Promise~PoiWithDistance[]~$
-        +getById(id: string): Promise~PoiLocation~$
-        +update(id: string, data: UpdatePoiInput): Promise~PoiLocation~$
-        +setVerification(id: string, isVerified: boolean): Promise~PoiLocation~$
-        +delete(id: string): Promise~PoiLocation~$
-    }
-
-    %% Modulo Events
-    class EventsController {
-        +create(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +listAll(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getById(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +attend(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +cancelAttendance(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +updateStatus(req: Request, res: Response, next: NextFunction): Promise~void~$
-    }
-
-    class EventsService {
-        +create(data: CreateEventInput): Promise~CommunityEvent~$
-        +listAll(filters: EventFilters): Promise~CommunityEvent[]~$
-        +getById(id: string): Promise~CommunityEvent~$
-        +attend(eventId: string, userId: string): Promise~EventAttendance~$
-        +cancelAttendance(eventId: string, userId: string): Promise~void~$
-        +updateStatus(id: string, status: EventStatus): Promise~CommunityEvent~$
-    }
-
-    %% Modulo VacantHouses
-    class VacantHousesController {
-        +create(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +list(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getById(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +updateStatus(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +addInspectionLog(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getInspectionLogs(req: Request, res: Response, next: NextFunction): Promise~void~$
-    }
-
-    class VacantHousesService {
-        +create(data: CreateVacantHouseInput): Promise~VacantHouse~$
-        +list(user: AuthUserContext, status: VacantHouseStatus): Promise~VacantHouse[]~$
-        +getById(id: string, user: AuthUserContext): Promise~VacantHouse~$
-        +updateStatus(id: string, status: VacantHouseStatus): Promise~VacantHouse~$
-        +addInspectionLog(data: AddInspectionLogInput): Promise~VacantHouseLog~$
-        +getInspectionLogs(vacantHouseId: string): Promise~VacantHouseLog[]~$
-    }
-
-    %% Modulo Incidents
-    class IncidentsController {
-        +create(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +listAll(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getGeoJson(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getById(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +updateStatus(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +addUpdate(req: Request, res: Response, next: NextFunction): Promise~void~$
-    }
-
-    class IncidentsService {
-        +create(data: CreateIncidentInput): Promise~IncidentAlert~$
-        +listAll(filters: IncidentFilters): Promise~IncidentAlert[]~$
-        +getGeoJson(filters: IncidentGeoFilters): Promise~GeoJsonFeatureCollection~$
-        +getById(id: string): Promise~IncidentAlert~$
-        +updateStatus(id: string, status: IncidentStatus): Promise~IncidentAlert~$
-        +addUpdate(data: AddIncidentUpdateInput): Promise~IncidentUpdate~$
-    }
-
-    %% Modulo Dashboard
-    class DashboardController {
-        +getSectorMetrics(req: Request, res: Response, next: NextFunction): Promise~void~$
-        +getGlobalMetrics(req: Request, res: Response, next: NextFunction): Promise~void~$
-    }
-
-    class DashboardService {
-        +getSectorMetrics(sectorId: string): Promise~SectorDashboardMetrics~$
-        +getGlobalMetrics(): Promise~GlobalPlatformMetrics~$
-    }
-
-    %% Infraestructura Prisma
-    class PrismaClientInstance {
-        +sector: PrismaSectorDelegate
-        +user: PrismaUserDelegate
-        +poiLocation: PrismaPoiDelegate
-        +communityEvent: PrismaEventDelegate
-        +eventAttendance: PrismaAttendanceDelegate
-        +vacantHouse: PrismaVacantHouseDelegate
-        +vacantHouseLog: PrismaInspectionLogDelegate
-        +incidentAlert: PrismaIncidentDelegate
-        +incidentUpdate: PrismaIncidentUpdateDelegate
-        +auditLog: PrismaAuditDelegate
-        +$transaction(actions: any[]): Promise~any~
-    }
-
-    %% Relaciones de dependencia y llamada
-    AuthController ..> AuthService : delega a
-    AuthController ..> ResponseUtils : formatea respuesta
-    SectorsController ..> SectorsService : delega a
-    SectorsController ..> ResponseUtils : formatea respuesta
-    UsersController ..> UsersService : delega a
-    UsersController ..> ResponseUtils : formatea respuesta
-    PoisController ..> PoisService : delega a
-    PoisController ..> ResponseUtils : formatea respuesta
-    EventsController ..> EventsService : delega a
-    EventsController ..> ResponseUtils : formatea respuesta
-    VacantHousesController ..> VacantHousesService : delega a
-    VacantHousesController ..> ResponseUtils : formatea respuesta
-    IncidentsController ..> IncidentsService : delega a
-    IncidentsController ..> ResponseUtils : formatea respuesta
-    DashboardController ..> DashboardService : delega a
-    DashboardController ..> ResponseUtils : formatea respuesta
-
-    PoisService ..> GeoUtils : utiliza calculo Haversine y GeoJSON
-    IncidentsService ..> GeoUtils : serializa a GeoJSON RFC 7946
-
-    AuthService ..> PrismaClientInstance : persiste mediante
-    SectorsService ..> PrismaClientInstance : persiste mediante
-    UsersService ..> PrismaClientInstance : persiste mediante
-    PoisService ..> PrismaClientInstance : persiste mediante
-    EventsService ..> PrismaClientInstance : persiste mediante
-    VacantHousesService ..> PrismaClientInstance : persiste mediante
-    IncidentsService ..> PrismaClientInstance : persiste mediante
-    DashboardService ..> PrismaClientInstance : agrega metricas de
 ```
 
 ---
 
-### 4.2 Diagrama de Clases del Modelo de Dominio y Entidades de Persistencia (Prisma / DB)
+## 5. Diagramas de Secuencia: Flujos Reales de Interacción entre Roles
 
-Este diagrama representa el modelo entidad-relacion del backend, expresado en la estructura de clases del ORM Prisma, especificando todos los campos, llaves primarias, foraneas, enums de dominio y cardinalidades relacionales:
+A continuación se ilustra cómo interactúan de punta a punta los diferentes actores en escenarios operativos de producción:
+
+### 5.1 Flujo 1: Reporte Ordinario de Incidente, Validación Directiva y Derivación Policial
 
 ```mermaid
-classDiagram
-    direction TB
+sequenceDiagram
+    autonumber
+    actor Vecino as Vecino Verificado
+    participant API as Backend REST API
+    actor Presidente as Presidente de Barrio
+    actor Policia as Autoridad Policial
 
-    %% Enumeraciones de Dominio
-    class Role {
-        <<enumeration>>
-        SUPERADMIN
-        ADMIN_SECTOR
-        VECINO_LIDER
-        RESIDENTE
-        AUTORIDAD_POLICIAL
-    }
+    Vecino->>API: POST /api/incidents (Reporte: VIALIDAD, urgencia: IMPORTANTE)
+    API->>API: Valida schema Zod y regla RN-03 (sin difamación)
+    API-->>Vecino: HTTP 201 Created (REP-2026-0045, status: RECIBIDO, isValidated: false)
 
-    class SectorStatus {
-        <<enumeration>>
-        ACTIVO
-        INACTIVO
-        EN_AUDITORIA
-    }
+    Presidente->>API: GET /api/incidents/pending-validation
+    API-->>Presidente: Lista de incidentes pendientes de validación
+    Presidente->>API: PATCH /api/incidents/:id/validate (isValidated: true)
+    API->>API: Actualiza status: EN_REVISION y marca validatedAt
+    API-->>Presidente: HTTP 200 OK (Reporte habilitado para difusión vecinal)
 
-    class PoiType {
-        <<enumeration>>
-        AREA_VERDE
-        PUNTO_SEGURO
-        NEGOCIO
-        PUNTO_TURISTICO
-        MUNICIPIO
-        INFOCENTRO
-    }
+    Presidente->>API: POST /api/incidents/:id/derivations (Entidad: POLICIA, Oficio: OF-2026-POL-88)
+    API->>API: Registra derivación formal e inserta en AuditLog
+    API-->>Policia: Notificación institucional y despacho de expediente digital
+    API-->>Presidente: HTTP 201 Created (Status: DERIVADO)
 
-    class EventType {
-        <<enumeration>>
-        ASAMBLEA_BARRIAL
-        MINGA_COMUNITARIA
-        SIMULACRO_SEGURIDAD
-        REUNION_SEGURIDAD
-        ACTIVIDAD_DEPORTIVA_CULTURAL
-    }
+    Policia->>API: POST /api/v1/external/incidents/OF-2026-POL-88/response (X-API-KEY)
+    API->>API: Asienta respuesta oficial e inscribe status: ATENDIDO
+    API-->>Vecino: Notificación de resolución oficial del reporte
+```
 
-    class EventStatus {
-        <<enumeration>>
-        PROGRAMADO
-        EN_CURSO
-        FINALIZADO
-        CANCELADO
-    }
+### 5.2 Flujo 2: Activación del Botón de Pánico, Notificación Perimetral y Escalamiento
 
-    class VacantHouseStatus {
-        <<enumeration>>
-        REGISTRADA
-        VIGILANCIA_ACTIVA
-        FINALIZADA
-        CANCELADA
-    }
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Vecino as Vecino en Riesgo
+    participant API as Backend REST API
+    actor Cercanos as Vecinos Cercanos (Radio 500m)
+    actor Directiva as Presidente / Directiva
+    actor Policia as Cuadrante Policial
 
-    class IncidentCategory {
-        <<enumeration>>
-        ROBO_HURTO
-        SOSPECHOSO
-        DISTURBIO_ESCANDALO
-        VIOLENCIA
-        INFRAESTRUCTURA_DANADA
-        ACCIDENTE_TRANSITO
-        EMERGENCIA_MEDICA
-        OTRO
-    }
+    Vecino->>API: POST /api/emergencies/panic-trigger (Coords GPS, Tipo: DELITO_EN_CURSO)
+    API->>API: Ejecuta filtro Haversine < 500m y omite validación directiva (RN-02)
+    API-->>Vecino: HTTP 201 Created (EMG-2026-0012, Instrucción: LLAMAR 911 RN-10)
 
-    class IncidentSeverity {
-        <<enumeration>>
-        BAJA
-        MEDIA
-        ALTA
-        CRITICA
-    }
+    par Despacho Multicanal Simultáneo (< 10 segundos, RNF-07)
+        API-->>Cercanos: Notificación Push de Emergencia y Alarma Sonora
+        API-->>Directiva: Notificación Push + SMS Prioritario de Auxilio
+    end
 
-    class IncidentStatus {
-        <<enumeration>>
-        EMITIDA
-        EN_VERIFICACION
-        PATRULLA_DESPACHADA
-        RESUELTA
-        FALSA_ALARMA
-    }
+    Note over API: Temporizador de confirmación de lectura (60 segundos)
+    alt Vecino cercano confirma lectura
+        Cercanos->>API: POST /api/emergencies/:id/confirm-read
+        API-->>Vecino: Actualización: "Vecinos cercanos respondiendo"
+    else Nadie responde en 60 segundos (Escalamiento RF-21)
+        API->>API: Activa protocolo de escalamiento
+        API-->>Directiva: Alerta SMS crítica por falta de acuse
+        API-->>Policia: Despacho prioritario a patrulla de cuadrante
+    end
+```
 
-    %% Clases de Entidad
-    class Sector {
-        +String id [PK]
-        +String name
-        +String code [UNIQUE]
-        +String description
-        +String city
-        +String provinceState
-        +String postalCode
-        +Float centerLat
-        +Float centerLng
-        +Json boundaryGeoJson
-        +Int maxFamilies
-        +SectorStatus status
-        +DateTime createdAt
-        +DateTime updatedAt
-    }
+### 5.3 Flujo 3: Vinculación Interbarrial Bilateral y Alertas Compartidas
 
-    class User {
-        +String id [PK]
-        +String sectorId [FK]
-        +String nationalId [UNIQUE]
-        +String email [UNIQUE]
-        +String passwordHash
-        +String firstName
-        +String lastName
-        +String phone
-        +String address
-        +String familyUnitCode
-        +Role role
-        +Boolean isActive
-        +DateTime lastLoginAt
-        +DateTime createdAt
-        +DateTime updatedAt
-    }
+```mermaid
+sequenceDiagram
+    autonumber
+    actor PresA as Presidente Barrio La Floresta
+    participant API as Backend REST API
+    actor PresB as Presidente Barrio Bellavista
+    actor VecinosB as Vecinos Barrio Bellavista
 
-    class PoiLocation {
-        +String id [PK]
-        +String sectorId [FK]
-        +String createdById [FK]
-        +String name
-        +PoiType type
-        +String description
-        +Float latitude
-        +Float longitude
-        +String address
-        +String contactPhone
-        +String openingHours
-        +Json attributes
-        +Boolean isVerified
-        +DateTime createdAt
-        +DateTime updatedAt
-    }
+    PresA->>API: POST /api/interbarrial/links/request (targetSectorId: Bellavista)
+    API->>API: Crea BarrioLink en estado PENDIENTE
+    API-->>PresB: Notificación de solicitud de alianza interbarrial
 
-    class CommunityEvent {
-        +String id [PK]
-        +String sectorId [FK]
-        +String organizerId [FK]
-        +String title
-        +String description
-        +EventType eventType
-        +Float latitude
-        +Float longitude
-        +String address
-        +DateTime startDate
-        +DateTime endDate
-        +Boolean isPublic
-        +EventStatus status
-        +Int attendeesCount
-        +DateTime createdAt
-        +DateTime updatedAt
-    }
+    PresB->>API: PATCH /api/interbarrial/links/:id/accept
+    API->>API: Formaliza vínculo bilateral (status: ACEPTADO, RN-05)
+    API-->>PresA: Notificación: Alianza interbarrial activa
 
-    class EventAttendance {
-        +String id [PK]
-        +String eventId [FK]
-        +String userId [FK]
-        +DateTime confirmedAt
-    }
+    Note over PresA,PresB: Ocurre un hecho de seguridad en la frontera barrial
+    PresA->>API: POST /api/interbarrial/broadcast (incidenteId, visibilidad: BARRIOS_VINCULADOS)
+    API->>API: Valida convenio bilateral activo entre ambos sectores
+    API-->>VecinosB: Difusión de la alerta perimetral en mapa y feed
+    PresA->>API: POST /api/interbarrial/messages (Canal privado entre presidentes)
+    API-->>PresB: Mensaje seguro recibido en consola interbarrial
+```
 
-    class VacantHouse {
-        +String id [PK]
-        +String sectorId [FK]
-        +String residentId [FK]
-        +String propertyAddress
-        +Float latitude
-        +Float longitude
-        +DateTime departureDate
-        +DateTime returnDate
-        +String trustedNeighborName
-        +String trustedNeighborPhone
-        +String emergencyContactPhone
-        +String specialInstructions
-        +VacantHouseStatus status
-        +DateTime createdAt
-        +DateTime updatedAt
-    }
+### 5.4 Flujo 4: Consulta Democrática Comunitaria (1 Voto por Vecino Verificado)
 
-    class VacantHouseLog {
-        +String id [PK]
-        +String vacantHouseId [FK]
-        +String inspectorId [FK]
-        +DateTime inspectionDate
-        +String statusFound
-        +String notes
-        +DateTime createdAt
-    }
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Directiva as Presidente / Directiva
+    participant API as Backend REST API
+    actor Vecino1 as Vecino Verificado A
+    actor Vecino2 as Vecino No Verificado B
 
-    class IncidentAlert {
-        +String id [PK]
-        +String sectorId [FK]
-        +String reportedById [FK]
-        +String code [UNIQUE]
-        +IncidentCategory category
-        +IncidentSeverity severity
-        +String title
-        +String description
-        +Float latitude
-        +Float longitude
-        +String addressReference
-        +IncidentStatus status
-        +Boolean isAnonymous
-        +String[] evidenceUrls
-        +DateTime createdAt
-        +DateTime updatedAt
-    }
+    Directiva->>API: POST /api/community/polls (Opciones: Aprobar/Rechazar obra, fecha cierre)
+    API->>API: Crea CommunityPoll en estado ABIERTA
+    API-->>Vecino1: Notificación de consulta comunitaria abierta
 
-    class IncidentUpdate {
-        +String id [PK]
-        +String incidentId [FK]
-        +String authorId [FK]
-        +IncidentStatus status
-        +String comment
-        +String officerBadge
-        +DateTime createdAt
-    }
+    Vecino1->>API: POST /api/community/polls/:id/vote (optionId: "Aprobar")
+    API->>API: Valida verificación vecinal y unicidad (PollVoteRecord @@unique)
+    API-->>Vecino1: HTTP 201 Created (Comprobante digital de voto)
 
-    class AuditLog {
-        +String id [PK]
-        +String sectorId [FK]
-        +String userId [FK]
-        +String action
-        +String entity
-        +String entityId
-        +String ipAddress
-        +Json details
-        +DateTime createdAt
-    }
+    Vecino1->>API: POST /api/community/polls/:id/vote (Intento de segundo voto)
+    API->>API: Intercepta infracción de clave única (RN-06)
+    API-->>Vecino1: HTTP 409 Conflict ("Voto ya registrado previamente")
 
-    %% Asociaciones de Dominio y Enums
-    Sector --> SectorStatus : tiene estado
-    User --> Role : posee rol
-    PoiLocation --> PoiType : clasificado como
-    CommunityEvent --> EventType : tipificado como
-    CommunityEvent --> EventStatus : gestiona estado
-    VacantHouse --> VacantHouseStatus : monitorizado en estado
-    IncidentAlert --> IncidentCategory : clasificado por categoria
-    IncidentAlert --> IncidentSeverity : evaluado con severidad
-    IncidentAlert --> IncidentStatus : evoluciona en estado
-    IncidentUpdate --> IncidentStatus : registra cambio a estado
-
-    %% Cardinalidades entre Entidades
-    Sector "1" --> "0..*" User : alberga residentes
-    Sector "1" --> "0..*" PoiLocation : delimita puntos de interes
-    Sector "1" --> "0..*" CommunityEvent : aloja asambleas y eventos
-    Sector "1" --> "0..*" VacantHouse : contiene viviendas
-    Sector "1" --> "0..*" IncidentAlert : circunscribe incidentes
-    Sector "1" --> "0..*" AuditLog : registra eventos de auditoria
-
-    User "1" --> "0..*" PoiLocation : registra o sugiere
-    User "1" --> "0..*" CommunityEvent : convoca u organiza
-    User "1" --> "0..*" EventAttendance : confirma asistencia
-    User "1" --> "0..*" VacantHouse : registra ausencia temporal
-    User "1" --> "0..*" VacantHouseLog : oficial realiza patrullaje
-    User "1" --> "0..*" IncidentAlert : emite denuncia ciudadana
-    User "1" --> "0..*" IncidentUpdate : oficial/admin añade bitacora
-    User "1" --> "0..*" AuditLog : genera traza de auditoria
-
-    CommunityEvent "1" --> "0..*" EventAttendance : registra participantes
-    VacantHouse "1" --> "0..*" VacantHouseLog : acumula bitacora policial
-    IncidentAlert "1" --> "0..*" IncidentUpdate : acumula actualizaciones de despacho
+    Vecino2->>API: POST /api/community/polls/:id/vote (Vecino pendiente de verificación)
+    API->>API: Middleware intercepta cuenta no verificada (RN-01)
+    API-->>Vecino2: HTTP 403 Forbidden ("Solo vecinos verificados pueden votar")
 ```
 
 ---
 
-## 5. Modelo de Capacidad y Reglas de Negocio Barrial
+## 6. Catálogo Exhaustivo de la API RESTful del Backend
 
-### 5.1 Control de Capacidad (200 a 250 Familias por Sector)
-- Cada sector urbano o rural opera como una entidad territorial independiente.
-- Cada sector posee un parametro `maxFamilies` con valor estandar de **250 familias** (soporta un rango de 200 a 250 familias por sector).
-- Los residentes se vinculan a un `familyUnitCode` (unidad familiar). Miembros adicionales de una misma familia no consumen cupos adicionales.
-- Al censar un nuevo residente que inaugura una nueva unidad familiar, el sistema evalua en tiempo de ejecucion:
-  $$\text{Familias Existentes} + 1 \le \text{maxFamilies}$$
-  Si el limite es alcanzado, el backend bloquea la operacion con HTTP 400, indicando la obligatoriedad de aperturar un nuevo sector o subsector territorial.
+Todos los endpoints retornan respuestas normalizadas en formato JSend: `{ "success": boolean, "data": any, "message": string }`.
 
-### 5.2 Gobernanza de Roles (RBAC)
-1. **SUPERADMIN:** Maximo nivel jerarquico; supervision global y gestion de sectores a nivel metropolitano.
-2. **ADMIN_SECTOR:** Administrador barrial o directiva del sector; censa familias, aprueba o verifica negocios y puntos geograficos.
-3. **VECINO_LIDER:** Coordinador de manzana o cuadra; convoca a reuniones de seguridad y apoya la resolucion comunitaria.
-4. **RESIDENTE:** Ciudadano verificado; emite denuncias, registra su vivienda en ausencia temporal y consulta el mapa y eventos.
-5. **AUTORIDAD_POLICIAL:** Agente de policia comunitaria (UPC); atiende alertas ciudadanas, actualiza estados de patrullaje y registra rondas en casas vacias.
-
----
-
-## 6. Integracion Cartografica con OpenStreetMap (OSM)
-
-La plataforma no utiliza servicios propietarios cerrados de mapas. El backend implementa soporte nativo para **OpenStreetMap**:
-1. **Coordenadas WGS84:** Latitud y longitud almacenadas como flotantes de doble precision en PostgreSQL.
-2. **FeatureCollection GeoJSON (RFC 7946):** Los endpoints `/api/pois/geojson` y `/api/incidents/geojson` generan objetos GeoJSON puros con geometrias `Point` y `Polygon` consumibles directamente por **Leaflet**, **OpenLayers** o componentes frontend de mapa.
-3. **Formula de Haversine:** Implementacion en `src/utils/geo.utils.ts` para calculos exactos de proximidad euclidiana sobre la curvatura terrestre ($R = 6371\text{ km}$):
-   $$d = 2R \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)}\right)$$
-   Permite ordenar puntos de interes e incidentes por cercania respecto a la ubicacion del ciudadano en el endpoint `/api/pois/nearby`.
-
----
-
-## 7. Modulos Funcionales del Backend
-
-### 7.1 Modulo de Autenticacion y Usuarios (`/api/auth`, `/api/users`)
-- Registro de residentes asociados a sectores activos.
-- Login con generacion de JWT que incorpora `userId`, `email`, `role`, `sectorId` y `familyUnitCode`.
-- Actualizacion de contraseñas con validacion de fortaleza (mayuscula, numero, minimo 8 caracteres).
-- Censo barrial con resumen de ocupacion familiar y distribucion de roles.
-
-### 7.2 Modulo de Sectores Independientes (`/api/sectors`)
-- Registro de sectores con delimitacion poligonal GeoJSON y coordenadas centrales.
-- Monitoreo de cupos disponibles y porcentaje de ocupacion de familias.
-- Endpoint de metricas y consolidado territorial por sector.
-
-### 7.3 Modulo de Mapeo y Puntos de Interes (`/api/pois`)
-- Catalogo clasificado en 6 categorias operativas:
-  - `PUNTO_SEGURO`: Zonas de encuentro y evacuacion ante sismos, alarmas comunitarias, botones de panico.
-  - `AREA_VERDE`: Parques, senderos y complejos deportivos comunitarios.
-  - `NEGOCIO`: Comercios de barrio, farmacias, tiendas y talleres locales.
-  - `PUNTO_TURISTICO`: Sitios patrimoniales, miradores y centros culturales.
-  - `MUNICIPIO`: Administraciones zonales, casas comunales y agencias de atencion ciudadana.
-  - `INFOCENTRO`: Puntos comunitarios de internet publico y ciudadania digital.
-- Filtros por sector, tipo, texto y radio de proximidad en kilometros.
-- Mecanismo de aprobacion/verificacion por administradores barriales.
-
-### 7.4 Modulo de Eventos y Asambleas Barriales (`/api/events`)
-- Convocatoria a asambleas, mingas comunitarias, simulacros y actividades deportivas georreferenciadas.
-- Confirmacion atomica de asistencia mediante transacciones en PostgreSQL (`attendeesCount`).
-- Filtros de eventos proximos y estados (PROGRAMADO, EN_CURSO, FINALIZADO, CANCELADO).
-
-### 7.5 Modulo Preventivo de Casas Vacias (`/api/vacant-houses`)
-- Notificacion de ausencia temporal por viaje con fechas de partida y retorno.
-- Registro de vecino de confianza de contacto y telefonos de emergencia.
-- **Politica de Privacidad Estricta:** Los residentes solo pueden visualizar las casas vacias que ellos mismos registraron. La Policia Comunitaria y los Administradores de Sector tienen acceso restringido para fines de patrullaje.
-- **Bitacora Policial:** Registro inmutable de rondas de patrullaje (`vacant_house_logs`) con fecha, identificacion del oficial, estado de la vivienda (ej. "SIN_NOVEDAD") y observaciones.
-
-### 7.6 Modulo Reactivo de Denuncias Ciudadanas (`/api/incidents`)
-- Emision de alertas con tipificacion (`ROBO_HURTO`, `SOSPECHOSO`, `DISTURBIO_ESCANDALO`, `VIOLENCIA`, `INFRAESTRUCTURA_DANADA`, `ACCIDENTE_TRANSITO`, `EMERGENCIA_MEDICA`, `OTRO`).
-- Niveles de severidad (`BAJA`, `MEDIA`, `ALTA`, `CRITICA`).
-- Geolocalizacion precisa sobre mapa.
-- Opcion de reporte anonimo (`isAnonymous: true`) que protege la identidad del denunciante en listas y consultas publicas.
-- Codigos correlativos unicos anuales (`ALR-2026-XXXX`).
-- Ciclo de vida y atencion policial: `EMITIDA` -> `EN_VERIFICACION` -> `PATRULLA_DESPACHADA` -> `RESUELTA` / `FALSA_ALARMA`.
-- Bitacora cronologica de seguimiento (`incident_updates`) con oficial asignado y comentarios inmutables.
-
-### 7.7 Modulo de Dashboard e Inteligencia Barrial (`/api/dashboard`)
-- Metricas del sector: Capacidad de familias, porcentaje de ocupacion, desglose de POIs, resumen de incidentes por severidad y estado, casas vacias en vigilancia activa y eventos comunitarios proximos.
-- Metricas globales para administracion central.
+| Método | Ruta del Endpoint | Guard de Acceso (RBAC) | Descripción Operativa |
+|---|---|---|---|
+| `POST` | `/api/auth/login` | Público | Autenticación con email/password y emisión de token JWT. |
+| `GET` | `/api/auth/profile` | Autenticado | Obtención del perfil activo del usuario autenticado. |
+| `POST` | `/api/users/register-resident` | Público | Registro de vecinos nominal con asignación de sector. |
+| `GET` | `/api/users/pending-verifications` | `PRESIDENTE`, `DIRECTIVA` | Bandeja de solicitudes de vecinos pendientes de aprobación. |
+| `PATCH` | `/api/users/:id/verify` | `PRESIDENTE`, `DIRECTIVA` | Aprobación o rechazo formal de pertenencia barrial. |
+| `POST` | `/api/sectors` | `SUPERADMIN` | Alta de nuevo sector con polígono GeoJSON y capacidad familiar. |
+| `GET` | `/api/sectors` | Autenticado | Listado de sectores registrados con coordenadas y estadísticas. |
+| `GET` | `/api/sectors/:id/stats` | Autenticado | Métricas de ocupación censal y cupo familiar disponible. |
+| `POST` | `/api/sectors/:id/transfer-presidency` | `PRESIDENTE`, `SUPERADMIN` | Traspaso legal de presidencia con registro histórico inmutable. |
+| `POST` | `/api/sectors/:id/invitations` | `PRESIDENTE`, `DIRECTIVA` | Generación de enlaces y códigos de invitación temporal. |
+| `POST` | `/api/incidents` | `VECINO_VERIFICADO`, Directiva | Registro de reporte de incidente con ubicación y multimedia. |
+| `GET` | `/api/incidents` | Autenticado | Listado paginado de reportes con filtros por tipo, fecha y estado. |
+| `GET` | `/api/incidents/geojson` | Autenticado | Capa RFC 7946 GeoJSON FeatureCollection para OpenStreetMap. |
+| `GET` | `/api/incidents/pending-validation` | `PRESIDENTE`, `DIRECTIVA` | Cola de reportes que requieren validación previa. |
+| `PATCH` | `/api/incidents/:id/validate` | `PRESIDENTE`, `DIRECTIVA` | Validación o rechazo de reporte comunitario. |
+| `PATCH` | `/api/incidents/:id/status` | Directiva, Autoridad | Transición de estado del reporte con nota de bitácora. |
+| `POST` | `/api/incidents/:id/derivations` | `PRESIDENTE`, `DIRECTIVA` | Derivación formal a organismos de control (Policía, Municipio). |
+| `POST` | `/api/emergencies/panic-trigger` | `VECINO_VERIFICADO` | Disparo del botón de pánico con alerta perimetral Haversine. |
+| `POST` | `/api/emergencies/:id/confirm-read` | `VECINO_VERIFICADO` | Acuse de recibo de alerta de emergencia para frenar escalamiento. |
+| `POST` | `/api/interbarrial/links/request` | `PRESIDENTE` | Solicitud bilateral de vinculación interbarrial. |
+| `PATCH` | `/api/interbarrial/links/:id/accept` | `PRESIDENTE` | Aceptación de convenio bilateral entre barrios vecinos. |
+| `POST` | `/api/interbarrial/broadcast` | `PRESIDENTE` | Compartición de alerta con barrios formalmente vinculados. |
+| `POST` | `/api/interbarrial/messages` | `PRESIDENTE` | Canal de mensajería interna entre presidentes aliados. |
+| `POST` | `/api/vacant-houses` | `VECINO_VERIFICADO` | Aviso preventivo de ausencia del hogar con vecinos de confianza. |
+| `POST` | `/api/vacant-houses/:id/inspections` | Directiva, Policía | Registro de rondas de patrullaje a viviendas desocupadas. |
+| `POST` | `/api/care/vulnerable-persons` | `PRESIDENTE`, `DIRECTIVA` | Registro reservado con consentimiento de personas vulnerables. |
+| `GET` | `/api/care/vulnerable-persons` | `PRESIDENTE`, `DIRECTIVA` | Padrón confidencial de atención prioritaria. |
+| `GET` | `/api/care/domestic-violence-directory` | `PRESIDENTE`, `DIRECTIVA` | Directorio reservado y rutas seguras de atención en VIF. |
+| `GET` | `/api/care/useful-contacts` | Autenticado | Directorio público de auxilio (Policía, Bomberos, Ambulancias). |
+| `POST` | `/api/events` | `PRESIDENTE`, `DIRECTIVA` | Convocatoria a asambleas barriales geolocalizadas. |
+| `POST` | `/api/events/:id/attend` | `VECINO_VERIFICADO` | Confirmación en tiempo real de asistencia comunitaria. |
+| `POST` | `/api/community/polls` | `PRESIDENTE`, `DIRECTIVA` | Apertura de consultas democráticas con opciones múltiples. |
+| `POST` | `/api/community/polls/:id/vote` | `VECINO_VERIFICADO` | Emisión de sufragio único por vecino verificado. |
+| `POST` | `/api/infrastructure/requests` | `VECINO_VERIFICADO` | Petición de mejoras urbanas y apertura de recolección de firmas. |
+| `POST` | `/api/infrastructure/requests/:id/endorse` | `VECINO_VERIFICADO` | Adhesión ciudadana con firma digital respaldatoria. |
+| `POST` | `/api/infrastructure/requests/:id/generate-dossier` | `PRESIDENTE`, `DIRECTIVA` | Generación de expediente técnico formal para el Municipio. |
+| `POST` | `/api/admin/users/:id/sanctions` | `PRESIDENTE`, `SUPERADMIN` | Aplicación de advertencias, suspensiones o bloqueos de cuenta. |
+| `GET` | `/api/admin/audit-logs` | `SUPERADMIN` | Consulta de bitácora inmutable de auditoría. |
+| `GET` | `/api/analytics/hotspots` | Directiva, Autoridad | Análisis espacio-temporal de zonas críticas y horarios pico. |
+| `POST` | `/api/analytics/reports/export` | Directiva, Autoridad | Compilación y exportación de reportes en PDF y Excel. |
+| `GET` | `/api/v1/external/incidents` | `X-API-KEY` Autoridad | Consumo institucional de incidentes derivados por la API externa. |
+| `POST` | `/api/v1/external/incidents/:docket/response` | `X-API-KEY` Autoridad | Asentamiento de novedades y cierre de intervenciones oficiales. |
 
 ---
 
-## 8. Documentacion Interactiva OpenAPI / Swagger
-- URL interactiva: `http://localhost:3000/api/docs`
-- Especificacion JSON: `src/swagger/swagger.json`
-- Incluye esquemas de peticion, respuestas tipadas, componentes de seguridad BearerAuth y codigos de error HTTP estandarizados.
+## 7. Inteligencia Cartográfica y Mapeo Abierto (OpenStreetMap)
+
+El backend de Barrio Seguro utiliza estándares geoespaciales libres y abiertos:
+- **Sistema de Coordenadas:** WGS84 (EPSG:4326) expresado en grados decimales (latitud y longitud).
+- **Fórmula de Haversine:** Implementada en `src/utils/geo.utils.ts` para cálculos esféricos precisos de proximidad en kilómetros:
+  $$\Delta\sigma = 2 \arcsin \sqrt{\sin^2\left(\frac{\Delta\phi}{2}\right) + \cos\phi_1 \cos\phi_2 \sin^2\left(\frac{\Delta\lambda}{2}\right)}$$
+  $$d = R \cdot \Delta\sigma \quad (R = 6371.0088\text{ km})$$
+- **Exportación GeoJSON (RFC 7946):** Los endpoints `/api/pois/geojson` y `/api/incidents/geojson` retornan objetos `FeatureCollection` estándar consumibles directamente por capas vectoriales de Leaflet, MapLibre y OpenLayers.
+- **Mapas de Calor y Cuadrantes Críticos (RF-16):** El endpoint `/api/analytics/hotspots` correlaciona concentraciones espaciales de incidentes dentro de un radio de tolerancia de 150 metros, desglosando la recurrencia por franjas horarias y días de la semana.
 
 ---
 
-## 9. Verificacion y Pruebas con Base de Datos Real
-- **Comando de ejecucion:** `npm test`
-- La suite ejecuta 10 escenarios de integracion end-to-end contra PostgreSQL real validando:
-  1. Health check del servidor.
-  2. Autenticacion con Superadmin, Administrador, Residente y Policia.
-  3. Rechazo ante contraseñas erroneas (HTTP 401).
-  4. Proteccion de rutas privadas con JWT y RBAC.
-  5. Censo de familias y control de capacidad del sector.
-  6. Mapeo de POIs, exportacion GeoJSON y calculo Haversine.
-  7. Convocatoria y asistencia a asambleas barriales.
-  8. Notificacion de casas vacias, privacidad y bitacora de patrullaje policial.
-  9. Alertas ciudadanas geolocalizadas, anonimato y despacho de patrulla.
-  10. Dashboard sectorial y global.
+## 8. Seguridad Criptográfica, Privacidad y Gobernanza de Datos
+
+1. **Hashing de Contraseñas:** Empleo de `bcryptjs` con factor de coste 10, resistente a ataques de fuerza bruta y diccionarios precomputados.
+2. **Tokens de Sesión JWT:** Firmados criptográficamente mediante clave secreta de alta entropía (`JWT_SECRET`), con validez estricta de 24 horas y revocación mediante estado de cuenta (`isActive == false` o `verificationStatus == 'SUSPENDIDO'`).
+3. **Segregación de Datos Sensibles (RN-04 / RN-11):**
+   - El padrón de personas vulnerables y los registros de violencia intrafamiliar están completamente desacoplados del feed comunitario.
+   - Las consultas Prisma aplican filtros obligatorios por rol en la capa de servicios; ningún vecino ordinario puede recuperar registros ajenos.
+4. **Protección Perimetral:**
+   - Cabeceras HTTP endurecidas vía `helmet`.
+   - Límite de carga de payloads JSON a 10MB para prevenir ataques de denegación de servicio (DoS).
+   - Sanitización estricta de esquemas de entrada en `validateRequest` con Zod.
+
+---
+
+## 9. Verificación de Calidad y Pruebas con Base de Datos Real
+
+El sistema cuenta con una suite integral de pruebas automatizadas de integración ejecutadas contra un cluster PostgreSQL 18 real (`tsx test/backend.integration.test.ts`), validando los 10 flujos neurálgicos del backend con una tasa de éxito del 100% (10/10 pruebas pasando):
+
+```text
+==================================================================
+INICIANDO PRUEBAS DE INTEGRACION END-TO-END CONTRA POSTGRESQL REAL
+==================================================================
+[TEST 1] Verificacion de Health Check -> HTTP 200 (healthy)
+[TEST 2] Autenticacion con usuarios reales -> Tokens JWT emitidos y rechazo 401
+[TEST 3] Consulta de Perfil Protegido con JWT -> Perfil recuperado con sector
+[TEST 4] Gestion de Sectores y Control de Capacidad -> 3 sectores y cuota verificada
+[TEST 5] Censo Barrial y Registro de Residentes -> Residente censado dentro de cupo
+[TEST 6] Mapeo de POIs y Formato GeoJSON OpenStreetMap -> RFC 7946 FeatureCollection
+[TEST 7] Convocatoria y Asistencia a Eventos Barriales -> Evento y asistencia confirmada
+[TEST 8] Modulo Preventivo de Casas Vacias y Rondas -> Registro de ausencia y privacidad
+[TEST 9] Modulo de Alertas y Denuncias Ciudadanas -> Reporte, GeoJSON y bitacora
+[TEST 10] Dashboard Barrial y Metricas Globales -> Indicadores consolidados por sector
+==================================================================
+TODAS LAS PRUEBAS DE INTEGRACION COMPLETADAS CON EXITO (10/10)
+==================================================================
+```

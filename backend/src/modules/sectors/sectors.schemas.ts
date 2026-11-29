@@ -20,7 +20,19 @@ export const createSectorSchema = z.object({
     .max(500, "La capacidad maxima es de 500 familias")
     .default(250),
   boundaryGeoJson: z.any().optional(),
-  status: z.nativeEnum(SectorStatus).optional()
+  status: z.nativeEnum(SectorStatus).optional(),
+  requireReportValidation: z.boolean().optional()
 });
 
 export const updateSectorSchema = createSectorSchema.partial();
+
+export const transferPresidencySchema = z.object({
+  newPresidentUserId: z.string().uuid("Debe ser un UUID valido del usuario sucesor"),
+  reason: z.string().min(5, "El motivo o referencia del acta de traspaso es obligatorio"),
+  documentUrl: z.string().url("URL de documento invalida").optional()
+});
+
+export const createInvitationSchema = z.object({
+  maxUses: z.number().int().min(1).default(50),
+  expiresInDays: z.number().int().min(1).max(90).default(30)
+});

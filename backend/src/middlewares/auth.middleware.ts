@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import { Role } from "@prisma/client";
+import { Role, VerificationStatus } from "@prisma/client";
 import { ENV } from "../config/env.js";
 import { prisma } from "../config/database.js";
 import { sendError } from "../utils/response.utils.js";
@@ -11,6 +11,7 @@ export interface AuthUserPayload {
   role: Role;
   sectorId: string;
   familyUnitCode?: string | null;
+  verificationStatus?: VerificationStatus;
 }
 
 declare global {
@@ -44,11 +45,24 @@ export async function authenticateToken(
     // Verificacion de existencia y vigencia del usuario en base de datos
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, isActive: true, role: true, sectorId: true, familyUnitCode: true }
+      select: {
+        id: true,
+        isActive: true,
+        role: true,
+        sectorId: true,
+        familyUnitCode: true,
+        verificationStatus: true,
+        suspendedUntil: true
+      }
     });
 
-    if (!user || !user.isActive) {
-      sendError(res, 403, "Usuario inactivo, suspendido o no encontrado");
+    if (!user || !user.isActive || user.verificationStatus === VerificationStatus.BLOQUEADO) {
+      sendError(res, 403, "Usuario inactivo, bloqueado o no encontrado");
+      return;
+    }
+
+    if (user.verificationStatus === VerificationStatus.SUSPENDIDO && user.suspendedUntil && user.suspendedUntil > new Date()) {
+      sendError(res, 403, `Usuario suspendido temporalmente hasta ${user.suspendedUntil.toISOString()}`);
       return;
     }
 
@@ -57,7 +71,8 @@ export async function authenticateToken(
       email: decoded.email,
       role: user.role,
       sectorId: user.sectorId,
-      familyUnitCode: user.familyUnitCode
+      familyUnitCode: user.familyUnitCode,
+      verificationStatus: user.verificationStatus
     };
 
     next();
@@ -83,7 +98,17 @@ export function authorizeRoles(...allowedRoles: Role[]) {
       return;
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    // Compatibilidad para PRESIDENTE con ADMIN_SECTOR
+    const userRole = req.user.role;
+    const isAllowed = allowedRoles.includes(userRole) ||
+      (allowedRoles.includes(Role.ADMIN_SECTOR) && userRole === Role.PRESIDENTE) ||
+      (allowedRoles.includes(Role.PRESIDENTE) && userRole === Role.ADMIN_SECTOR) ||
+      (allowedRoles.includes(Role.VECINO_LIDER) && userRole === Role.DIRECTIVA) ||
+      (allowedRoles.includes(Role.DIRECTIVA) && userRole === Role.VECINO_LIDER) ||
+      (allowedRoles.includes(Role.RESIDENTE) && userRole === Role.VECINO_VERIFICADO) ||
+      (allowedRoles.includes(Role.VECINO_VERIFICADO) && userRole === Role.RESIDENTE);
+
+    if (!isAllowed) {
       sendError(
         res,
         403,
@@ -94,4 +119,26 @@ export function authorizeRoles(...allowedRoles: Role[]) {
 
     next();
   };
+}
+
+/**
+ * Middleware que garantiza que el usuario sea un vecino con estado VERIFICADO (RN-01)
+ */
+export function requireVerifiedResident(req: Request, res: Response, next: NextFunction): void {
+  if (!req.user) {
+    sendError(res, 401, "Usuario no autenticado");
+    return;
+  }
+
+  if (req.user.role === Role.SUPERADMIN || req.user.role === Role.ADMIN_SECTOR || req.user.role === Role.PRESIDENTE) {
+    next();
+    return;
+  }
+
+  if (req.user.verificationStatus !== VerificationStatus.VERIFICADO) {
+    sendError(res, 403, "Se requiere ser vecino verificado para realizar esta accion");
+    return;
+  }
+
+  next();
 }
