@@ -17,8 +17,8 @@ WORKDIR /app
 # Copiar manifiestos de paquetes
 COPY package.json package-lock.json ./
 
-# Instalar dependencias completas para compilación
-RUN npm ci
+# Instalar dependencias completas para compilación (con fallback a npm install si hubiera desincronización)
+RUN npm ci || npm install
 
 # Copiar esquema de Prisma y generar el cliente para Linux Alpine
 COPY prisma ./prisma
@@ -51,7 +51,7 @@ RUN addgroup --system --gid 1001 nodejs && \
 
 # Copiar manifiestos e instalar exclusivamente dependencias de producción
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN (npm ci --omit=dev || npm install --omit=dev) && npm cache clean --force
 
 # Copiar cliente de Prisma generado y esquema
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma

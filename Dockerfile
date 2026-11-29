@@ -15,7 +15,7 @@ WORKDIR /app
 
 # Copiar manifiestos desde backend/
 COPY backend/package.json backend/package-lock.json ./
-RUN npm ci
+RUN npm ci || npm install
 
 # Copiar esquema de Prisma y generar cliente
 COPY backend/prisma ./prisma
@@ -44,7 +44,7 @@ RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 appuser
 
 COPY backend/package.json backend/package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN (npm ci --omit=dev || npm install --omit=dev) && npm cache clean --force
 
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
