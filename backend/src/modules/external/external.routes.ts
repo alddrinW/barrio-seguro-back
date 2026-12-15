@@ -1,7 +1,8 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { prisma } from "../../config/database.js";
 import { sendSuccess, sendError } from "../../utils/response.utils.js";
-import { IncidentStatus } from "@prisma/client";
+import { validateRequest } from "../../middlewares/validate.middleware.js";
+import { AuthorityService, authorityResponseSchema, docketParamSchema } from "../authority/authority.service.js";
 
 const router = Router();
 
@@ -60,53 +61,23 @@ router.get("/incidents", requireExternalApiKey, async (_req: Request, res: Respo
   }
 });
 
-// Asentar respuesta oficial de la autoridad (RF-42)
-router.post("/incidents/:docket/response", requireExternalApiKey, async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const docket = String(req.params.docket);
-    const { interventionStatus, officialReport, officerInCharge } = req.body;
-
-    const derivation = await prisma.incidentDerivation.findFirst({
-      where: { officialDocketNumber: docket }
-    });
-
-    if (!derivation) {
-      sendError(res, 404, "Expediente o radicado de derivacion no encontrado");
-      return;
+// Asentar respuesta oficial de la autoridad (RF-42) — reglas compartidas con el portal de autoridades
+router.post(
+  "/incidents/:docket/response",
+  requireExternalApiKey,
+  validateRequest({ params: docketParamSchema, body: authorityResponseSchema }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const updated = await AuthorityService.respond(
+        { officialDocketNumber: String(req.params.docket) },
+        req.body,
+        { channel: "API_EXTERNA", ip: req.ip }
+      );
+      sendSuccess(res, updated, 200, "Respuesta institucional asentada exitosamente con resolucion de caso");
+    } catch (error) {
+      next(error);
     }
-
-    const updated = await prisma.$transaction(async (tx) => {
-      const dev = await tx.incidentDerivation.update({
-        where: { id: derivation.id },
-        data: {
-          responseReport: officialReport,
-          respondedAt: new Date(),
-          status: interventionStatus || "ATENDIDO"
-        }
-      });
-
-      await tx.incidentAlert.update({
-        where: { id: derivation.incidentId },
-        data: { status: IncidentStatus.ATENDIDO }
-      });
-
-      await tx.auditLog.create({
-        data: {
-          sectorId: derivation.sectorId,
-          action: "RESPUESTA_OFICIAL_AUTORIDAD_API",
-          entity: "IncidentDerivation",
-          entityId: dev.id,
-          details: { docket, officer: officerInCharge, report: officialReport }
-        }
-      });
-
-      return dev;
-    });
-
-    sendSuccess(res, updated, 200, "Respuesta institucional asentada exitosamente con resolucion de caso");
-  } catch (error) {
-    next(error);
   }
-});
+);
 
 export default router;

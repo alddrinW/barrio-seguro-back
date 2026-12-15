@@ -1,5 +1,9 @@
-import { Prisma, SectorStatus } from "@prisma/client";
+import bcrypt from "bcryptjs";
+import { Prisma, Role, SectorStatus, VerificationStatus } from "@prisma/client";
 import { prisma } from "../../config/database.js";
+import { Actor, AUTHORITY_ROLES, PRESIDENT_ROLES, isPresident, isPresidentOfSector } from "../../utils/access.js";
+import { badRequest, forbidden, notFound } from "../../utils/http-error.js";
+import { audit } from "../../utils/audit.js";
 
 export class SectorsService {
   /**
@@ -209,88 +213,76 @@ export class SectorsService {
   }
 
   /**
-   * Traspaso legal de presidencia barrial con preservacion historica (RF-05, RN-07)
+   * Traspaso legal de presidencia barrial con preservacion historica (RF-05, RN-07).
+   * Solo la presidencia del propio sector (o SUPERADMIN), confirmando con su contraseña actual.
+   * El sucesor debe ser residente verificado y activo del mismo sector.
    */
   static async transferPresidency(
     sectorId: string,
-    currentPresidentUserId: string,
-    data: { newPresidentUserId: string; reason: string; documentUrl?: string }
+    actor: Actor,
+    data: { newPresidentUserId: string; currentPassword: string; reason: string; documentUrl?: string },
+    ip?: string
   ) {
-    const sector = await prisma.sector.findUnique({
-      where: { id: sectorId }
-    });
+    const sector = await prisma.sector.findUnique({ where: { id: sectorId } });
+    if (!sector) throw notFound("Sector no encontrado");
+    if (!isPresidentOfSector(actor, sectorId)) throw forbidden("Solo la presidencia de este sector puede traspasarla");
 
-    if (!sector) {
-      throw { statusCode: 404, message: "Sector no encontrado" };
+    const caller = await prisma.user.findUnique({ where: { id: actor.userId } });
+    if (!caller || !(await bcrypt.compare(data.currentPassword, caller.passwordHash))) {
+      throw badRequest("La contraseña actual no es correcta");
     }
+    if (data.newPresidentUserId === actor.userId) throw badRequest("El sucesor debe ser una persona distinta");
 
     const newPresident = await prisma.user.findFirst({
       where: {
         id: data.newPresidentUserId,
         sectorId,
-        verificationStatus: "VERIFICADO"
+        isActive: true,
+        verificationStatus: VerificationStatus.VERIFICADO,
+        role: { notIn: [Role.SUPERADMIN, ...AUTHORITY_ROLES] }
       }
     });
-
     if (!newPresident) {
-      throw {
-        statusCode: 422,
-        message: "El usuario designado para la presidencia debe ser un vecino verificado del mismo sector"
-      };
+      throw badRequest("El usuario designado para la presidencia debe ser un vecino verificado y activo del mismo sector");
     }
 
+    // Presidente saliente: el actual del sector (si el que traspasa es SUPERADMIN, se toma sector.presidentId)
+    const previousPresidentId = isPresident(actor) ? actor.userId : sector.presidentId;
+
     const transfer = await prisma.$transaction(async (tx) => {
-      // Registrar traspaso historico inmutable
       const record = await tx.presidencyTransferHistory.create({
         data: {
           sectorId,
-          previousPresidentId: currentPresidentUserId,
+          previousPresidentId: previousPresidentId ?? actor.userId,
           newPresidentId: data.newPresidentUserId,
           reason: data.reason,
           documentUrl: data.documentUrl
         }
       });
-
-      // Actualizar roles
-      await tx.user.update({
-        where: { id: data.newPresidentUserId },
-        data: { role: "ADMIN_SECTOR" }
-      });
-
-      if (currentPresidentUserId !== data.newPresidentUserId) {
-        await tx.user.update({
-          where: { id: currentPresidentUserId },
-          data: { role: "VECINO_LIDER" }
+      await tx.user.update({ where: { id: data.newPresidentUserId }, data: { role: Role.ADMIN_SECTOR } });
+      if (previousPresidentId && previousPresidentId !== data.newPresidentUserId) {
+        await tx.user.updateMany({
+          where: { id: previousPresidentId, role: { in: PRESIDENT_ROLES } },
+          data: { role: Role.VECINO_LIDER }
         });
       }
-
-      await tx.sector.update({
-        where: { id: sectorId },
-        data: { presidentId: data.newPresidentUserId }
+      await tx.sector.update({ where: { id: sectorId }, data: { presidentId: data.newPresidentUserId } });
+      await audit(tx, {
+        sectorId,
+        userId: actor.userId,
+        action: "TRASPASO_PRESIDENCIA",
+        entity: "Sector",
+        entityId: sectorId,
+        ipAddress: ip,
+        details: { previousPresidentId, newPresidentId: data.newPresidentUserId, reason: data.reason, passwordConfirmed: true }
       });
-
-      await tx.auditLog.create({
-        data: {
-          sectorId,
-          userId: currentPresidentUserId,
-          action: "TRASPASO_PRESIDENCIA",
-          entity: "Sector",
-          entityId: sectorId,
-          details: {
-            previousPresidentId: currentPresidentUserId,
-            newPresidentId: data.newPresidentUserId,
-            reason: data.reason
-          }
-        }
-      });
-
       return record;
     });
 
     return {
       sectorId,
       transferId: transfer.id,
-      previousPresidentId: currentPresidentUserId,
+      previousPresidentId,
       newPresidentId: data.newPresidentUserId,
       reason: data.reason,
       transferredAt: transfer.transferredAt

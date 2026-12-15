@@ -12,6 +12,7 @@ export interface AuthUserPayload {
   sectorId: string;
   familyUnitCode?: string | null;
   verificationStatus?: VerificationStatus;
+  tv?: number;
 }
 
 declare global {
@@ -52,9 +53,16 @@ export async function authenticateToken(
         sectorId: true,
         familyUnitCode: true,
         verificationStatus: true,
-        suspendedUntil: true
+        suspendedUntil: true,
+        tokenVersion: true
       }
     });
+
+    // Sesiones invalidadas por cambio o restablecimiento de contraseña
+    if (user && (decoded.tv ?? 0) !== user.tokenVersion) {
+      sendError(res, 401, "La sesion fue invalidada. Inicie sesion nuevamente");
+      return;
+    }
 
     if (!user || !user.isActive || user.verificationStatus === VerificationStatus.BLOQUEADO) {
       sendError(res, 403, "Usuario inactivo, bloqueado o no encontrado");
@@ -86,7 +94,7 @@ export async function authenticateToken(
  * Middleware para autorizacion basada en roles (RBAC)
  */
 export function authorizeRoles(...allowedRoles: Role[]) {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  const middleware = (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
       sendError(res, 401, "Usuario no autenticado");
       return;
@@ -119,6 +127,9 @@ export function authorizeRoles(...allowedRoles: Role[]) {
 
     next();
   };
+  // Metadatos para generar la documentacion OpenAPI (scripts/generate-swagger.ts)
+  (middleware as any).__roles = allowedRoles;
+  return middleware;
 }
 
 /**

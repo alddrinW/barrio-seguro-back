@@ -3,19 +3,13 @@ import { Role } from "@prisma/client";
 import { AnalyticsController } from "./analytics.controller.js";
 import { authenticateToken, authorizeRoles } from "../../middlewares/auth.middleware.js";
 import { validateRequest } from "../../middlewares/validate.middleware.js";
-import { exportReportSchema } from "./analytics.schemas.js";
+import { exportReportSchema, summaryQuerySchema, hotspotsQuerySchema } from "./analytics.schemas.js";
 
 const router = Router();
+const VIEWERS = [Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.PRESIDENTE, Role.DIRECTIVA, Role.AUTORIDAD_POLICIAL, Role.AUTORIDAD];
 
-// Analisis de zonas criticas y mapas de calor (RF-16)
-router.get(
-  "/hotspots",
-  authenticateToken,
-  authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.PRESIDENTE, Role.DIRECTIVA, Role.AUTORIDAD_POLICIAL, Role.AUTORIDAD),
-  AnalyticsController.getHotspots
-);
-
-// Exportacion de informes PDF / Excel (RF-39)
+router.get("/hotspots", authenticateToken, authorizeRoles(...VIEWERS), validateRequest({ query: hotspotsQuerySchema }), AnalyticsController.getHotspots);
+router.get("/summary", authenticateToken, authorizeRoles(...VIEWERS), validateRequest({ query: summaryQuerySchema }), AnalyticsController.getSummary);
 router.post(
   "/reports/export",
   authenticateToken,

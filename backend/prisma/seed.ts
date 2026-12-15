@@ -48,6 +48,15 @@ async function main() {
   await prisma.communityEvent.deleteMany();
   await prisma.poiLocation.deleteMany();
   await prisma.externalApiKey.deleteMany();
+  // Tablas V2 sin llave foranea en cascada hacia usuarios/sectores
+  await prisma.emergencyRecipient.deleteMany();
+  await prisma.emergencyStatusLog.deleteMany();
+  await prisma.vacantHouseInspectionNote.deleteMany();
+  await prisma.vacantHouseAccess.deleteMany();
+  await prisma.householdMember.deleteMany();
+  await prisma.helpRequest.deleteMany();
+  await prisma.institutionalContact.deleteMany();
+  await prisma.rateLimitHit.deleteMany();
   await prisma.user.deleteMany();
   await prisma.sector.deleteMany();
 
@@ -663,6 +672,27 @@ async function main() {
       }
     }
   });
+
+  // Catalogos por defecto (seccion 6: pendientes de confirmacion). Idempotente.
+  const catalogDefaults = [
+    ["INCIDENT_CATEGORY", "SEGURIDAD", "Seguridad", 1],
+    ["INCIDENT_CATEGORY", "VIALIDAD", "Calles y tránsito", 2],
+    ["INCIDENT_CATEGORY", "SERVICIOS", "Servicios", 3],
+    ["INCIDENT_CATEGORY", "CONVIVENCIA", "Convivencia", 4],
+    ["INCIDENT_CATEGORY", "EMERGENCIA", "Emergencia", 5],
+    ["INCIDENT_CATEGORY", "OTRO", "Otros", 6],
+    ["INCIDENT_SEVERITY", "BAJA", "Baja", 1],
+    ["INCIDENT_SEVERITY", "MEDIA", "Media", 2],
+    ["INCIDENT_SEVERITY", "ALTA", "Alta", 3],
+    ["INCIDENT_SEVERITY", "CRITICA", "Crítica", 4]
+  ] as const;
+  for (const [type, code, label, sortOrder] of catalogDefaults) {
+    await prisma.catalogItem.upsert({
+      where: { type_code: { type, code } },
+      update: {},
+      create: { type, code, label, sortOrder }
+    });
+  }
 
   console.log("Sembrado de datos finalizado con éxito y 100% verificado en PostgreSQL.");
 }
