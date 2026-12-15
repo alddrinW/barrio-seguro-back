@@ -1,0 +1,421 @@
+/* MOR-PART · Eventos del morador. Prefijo propio: mor-part- */
+
+.mor-part-page {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.mor-part-page h1 {
+    margin: 0;
+}
+
+.mor-part-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.mor-part-segment {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.mor-part-segment button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mor-part-segment button:hover:not([aria-pressed='true']) {
+    background: var(--color-primary-soft);
+}
+
+.mor-part-segment button[aria-pressed='true'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+}
+
+.mor-part-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--space-4);
+    align-items: start;
+}
+
+/* Calendario */
+.mor-part-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.mor-part-calendar-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.mor-part-calendar-nav {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.mor-part-icon-button {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.mor-part-icon-button:hover {
+    background: var(--color-primary-soft);
+}
+
+.mor-part-weekdays,
+.mor-part-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.mor-part-weekdays {
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.mor-part-days {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mor-part-day {
+    min-width: 0;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+}
+
+.mor-part-day--empty {
+    background: var(--color-bg);
+    border-color: transparent;
+}
+
+.mor-part-day-number {
+    font-weight: 700;
+}
+
+.mor-part-chip {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+.mor-part-chip strong,
+.mor-part-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mor-part-chip span {
+    color: var(--color-muted);
+}
+
+.mor-part-chip--attending {
+    background: #e4f3e9;
+}
+
+.mor-part-chip:hover {
+    outline: 2px solid var(--color-primary);
+}
+
+/* Lista y tarjetas */
+.mor-part-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+}
+
+.mor-part-card {
+    min-height: 76px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.mor-part-card:hover {
+    border-color: var(--color-primary);
+}
+
+.mor-part-card-date {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    line-height: 1.1;
+}
+
+.mor-part-card-date strong {
+    font-size: 20px;
+}
+
+.mor-part-card-date span {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mor-part-card-info {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.mor-part-card-meta {
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.mor-part-card-status {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.mor-part-card-status--pending {
+    color: var(--color-warning);
+}
+
+.mor-part-card-status--attending {
+    color: var(--color-success);
+}
+
+.mor-part-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) 0;
+    text-align: center;
+    color: var(--color-muted);
+}
+
+.mor-part-empty p {
+    margin: 0;
+}
+
+/* Detalle */
+.mor-part-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.mor-part-detail-title {
+    margin: 0 0 var(--space-6);
+    font-size: 22px;
+}
+
+.mor-part-facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+}
+
+.mor-part-facts li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.mor-part-facts li>span:last-child {
+    display: grid;
+}
+
+.mor-part-fact-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.mor-part-description {
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+.mor-part-attendance {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+}
+
+.mor-part-attendance h2,
+.mor-part-attendance p {
+    margin: 0;
+}
+
+.mor-part-attendance .button {
+    width: 100%;
+}
+
+.mor-part-attendance-icon {
+    color: var(--color-primary);
+}
+
+.mor-part-attendance--confirmed .mor-part-attendance-icon {
+    color: var(--color-success);
+}
+
+.mor-part-notice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid #b7dcc4;
+    border-radius: var(--radius);
+    background: #e4f3e9;
+    color: var(--color-success);
+}
+
+.mor-part-notice>div {
+    flex: 1;
+}
+
+.mor-part-notice p {
+    margin: 0;
+    color: var(--color-text);
+}
+
+/* Modal */
+.mor-part-modal {
+    width: min(520px, calc(100% - 32px));
+    padding: var(--space-6);
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    box-shadow: 0 16px 48px rgba(21, 36, 64, 0.25);
+}
+
+.mor-part-modal::backdrop {
+    background: rgba(21, 36, 64, 0.5);
+}
+
+.mor-part-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.mor-part-modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.mor-part-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+.mor-part-modal-actions .button {
+    flex: 1;
+}
+
+.mor-part-note {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-muted);
+}
+
+.mor-part-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 1000px) {
+
+    .mor-part-layout,
+    .mor-part-detail {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .mor-part-day {
+        min-height: 60px;
+        padding: 4px;
+    }
+
+    .mor-part-chip span {
+        display: none;
+    }
+}
