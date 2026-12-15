@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../../shared/components/Card.jsx';
 import { Button } from '../../../shared/components/Button.jsx';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
 import { Field } from '../../../shared/components/Field.jsx';
 import { Status } from '../../../shared/components/Feedback.jsx';
 import { getResidentPath } from '../../../app/navigation/residentNavigation.js';
@@ -26,7 +27,6 @@ import {
   DEMO_PASSWORD_NOTE,
   MOCK_ACC_USERS,
   authenticateMockUser,
-  sanitizeCedulaInput,
   validateLoginFields,
 } from '../data/mockAcc.js';
 import '../styles/acc.css';
@@ -45,6 +45,7 @@ const STATUS_BADGE_MAP = {
  */
 export default function LoginPage({
   welcomePath = '/dev/acc?vista=bienvenida',
+  registerPath = '/dev/acc?vista=registro',
   onGoWelcome,
   onGoRegister,
   onGoRecover,
@@ -73,9 +74,7 @@ export default function LoginPage({
   }
 
   function handleIdentifierChange(event) {
-    const raw = event.target.value;
-    const nextValue = isCedula ? sanitizeCedulaInput(raw) : raw;
-    setIdentifier(nextValue);
+    setIdentifier(event.target.value);
     if (errors.identifier) {
       setErrors((prev) => ({ ...prev, identifier: undefined }));
     }
@@ -135,7 +134,7 @@ export default function LoginPage({
   }
 
   function fillDemoUser(user) {
-    setIdentifier(isCedula ? sanitizeCedulaInput(user.cedula) : user.email);
+    setIdentifier(isCedula ? user.cedula : user.email);
     setPassword(user.password);
     setErrors({});
     setAuthError('');
@@ -203,7 +202,7 @@ export default function LoginPage({
           </p>
 
           <div className="acc-status-actions">
-            <Link to={residentHomePath} className="button button--primary">
+            <Link to={residentHomePath} className={buttonStyles('primary')}>
               Ir a Inicio del morador
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
@@ -221,7 +220,9 @@ export default function LoginPage({
     <section className="acc-login-shell" aria-labelledby="acc-login-title">
       <Card>
         <header className="acc-auth-header">
-          <span className="eyebrow">ACC 02 · Iniciar sesión</span>
+          <span className="text-sm font-bold text-primary">
+            ACC 02 · Iniciar sesión
+          </span>
           <h1 id="acc-login-title">Iniciar sesión</h1>
           <p>Accede con tu correo electrónico o número de cédula.</p>
         </header>
@@ -321,19 +322,21 @@ export default function LoginPage({
             ¿Olvidaste tu contraseña?
           </button>
 
-          <button
-            type="button"
-            className="acc-text-link"
-            onClick={() =>
-              handlePendingNavigation(
-                onGoRegister,
-                'La vista 04 · Crear cuenta se implementará en la siguiente entrega de ACC.'
-              )
-            }
-          >
-            <UserPlus size={17} aria-hidden="true" />
-            Crear cuenta
-          </button>
+          {onGoRegister ? (
+            <button
+              type="button"
+              className="acc-text-link"
+              onClick={onGoRegister}
+            >
+              <UserPlus size={17} aria-hidden="true" />
+              Crear cuenta
+            </button>
+          ) : (
+            <Link to={registerPath} className="acc-text-link">
+              <UserPlus size={17} aria-hidden="true" />
+              Crear cuenta
+            </Link>
+          )}
 
           {onGoWelcome ? (
             <button
@@ -356,7 +359,9 @@ export default function LoginPage({
       {/* Panel secundario apartado del flujo principal */}
       <details className="acc-demo-drawer">
         <summary>
-          <span>Cuentas de prueba para demostración ({MOCK_ACC_USERS.length})</span>
+          <span>
+            Cuentas de prueba para demostración ({MOCK_ACC_USERS.length})
+          </span>
           <ChevronDown size={18} aria-hidden="true" />
         </summary>
 
@@ -379,7 +384,7 @@ export default function LoginPage({
                 >
                   <span className="acc-demo-user-info">
                     <strong>{user.fullName}</strong>
-                    <small className="muted">
+                    <small className="text-muted">
                       {isCedula ? `Cédula: ${user.cedula}` : user.email}
                     </small>
                   </span>

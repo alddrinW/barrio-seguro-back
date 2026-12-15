@@ -63,7 +63,7 @@ export default function AccountStatus({
             </p>
           )}
           {user?.reason && (
-            <p className="muted">
+            <p className="text-muted">
               <strong>Motivo:</strong> {user.reason}
             </p>
           )}

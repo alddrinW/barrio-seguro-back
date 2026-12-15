@@ -16,6 +16,8 @@ export const ACCOUNT_STATUS = {
   INACTIVO: 'inactivo',
 };
 
+export const CONSENT_VERSION = 'v1';
+
 export const DEMO_PASSWORD_NOTE = 'Barrio2026!';
 
 export const MOCK_ACC_USERS = [
@@ -127,6 +129,118 @@ export const ACCOUNT_STATUS_META = {
   },
 };
 
+export const MOCK_INVITATION_CODES = [
+  {
+    code: 'INV-JIPIRO-2026',
+    valid: true,
+    reason: 'VALIDA',
+    sector: {
+      id: 'sec-jipiro-01',
+      name: 'Jipiro · Sector Centro',
+      code: 'JIP-01',
+      city: 'Loja',
+    },
+    expiresAt: '31 dic. 2026',
+    remainingUses: 8,
+    label: 'Código activo (Jipiro)',
+  },
+  {
+    code: 'INV-VENCIDO-2025',
+    valid: false,
+    reason: 'VENCIDA',
+    label: 'Código vencido',
+  },
+  {
+    code: 'INV-AGOTADO-01',
+    valid: false,
+    reason: 'AGOTADA',
+    label: 'Código sin cupos',
+  },
+];
+
+export const COLLABORATION_TYPES = [
+  { value: 'SEGURIDAD', label: 'Apoyo en seguridad comunitaria' },
+  { value: 'EMERGENCIAS', label: 'Gestión de riesgos y emergencias' },
+  { value: 'INFRAESTRUCTURA', label: 'Mantenimiento e infraestructura' },
+  { value: 'SALUD_APOYO', label: 'Salud y red de apoyo social' },
+];
+
+export const MOCK_REGISTER_DEMOS = [
+  {
+    id: 'reg-demo-invite',
+    label: 'Nuevo morador con invitación válida',
+    description: 'Jipiro · Código INV-JIPIRO-2026',
+    values: {
+      inviteCode: 'INV-JIPIRO-2026',
+      firstName: 'Sofía',
+      lastName: 'Cordero',
+      cedula: '1103456789',
+      email: 'sofia.cordero@barrioseguro.invalid',
+      phone: '0991234567',
+      address: 'Calle París y Salvador Bustamante Celi, Casa 18',
+      familyUnitCode: 'FAM-JIP-021',
+      password: DEMO_PASSWORD_NOTE,
+      confirmPassword: DEMO_PASSWORD_NOTE,
+      consentAccepted: true,
+    },
+  },
+  {
+    id: 'reg-demo-direct',
+    label: 'Nuevo morador sin código de invitación',
+    description: 'Queda pendiente de verificación manual',
+    values: {
+      inviteCode: '',
+      firstName: 'Diego',
+      lastName: 'Alvarado',
+      cedula: '1106543210',
+      email: 'diego.alvarado@barrioseguro.invalid',
+      phone: '+593987654321',
+      address: 'Av. Pío Jaramillo y Orillas del Zamora, Lote 7',
+      familyUnitCode: '',
+      password: DEMO_PASSWORD_NOTE,
+      confirmPassword: DEMO_PASSWORD_NOTE,
+      consentAccepted: true,
+    },
+  },
+];
+
+export const MOCK_COLLABORATOR_DEMOS = [
+  {
+    id: 'col-demo-01',
+    label: 'Enlace de Policía Comunitaria',
+    description: 'Apoyo en seguridad · UPC Jipiro',
+    values: {
+      firstName: 'Patricio',
+      lastName: 'Salazar',
+      cedula: '1108889900',
+      email: 'patricio.salazar@institucion.invalid',
+      phone: '0984561230',
+      organization: 'UPC Jipiro · Policía Comunitaria',
+      collaborationType: 'SEGURIDAD',
+      justification:
+        'Coordinación de rondas preventivas y seguimiento de alertas vecinales en el sector Jipiro.',
+      consentAccepted: true,
+    },
+  },
+  {
+    id: 'col-demo-02',
+    label: 'Técnica de Gestión de Riesgos',
+    description: 'Emergencias · Municipio de Loja',
+    values: {
+      firstName: 'Gabriela',
+      lastName: 'Rojas',
+      cedula: '1103332211',
+      email: 'gabriela.rojas@institucion.invalid',
+      phone: '072570123',
+      organization: 'Dirección de Gestión de Riesgos · Loja',
+      collaborationType: 'EMERGENCIAS',
+      justification:
+        'Acompañamiento técnico en puntos seguros y capacitación comunitaria de prevención.',
+      consentAccepted: true,
+    },
+  },
+];
+
 /**
  * Elimina espacios, guiones y cualquier carácter no numérico de una cédula.
  */
@@ -142,6 +256,20 @@ export function sanitizeCedulaInput(value) {
 }
 
 /**
+ * Enmascara una cédula dejando visibles solo los últimos 4 dígitos (SECURITY.md D5).
+ */
+export function maskCedula(value) {
+  const digits = normalizeCedula(value);
+  if (!digits) {
+    return '';
+  }
+  if (digits.length <= 4) {
+    return '*'.repeat(digits.length);
+  }
+  return `${'*'.repeat(digits.length - 4)}${digits.slice(-4)}`;
+}
+
+/**
  * Normaliza el identificador según el método de acceso seleccionado.
  */
 export function normalizeIdentifier(accessMethod, value) {
@@ -152,27 +280,116 @@ export function normalizeIdentifier(accessMethod, value) {
 }
 
 /**
+ * Normaliza un teléfono ecuatoriano al formato +593 cuando es válido.
+ */
+export function normalizePhone(value) {
+  const cleaned = String(value ?? '').replace(/[\s()-]/g, '');
+  if (!cleaned) {
+    return '';
+  }
+  if (/^\+593\d{8,9}$/.test(cleaned)) {
+    return cleaned;
+  }
+  if (/^593\d{8,9}$/.test(cleaned)) {
+    return `+${cleaned}`;
+  }
+  if (/^0\d{8,9}$/.test(cleaned)) {
+    return `+593${cleaned.slice(1)}`;
+  }
+  if (/^9\d{8}$/.test(cleaned)) {
+    return `+593${cleaned}`;
+  }
+  if (/^[2-7]\d{7}$/.test(cleaned)) {
+    return `+593${cleaned}`;
+  }
+  return cleaned;
+}
+
+/**
+ * Valida un número de cédula (10 dígitos numéricos tras limpiar separadores).
+ */
+export function validateCedulaValue(value) {
+  const raw = String(value ?? '').trim();
+  const withoutSeparators = raw.replace(/[\s-]+/g, '');
+  if (!withoutSeparators) {
+    return 'Ingresa tu número de cédula.';
+  }
+  if (!/^\d+$/.test(withoutSeparators)) {
+    return 'La cédula solo debe contener dígitos numéricos.';
+  }
+  if (withoutSeparators.length !== 10) {
+    return 'La cédula debe tener exactamente 10 dígitos.';
+  }
+  return '';
+}
+
+/**
+ * Valida un correo electrónico.
+ */
+export function validateEmailValue(value, { required = true } = {}) {
+  const raw = String(value ?? '').trim();
+  if (!raw) {
+    return required ? 'Ingresa tu correo electrónico.' : '';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+    return 'Ingresa un correo electrónico válido (ej. nombre@barrioseguro.invalid).';
+  }
+  return '';
+}
+
+/**
+ * Valida teléfono según el formato aceptado por el backend (+593 / 09 / fijo 8 dígitos).
+ */
+export function validatePhoneValue(value) {
+  const cleaned = String(value ?? '').replace(/[\s()-]/g, '');
+  if (!cleaned) {
+    return 'Ingresa un número de teléfono de contacto.';
+  }
+  const isValid =
+    /^\+593\d{8,9}$/.test(cleaned) ||
+    /^593\d{8,9}$/.test(cleaned) ||
+    /^0\d{8,9}$/.test(cleaned) ||
+    /^9\d{8}$/.test(cleaned) ||
+    /^[2-7]\d{7}$/.test(cleaned);
+  if (!isValid) {
+    return 'Ingresa un teléfono válido (ej. 0991234567 o +593991234567).';
+  }
+  return '';
+}
+
+/**
+ * Regla completa de contraseña (CONTRATO_API.md §8 y SECURITY.md F2):
+ * 8 a 128 caracteres, al menos una mayúscula y un número.
+ */
+export function validateStrongPassword(password) {
+  const value = String(password ?? '');
+  if (!value) {
+    return 'Ingresa una contraseña.';
+  }
+  if (value.length < 8 || value.length > 128) {
+    return 'La contraseña debe tener entre 8 y 128 caracteres.';
+  }
+  if (!/[A-Z]/.test(value) || !/\d/.test(value)) {
+    return 'Incluye al menos una letra mayúscula y un número.';
+  }
+  return '';
+}
+
+/**
  * Valida visualmente los campos de inicio de sesión.
  */
 export function validateLoginFields({ accessMethod, identifier, password }) {
   const errors = {};
-  const raw = String(identifier ?? '').trim();
 
   if (accessMethod === ACCESS_METHODS.CEDULA) {
-    const withoutSeparators = raw.replace(/[\s.-]+/g, '');
-    if (!withoutSeparators) {
-      errors.identifier = 'Ingresa tu número de cédula.';
-    } else if (!/^\d+$/.test(withoutSeparators)) {
-      errors.identifier = 'La cédula solo debe contener dígitos numéricos.';
-    } else if (withoutSeparators.length !== 10) {
-      errors.identifier = 'La cédula debe tener exactamente 10 dígitos.';
+    const cedulaError = validateCedulaValue(identifier);
+    if (cedulaError) {
+      errors.identifier = cedulaError;
     }
   } else {
-    if (!raw) {
-      errors.identifier = 'Ingresa tu correo electrónico.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
-      errors.identifier =
-        'Ingresa un correo electrónico válido (ej. nombre@barrioseguro.invalid).';
+    const emailError = validateEmailValue(identifier);
+    if (emailError) {
+      errors.identifier = emailError;
     }
   }
 
@@ -189,6 +406,14 @@ export function validateLoginFields({ accessMethod, identifier, password }) {
  * Autentica contra los perfiles ficticios de demostración (sin servidor real).
  */
 export function authenticateMockUser({ accessMethod, identifier, password }) {
+  if (accessMethod === ACCESS_METHODS.CEDULA && validateCedulaValue(identifier)) {
+    return {
+      ok: false,
+      reason: 'credentials',
+      message: 'La cédula o la contraseña no coinciden con las cuentas de prueba.',
+    };
+  }
+
   const normalized = normalizeIdentifier(accessMethod, identifier);
   const user = MOCK_ACC_USERS.find((item) => {
     const target =
@@ -221,4 +446,227 @@ export function authenticateMockUser({ accessMethod, identifier, password }) {
     ok: true,
     user,
   };
+}
+
+/**
+ * Valida un código de invitación comunitario ficticio (POST /invitations/validate en fase 2).
+ */
+export function validateMockInvitation(code) {
+  const normalized = String(code ?? '').trim().toUpperCase();
+  if (!normalized) {
+    return {
+      valid: false,
+      reason: 'VACIO',
+      message: 'Ingresa el código de invitación emitido por tu directiva.',
+    };
+  }
+
+  const found = MOCK_INVITATION_CODES.find((item) => item.code === normalized);
+  if (!found) {
+    return {
+      valid: false,
+      reason: 'INVALIDA',
+      message:
+        'El código ingresado no es válido o no corresponde a un sector activo.',
+    };
+  }
+
+  if (found.reason === 'VENCIDA') {
+    return {
+      valid: false,
+      reason: 'VENCIDA',
+      message:
+        'Este código de invitación ya venció. Solicita uno nuevo a tu directiva.',
+    };
+  }
+
+  if (found.reason === 'AGOTADA') {
+    return {
+      valid: false,
+      reason: 'AGOTADA',
+      message:
+        'Este código de invitación alcanzó el máximo de usos permitidos.',
+    };
+  }
+
+  return {
+    valid: true,
+    reason: 'VALIDA',
+    sector: found.sector,
+    expiresAt: found.expiresAt,
+    remainingUses: found.remainingUses,
+    code: found.code,
+  };
+}
+
+/**
+ * Simula la consulta de validación de morador (por código o cédula de solicitud).
+ */
+export function checkMockResidentValidation({ inviteCode, cedula }) {
+  const hasCode = String(inviteCode ?? '').trim().length > 0;
+  const hasCedula = String(cedula ?? '').trim().length > 0;
+
+  if (!hasCode && !hasCedula) {
+    return {
+      ok: false,
+      errors: {
+        inviteCode: 'Ingresa un código de invitación o tu número de cédula.',
+      },
+    };
+  }
+
+  if (hasCedula) {
+    const cedulaError = validateCedulaValue(cedula);
+    if (cedulaError) {
+      return {
+        ok: false,
+        errors: { cedula: cedulaError },
+      };
+    }
+
+    const normalizedCedula = normalizeCedula(cedula);
+    const matchedUser = MOCK_ACC_USERS.find(
+      (item) => normalizeCedula(item.cedula) === normalizedCedula
+    );
+
+    if (matchedUser) {
+      return {
+        ok: true,
+        type: 'status',
+        user: matchedUser,
+      };
+    }
+
+    if (!hasCode) {
+      return {
+        ok: false,
+        errors: {},
+        message:
+          'No encontramos una solicitud previa con esa cédula. Si tienes código de invitación, ingrésalo arriba o crea tu cuenta.',
+      };
+    }
+  }
+
+  const invitationResult = validateMockInvitation(inviteCode);
+  if (!invitationResult.valid) {
+    return {
+      ok: false,
+      errors: { inviteCode: invitationResult.message },
+    };
+  }
+
+  return {
+    ok: true,
+    type: 'invitation',
+    invitation: invitationResult,
+  };
+}
+
+/**
+ * Valida visualmente el formulario 04 · Crear cuenta (HU-001 / SECURITY F2 / PRIVACY P2).
+ */
+export function validateResidentRegisterFields(form) {
+  const errors = {};
+
+  if (!String(form.firstName ?? '').trim() || String(form.firstName ?? '').trim().length < 2) {
+    errors.firstName = 'Ingresa tus nombres (mínimo 2 caracteres).';
+  }
+  if (!String(form.lastName ?? '').trim() || String(form.lastName ?? '').trim().length < 2) {
+    errors.lastName = 'Ingresa tus apellidos (mínimo 2 caracteres).';
+  }
+
+  const cedulaError = validateCedulaValue(form.cedula);
+  if (cedulaError) {
+    errors.cedula = cedulaError;
+  }
+
+  const emailError = validateEmailValue(form.email, { required: false });
+  if (emailError) {
+    errors.email = emailError;
+  }
+
+  const phoneError = validatePhoneValue(form.phone);
+  if (phoneError) {
+    errors.phone = phoneError;
+  }
+
+  const address = String(form.address ?? '').trim();
+  if (!address || address.length < 5) {
+    errors.address = 'Ingresa tu dirección o referencia domiciliaria (mínimo 5 caracteres).';
+  }
+
+  const inviteCode = String(form.inviteCode ?? '').trim();
+  if (inviteCode) {
+    const inviteCheck = validateMockInvitation(inviteCode);
+    if (!inviteCheck.valid) {
+      errors.inviteCode = inviteCheck.message;
+    }
+  }
+
+  const passwordError = validateStrongPassword(form.password);
+  if (passwordError) {
+    errors.password = passwordError;
+  }
+
+  if (!form.confirmPassword) {
+    errors.confirmPassword = 'Confirma tu contraseña.';
+  } else if (form.password !== form.confirmPassword) {
+    errors.confirmPassword = 'Las contraseñas no coinciden.';
+  }
+
+  if (!form.consentAccepted) {
+    errors.consentAccepted =
+      'Debes aceptar el tratamiento de datos personales para continuar.';
+  }
+
+  return errors;
+}
+
+/**
+ * Valida visualmente el formulario 32 · Registro de colaborador externo.
+ */
+export function validateCollaboratorRegisterFields(form) {
+  const errors = {};
+
+  if (!String(form.firstName ?? '').trim() || String(form.firstName ?? '').trim().length < 2) {
+    errors.firstName = 'Ingresa tus nombres (mínimo 2 caracteres).';
+  }
+  if (!String(form.lastName ?? '').trim() || String(form.lastName ?? '').trim().length < 2) {
+    errors.lastName = 'Ingresa tus apellidos (mínimo 2 caracteres).';
+  }
+
+  const cedulaError = validateCedulaValue(form.cedula);
+  if (cedulaError) {
+    errors.cedula = cedulaError;
+  }
+
+  const emailError = validateEmailValue(form.email, { required: false });
+  if (emailError) {
+    errors.email = emailError;
+  }
+
+  const phoneError = validatePhoneValue(form.phone);
+  if (phoneError) {
+    errors.phone = phoneError;
+  }
+
+  if (!String(form.organization ?? '').trim() || String(form.organization ?? '').trim().length < 3) {
+    errors.organization = 'Indica la institución o entidad a la que perteneces.';
+  }
+
+  if (!String(form.collaborationType ?? '').trim()) {
+    errors.collaborationType = 'Selecciona el tipo de colaboración.';
+  }
+
+  if (!String(form.justification ?? '').trim() || String(form.justification ?? '').trim().length < 10) {
+    errors.justification =
+      'Describe brevemente el motivo o respaldo de tu vinculación (mínimo 10 caracteres).';
+  }
+
+  if (!form.consentAccepted) {
+    errors.consentAccepted =
+      'Debes aceptar el compromiso de privacidad y uso responsable de datos.';
+  }
+
+  return errors;
 }

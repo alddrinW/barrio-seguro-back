@@ -1,22 +1,22 @@
-/* ACC · Acceso y perfil (Fase 1 · Bienvenida, Iniciar sesión y EST_01) */
+/* ACC · Acceso y perfil (Fase 1 · compatible con tokens de tailwind.css) */
 
 .acc-module-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
-  padding: var(--space-3) var(--space-4);
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
 }
 
 .acc-module-back {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 8px;
   min-height: 44px;
   padding: 6px 12px;
   border-radius: 8px;
@@ -32,19 +32,19 @@
 .acc-module-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .acc-module-tab {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 8px;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-weight: 600;
   text-decoration: none;
 }
@@ -58,29 +58,33 @@
 /* Catálogo de pantallas implementadas en Module.jsx */
 
 .acc-catalog-section {
-  margin-top: var(--space-6);
+  margin-top: 24px;
 }
 
 .acc-catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: stretch;
 }
 
 .acc-catalog-item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-canvas);
 }
 
 .acc-catalog-item h3 {
   margin: 0;
   font-size: 18px;
+  font-weight: 700;
+  color: var(--color-ink);
 }
 
 .acc-catalog-item p {
@@ -89,10 +93,22 @@
   flex: 1;
 }
 
+.acc-catalog-action {
+  margin-top: 4px;
+}
+
 .acc-status-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.acc-status-link {
+  flex: 1 1 calc(50% - 10px);
+  min-width: 132px;
+  min-height: 44px;
+  padding: 8px 12px;
 }
 
 /* Pantalla 01 · Bienvenida (simplificada y centrada) */
@@ -105,13 +121,13 @@
 .acc-welcome-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 16px;
 }
 
 .acc-brand-header {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 12px;
 }
 
 .acc-brand-logo {
@@ -119,7 +135,7 @@
   height: 56px;
   border-radius: 14px;
   object-fit: cover;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   background: var(--color-surface);
   flex-shrink: 0;
 }
@@ -151,28 +167,35 @@
 
 .acc-welcome-actions {
   display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+  gap: 12px;
+  margin-top: 8px;
 }
 
-.acc-welcome-actions .button {
+.acc-welcome-actions > * {
   width: 100%;
 }
 
-/* Pantalla 02 · Iniciar sesión (flujo limpio de una columna) */
+/* Flujos centrados de autenticación, registro y validación */
 
 .acc-login-shell {
   max-width: 520px;
   margin: 0 auto;
   display: grid;
-  gap: var(--space-4);
+  gap: 16px;
+}
+
+.acc-form-shell {
+  max-width: 620px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
 }
 
 .acc-auth-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
 .acc-auth-header h1 {
@@ -188,9 +211,9 @@
 .acc-method-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: 8px;
   padding: 4px;
-  margin-bottom: var(--space-4);
+  margin-bottom: 20px;
   background: var(--color-primary-soft);
   border-radius: 10px;
 }
@@ -199,13 +222,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: 8px;
   min-height: 44px;
   padding: 8px 12px;
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: var(--color-text);
+  color: var(--color-ink);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
@@ -214,7 +237,66 @@
 .acc-method-button[aria-pressed='true'] {
   background: var(--color-surface);
   color: var(--color-primary);
-  box-shadow: 0 1px 3px rgba(21, 36, 64, 0.12);
+  box-shadow: 0 1px 3px rgb(21 36 64 / 0.12);
+}
+
+/* Filas y controles adicionales de formulario */
+
+.acc-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  align-items: start;
+}
+
+.acc-field-select,
+.acc-field-textarea {
+  width: 100%;
+  border: 1px solid var(--color-field);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.acc-field-select {
+  min-height: 48px;
+}
+
+.acc-field-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.acc-field-select[aria-invalid='true'],
+.acc-field-textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.acc-checkbox-field {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-canvas);
+}
+
+.acc-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.acc-checkbox-label input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
 }
 
 /* Campo de contraseña reutilizable */
@@ -223,10 +305,6 @@
   position: relative;
   display: flex;
   align-items: center;
-}
-
-.acc-password-wrap input {
-  padding-right: 52px;
 }
 
 .acc-password-toggle {
@@ -253,12 +331,12 @@
 .acc-alert {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-4);
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
   border-radius: 10px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  background: var(--color-canvas);
 }
 
 .acc-alert svg {
@@ -272,7 +350,7 @@
 
 .acc-alert--error {
   border-color: #ebc2bf;
-  background: #fce7e5;
+  background: var(--color-danger-soft);
   color: var(--color-danger);
 }
 
@@ -282,10 +360,34 @@
   color: var(--color-primary);
 }
 
+.acc-alert--success {
+  border-color: #b7dec7;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.acc-validation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #b7dec7;
+  border-radius: 10px;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.acc-validation-banner p {
+  margin: 0;
+}
+
 .acc-form-actions {
   display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+  gap: 12px;
+  margin-top: 8px;
 }
 
 .acc-form-links {
@@ -293,16 +395,16 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
+  gap: 8px 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-line);
 }
 
 .acc-text-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 44px;
   padding: 6px 4px;
   border: 0;
@@ -317,20 +419,20 @@
   text-decoration: underline;
 }
 
-/* Herramienta secundaria colapsable de cuentas de prueba */
+/* Herramienta secundaria colapsable de cuentas y datos de prueba */
 
 .acc-demo-drawer {
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
+  border: 1px dashed var(--color-line);
+  border-radius: 12px;
   background: var(--color-surface);
-  padding: var(--space-3) var(--space-4);
+  padding: 12px 16px;
 }
 
 .acc-demo-drawer summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 8px;
   min-height: 44px;
   font-weight: 600;
   font-size: 14px;
@@ -344,34 +446,34 @@
 }
 
 .acc-demo-drawer-body {
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
 }
 
 .acc-demo-drawer-body > p {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 12px;
   font-size: 14px;
   color: var(--color-muted);
 }
 
 .acc-demo-list {
   display: grid;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .acc-demo-user {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: 12px;
   width: 100%;
   min-height: 52px;
   padding: 8px 12px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--color-canvas);
+  color: var(--color-ink);
   text-align: left;
   cursor: pointer;
 }
@@ -397,12 +499,12 @@
 }
 
 .acc-demo-note {
-  margin: var(--space-3) 0 0;
+  margin: 12px 0 0;
   font-size: 13px;
   color: var(--color-muted);
 }
 
-/* Componente AccountStatus (EST_01) y confirmación de sesión */
+/* Componente AccountStatus (EST_01) y confirmación de sesión/validación */
 
 .acc-status-card {
   max-width: 560px;
@@ -412,8 +514,8 @@
 .acc-status-header {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .acc-status-icon {
@@ -426,29 +528,29 @@
 }
 
 .acc-status-icon--warning {
-  background: #fff1d3;
+  background: var(--color-warning-soft);
   color: var(--color-warning);
 }
 
 .acc-status-icon--danger {
-  background: #fce7e5;
+  background: var(--color-danger-soft);
   color: var(--color-danger);
 }
 
 .acc-status-icon--neutral {
-  background: #e8edf2;
+  background: var(--color-neutral-soft);
   color: var(--color-muted);
 }
 
 .acc-status-icon--success {
-  background: #e4f3e9;
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
 .acc-status-heading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .acc-status-heading h2 {
@@ -457,13 +559,13 @@
 }
 
 .acc-status-summary {
-  margin: var(--space-4) 0;
-  padding: var(--space-3) var(--space-4);
+  margin: 16px 0;
+  padding: 12px 16px;
   border-radius: 10px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line);
   display: grid;
-  gap: var(--space-1);
+  gap: 4px;
 }
 
 .acc-status-summary p {
@@ -474,25 +576,25 @@
 .acc-status-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
+  gap: 12px;
+  margin-top: 16px;
 }
 
 .acc-status-selector {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .acc-status-pill {
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: 99px;
   background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--color-ink);
   font-weight: 600;
   cursor: pointer;
 }
@@ -512,14 +614,16 @@
 .acc-text-link:focus-visible,
 .acc-demo-drawer summary:focus-visible,
 .acc-demo-user:focus-visible,
-.acc-status-pill:focus-visible {
+.acc-status-pill:focus-visible,
+.acc-field-select:focus-visible,
+.acc-field-textarea:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 /* Diseño adaptable */
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .acc-welcome-card h1 {
     font-size: 26px;
   }
@@ -528,11 +632,17 @@
     font-size: 24px;
   }
 
-  .acc-method-switch {
+  .acc-method-switch,
+  .acc-form-row {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 
-  .acc-status-actions .button {
+  .acc-status-link {
+    flex: 1 1 100%;
+  }
+
+  .acc-status-actions > * {
     width: 100%;
   }
 

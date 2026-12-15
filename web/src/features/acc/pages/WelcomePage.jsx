@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
-import { LogIn, UserPlus, Info, ArrowRight } from 'lucide-react';
+import { LogIn, UserPlus, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Card } from '../../../shared/components/Card.jsx';
 import { Button } from '../../../shared/components/Button.jsx';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
 import logo from '../../../assets/logo-barrio-seguro.webp';
 import '../styles/acc.css';
 
@@ -11,19 +11,12 @@ import '../styles/acc.css';
  */
 export default function WelcomePage({
   loginPath = '/dev/acc?vista=iniciar-sesion',
+  registerPath = '/dev/acc?vista=registro',
+  validationPath = '/dev/acc?vista=validar-morador',
   onGoLogin,
   onGoRegister,
+  onGoValidation,
 }) {
-  const [registerNotice, setRegisterNotice] = useState(false);
-
-  function handleRegisterClick() {
-    if (onGoRegister) {
-      onGoRegister();
-      return;
-    }
-    setRegisterNotice(true);
-  }
-
   return (
     <section
       className="acc-welcome-shell"
@@ -40,11 +33,13 @@ export default function WelcomePage({
           />
           <div className="acc-brand-title">
             <strong>BARRIO SEGURO</strong>
-            <small className="muted">Jipiro · Loja</small>
+            <small className="text-muted">Jipiro · Loja</small>
           </div>
         </div>
 
-        <span className="eyebrow">ACC 01 · Bienvenida</span>
+        <span className="text-sm font-bold text-primary">
+          ACC 01 · Bienvenida
+        </span>
         <h1 id="acc-welcome-title">Tu barrio conectado y seguro</h1>
         <p className="acc-welcome-lead">
           Ingresa con tu cuenta de morador para consultar el mapa comunitario,
@@ -59,34 +54,45 @@ export default function WelcomePage({
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
           ) : (
-            <Link to={loginPath} className="button button--primary">
+            <Link to={loginPath} className={buttonStyles('primary')}>
               <LogIn size={20} aria-hidden="true" />
               Iniciar sesión
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           )}
 
-          <Button variant="secondary" onClick={handleRegisterClick}>
-            <UserPlus size={20} aria-hidden="true" />
-            Crear cuenta
-          </Button>
+          {onGoRegister ? (
+            <Button variant="secondary" onClick={onGoRegister}>
+              <UserPlus size={20} aria-hidden="true" />
+              Crear cuenta
+            </Button>
+          ) : (
+            <Link to={registerPath} className={buttonStyles('secondary')}>
+              <UserPlus size={20} aria-hidden="true" />
+              Crear cuenta
+            </Link>
+          )}
         </div>
 
-        {registerNotice && (
-          <div
-            className="acc-alert acc-alert--info"
-            role="status"
-            aria-live="polite"
-          >
-            <Info size={20} aria-hidden="true" />
-            <p>
-              La vista <strong>04 · Crear cuenta</strong> se implementará en la
-              siguiente entrega de ACC.
-            </p>
-          </div>
-        )}
+        <div className="acc-form-links">
+          {onGoValidation ? (
+            <button
+              type="button"
+              className="acc-text-link"
+              onClick={onGoValidation}
+            >
+              <ShieldCheck size={17} aria-hidden="true" />
+              Validar código o estado de solicitud
+            </button>
+          ) : (
+            <Link to={validationPath} className="acc-text-link">
+              <ShieldCheck size={17} aria-hidden="true" />
+              Validar código o estado de solicitud
+            </Link>
+          )}
+        </div>
 
-        <small className="muted">
+        <small className="text-muted">
           Entorno visual · Datos ficticios sin conexión a servidor
         </small>
       </Card>

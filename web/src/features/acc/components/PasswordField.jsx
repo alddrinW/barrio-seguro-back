@@ -21,8 +21,8 @@ export default function PasswordField({
       .join(' ') || undefined;
 
   return (
-    <div className="field">
-      <label htmlFor={fieldId}>
+    <div className="mb-4 grid gap-2">
+      <label htmlFor={fieldId} className="font-semibold">
         {label}
         {required && ' *'}
       </label>
@@ -35,6 +35,7 @@ export default function PasswordField({
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
+          className="min-h-12 w-full rounded-lg border border-field bg-surface py-2.5 pr-[52px] pl-3 text-ink aria-invalid:border-danger"
         />
 
         <button
@@ -54,7 +55,7 @@ export default function PasswordField({
 
       {hint && <small id={`${fieldId}-hint`}>{hint}</small>}
       {error && (
-        <small className="error-text" id={`${fieldId}-error`} role="alert">
+        <small className="text-danger" id={`${fieldId}-error`} role="alert">
           {error}
         </small>
       )}
