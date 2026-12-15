@@ -28,6 +28,7 @@ export const updateSectorSchema = createSectorSchema.partial();
 
 export const transferPresidencySchema = z.object({
   newPresidentUserId: z.string().uuid("Debe ser un UUID valido del usuario sucesor"),
+  currentPassword: z.string().min(1, "Confirme el traspaso con su contraseña actual"),
   reason: z.string().min(5, "El motivo o referencia del acta de traspaso es obligatorio"),
   documentUrl: z.string().url("URL de documento invalida").optional()
 });

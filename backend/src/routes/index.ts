@@ -17,6 +17,9 @@ import adminRoutes from "../modules/admin/admin.routes.js";
 import analyticsRoutes from "../modules/analytics/analytics.routes.js";
 import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 import externalRoutes from "../modules/external/external.routes.js";
+import uploadsRoutes from "../modules/uploads/uploads.routes.js";
+import invitationsRoutes from "../modules/invitations/invitations.routes.js";
+import authorityRoutes from "../modules/authority/authority.routes.js";
 
 const router = Router();
 
@@ -58,6 +61,9 @@ router.use("/admin", adminRoutes);
 router.use("/analytics", analyticsRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/v1/external", externalRoutes);
+router.use("/uploads", uploadsRoutes);
+router.use("/invitations", invitationsRoutes);
+router.use("/authority", authorityRoutes);
 
 // Endpoint de verificacion de salud (Health check)
 router.get("/health", (_req, res) => {

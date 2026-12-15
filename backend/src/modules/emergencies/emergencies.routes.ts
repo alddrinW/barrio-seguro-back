@@ -2,14 +2,11 @@ import { Router } from "express";
 import { EmergenciesController } from "./emergencies.controller.js";
 import { authenticateToken, requireVerifiedResident } from "../../middlewares/auth.middleware.js";
 import { validateRequest } from "../../middlewares/validate.middleware.js";
-import {
-  panicTriggerSchema,
-  updateNotificationPreferencesSchema
-} from "./emergencies.schemas.js";
+import { uuidParam } from "../../utils/pagination.js";
+import { panicTriggerSchema, updateNotificationPreferencesSchema, listEmergenciesQuerySchema } from "./emergencies.schemas.js";
 
 const router = Router();
 
-// Disparo de boton de panico (RF-19, RN-02)
 router.post(
   "/panic-trigger",
   authenticateToken,
@@ -18,32 +15,18 @@ router.post(
   EmergenciesController.triggerPanic
 );
 
-// Confirmacion de lectura (RF-21)
-router.post(
-  "/:id/confirm-read",
-  authenticateToken,
-  EmergenciesController.confirmRead
-);
-
-// Listar emergencias activas
-router.get(
-  "/active",
-  authenticateToken,
-  EmergenciesController.listActive
-);
-
-// Preferencias de notificaciones (RF-22)
-router.get(
-  "/preferences",
-  authenticateToken,
-  EmergenciesController.getPreferences
-);
-
+// Rutas estaticas antes de /:id
+router.get("/", authenticateToken, validateRequest({ query: listEmergenciesQuerySchema }), EmergenciesController.list);
+router.get("/active", authenticateToken, EmergenciesController.listActive);
+router.get("/preferences", authenticateToken, EmergenciesController.getPreferences);
 router.put(
   "/preferences",
   authenticateToken,
   validateRequest({ body: updateNotificationPreferencesSchema }),
   EmergenciesController.updatePreferences
 );
+
+router.get("/:id", authenticateToken, validateRequest({ params: uuidParam() }), EmergenciesController.getById);
+router.post("/:id/confirm-read", authenticateToken, validateRequest({ params: uuidParam() }), EmergenciesController.confirmRead);
 
 export default router;

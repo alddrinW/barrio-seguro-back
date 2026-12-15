@@ -1,49 +1,54 @@
 import { Request, Response, NextFunction } from "express";
-import { AdminService } from "./admin.service.js";
+import { AdminService as S } from "./admin.service.js";
 import { sendSuccess } from "../../utils/response.utils.js";
+import { actorFromReq, resolveSectorScope } from "../../utils/access.js";
+
+type H = (req: Request, res: Response) => Promise<unknown>;
+const wrap = (fn: H) => async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await fn(req, res);
+  } catch (e) {
+    next(e);
+  }
+};
 
 export class AdminController {
-  static async getModerationDashboard(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = (req.query.sectorId as string) || req.user?.sectorId;
-      const dashboard = await AdminService.getModerationDashboard(sectorId);
-      sendSuccess(res, dashboard, 200, "Consola de moderacion recuperada exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static getModerationDashboard = wrap(async (req, res) => {
+    const actor = actorFromReq(req);
+    const sectorId = resolveSectorScope(actor, req.query.sectorId as string | undefined) ?? (req.query.sectorId as string | undefined);
+    sendSuccess(res, await S.getModerationDashboard(sectorId), 200, "Consola de moderacion recuperada exitosamente");
+  });
 
-  static async applySanction(req: Request, res: Response, next: NextFunction) {
-    try {
-      const targetUserId = String(req.params.id);
-      const appliedById = req.user!.userId;
-      const sanction = await AdminService.applySanction(targetUserId, appliedById, req.body);
-      sendSuccess(res, sanction, 201, "Sancion disciplinaria aplicada exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static applySanction = wrap(async (req, res) => {
+    const actor = actorFromReq(req);
+    sendSuccess(res, await S.applySanction(String(req.params.id), actor.userId, actor, req.body), 201, "Sancion disciplinaria aplicada exitosamente");
+  });
 
-  static async removeSanction(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sanctionId = String(req.params.sanctionId);
-      const moderatorId = req.user!.userId;
-      const result = await AdminService.removeSanction(sanctionId, moderatorId);
-      sendSuccess(res, result, 200, "Sancion levantada exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static removeSanction = wrap(async (req, res) => {
+    const actor = actorFromReq(req);
+    sendSuccess(res, await S.removeSanction(String(req.params.id), String(req.params.sanctionId), actor.userId, actor), 200, "Sancion levantada exitosamente");
+  });
 
-  static async getAuditLogs(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = req.query.sectorId as string | undefined;
-      const action = req.query.action as string | undefined;
-      const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
-      const logs = await AdminService.getAuditLogs({ sectorId, action, limit });
-      sendSuccess(res, logs, 200, "Bitacora de auditoria recuperada exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static getAuditLogs = wrap(async (req, res) => {
+    const q = req.validatedQuery;
+    const sectorId = resolveSectorScope(actorFromReq(req), q.sectorId);
+    sendSuccess(res, await S.getAuditLogs({ sectorId, action: q.action, limit: q.limit }), 200, "Bitacora de auditoria recuperada exitosamente");
+  });
+
+  static listUsers = wrap(async (req, res) => {
+    const r = await S.listUsers(req.validatedQuery);
+    sendSuccess(res, r.items, 200, "Usuarios de la plataforma", r.pagination);
+  });
+
+  static updateUserRole = wrap(async (req, res) =>
+    sendSuccess(res, await S.updateUserRole(actorFromReq(req), String(req.params.id), req.body, req.ip), 200, "Rol actualizado")
+  );
+
+  static listCatalogs = wrap(async (req, res) => sendSuccess(res, await S.listCatalogs(actorFromReq(req), req.validatedQuery), 200, "Catalogos"));
+  static createCatalogItem = wrap(async (req, res) =>
+    sendSuccess(res, await S.createCatalogItem(actorFromReq(req), req.body, req.ip), 201, "Elemento de catalogo creado")
+  );
+  static updateCatalogItem = wrap(async (req, res) =>
+    sendSuccess(res, await S.updateCatalogItem(actorFromReq(req), String(req.params.id), req.body, req.ip), 200, "Elemento de catalogo actualizado")
+  );
 }

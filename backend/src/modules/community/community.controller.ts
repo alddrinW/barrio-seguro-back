@@ -1,134 +1,54 @@
 import { Request, Response, NextFunction } from "express";
-import { CommunityService } from "./community.service.js";
+import { CommunityService as S } from "./community.service.js";
 import { sendSuccess } from "../../utils/response.utils.js";
+import { actorFromReq } from "../../utils/access.js";
+
+type H = (req: Request, res: Response) => Promise<unknown>;
+const wrap = (fn: H) => async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await fn(req, res);
+  } catch (e) {
+    next(e);
+  }
+};
+const id = (req: Request) => String(req.params.id);
+const paged = (msg: string, fn: (req: Request) => Promise<{ items: unknown; pagination: Record<string, unknown> }>) =>
+  wrap(async (req, res) => {
+    const r = await fn(req);
+    sendSuccess(res, r.items, 200, msg, r.pagination);
+  });
 
 export class CommunityController {
-  // Grupos
-  static async createGroup(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = req.user!.sectorId;
-      const group = await CommunityService.createGroup(sectorId, req.body);
-      sendSuccess(res, group, 201, "Comision o grupo barrial creado exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static createGroup = wrap(async (req, res) => sendSuccess(res, await S.createGroup(actorFromReq(req), req.body, req.ip), 201, "Comision o grupo barrial creado exitosamente"));
+  static listGroups = paged("Grupos comunitarios recuperados", (req) => S.listGroups(actorFromReq(req), req.validatedQuery));
+  static getGroup = wrap(async (req, res) => sendSuccess(res, await S.getGroup(actorFromReq(req), id(req)), 200));
+  static updateGroup = wrap(async (req, res) => sendSuccess(res, await S.updateGroup(actorFromReq(req), id(req), req.body, req.ip), 200, "Grupo actualizado"));
 
-  static async listGroups(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = (req.query.sectorId as string) || req.user!.sectorId;
-      const groups = await CommunityService.listGroups(sectorId);
-      sendSuccess(res, groups, 200, "Grupos comunitarios recuperados");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static createNotice = wrap(async (req, res) => sendSuccess(res, await S.createNotice(actorFromReq(req), req.body, req.ip), 201, "Aviso publicado en el tablero comunitario"));
+  static listNotices = paged("Tablero de anuncios recuperado exitosamente", (req) => S.listNotices(actorFromReq(req), req.validatedQuery));
 
-  // Anuncios
-  static async createNotice(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = req.user!.sectorId;
-      const authorId = req.user!.userId;
-      const notice = await CommunityService.createNotice(sectorId, authorId, req.body);
-      sendSuccess(res, notice, 201, "Aviso publicado en el tablero comunitario");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static createPoll = wrap(async (req, res) => sendSuccess(res, await S.createPoll(actorFromReq(req), req.body, req.ip), 201, "Consulta comunitaria convocada exitosamente"));
+  static listPolls = paged("Consultas barriales recuperadas", (req) => S.listPolls(actorFromReq(req), req.validatedQuery));
+  static getPoll = wrap(async (req, res) => sendSuccess(res, await S.getPoll(actorFromReq(req), id(req)), 200));
+  static votePoll = wrap(async (req, res) =>
+    sendSuccess(res, await S.votePoll(id(req), actorFromReq(req), req.body.optionId), 201, "Voto registrado satisfactoriamente de forma unica e irrevocable")
+  );
+  static getPollResults = wrap(async (req, res) => sendSuccess(res, await S.getPollResults(actorFromReq(req), id(req)), 200, "Resultados de la consulta recuperados"));
+  static updatePollStatus = wrap(async (req, res) => sendSuccess(res, await S.updatePollStatus(actorFromReq(req), id(req), req.body, req.ip), 200, "Estado de la consulta actualizado"));
 
-  static async listNotices(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = (req.query.sectorId as string) || req.user!.sectorId;
-      const notices = await CommunityService.listNotices(sectorId);
-      sendSuccess(res, notices, 200, "Tablero de anuncios recuperado exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  // Consultas y votaciones
-  static async createPoll(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = req.user!.sectorId;
-      const createdById = req.user!.userId;
-      const poll = await CommunityService.createPoll(sectorId, createdById, req.body);
-      sendSuccess(res, poll, 201, "Consulta comunitaria convocada exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async listPolls(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = (req.query.sectorId as string) || req.user!.sectorId;
-      const polls = await CommunityService.listPolls(sectorId);
-      sendSuccess(res, polls, 200, "Consultas barriales recuperadas");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async votePoll(req: Request, res: Response, next: NextFunction) {
-    try {
-      const pollId = String(req.params.id);
-      const userId = req.user!.userId;
-      const result = await CommunityService.votePoll(pollId, userId, req.body.optionId);
-      sendSuccess(res, result, 201, "Voto registrado satisfactoriamente de forma unica e irrevocable");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async getPollResults(req: Request, res: Response, next: NextFunction) {
-    try {
-      const pollId = String(req.params.id);
-      const results = await CommunityService.getPollResults(pollId);
-      sendSuccess(res, results, 200, "Resultados de la consulta recuperados");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  // Solicitudes de infraestructura
-  static async createInfrastructureRequest(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = req.user!.sectorId;
-      const createdById = req.user!.userId;
-      const request = await CommunityService.createInfrastructureRequest(sectorId, createdById, req.body);
-      sendSuccess(res, request, 201, "Solicitud de mejora registrada. Recoleccion de firmas iniciada.");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async listInfrastructureRequests(req: Request, res: Response, next: NextFunction) {
-    try {
-      const sectorId = (req.query.sectorId as string) || req.user!.sectorId;
-      const list = await CommunityService.listInfrastructureRequests(sectorId);
-      sendSuccess(res, list, 200, "Solicitudes de infraestructura recuperadas");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async endorseInfrastructureRequest(req: Request, res: Response, next: NextFunction) {
-    try {
-      const requestId = String(req.params.id);
-      const userId = req.user!.userId;
-      const endorsement = await CommunityService.endorseInfrastructureRequest(requestId, userId);
-      sendSuccess(res, endorsement, 200, "Firma de respaldo vecinal registrada exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async generateDossier(req: Request, res: Response, next: NextFunction) {
-    try {
-      const requestId = String(req.params.id);
-      const dossier = await CommunityService.generateDossier(requestId);
-      sendSuccess(res, dossier, 200, "Expediente formal para el Municipio generado exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static createInfrastructureRequest = wrap(async (req, res) =>
+    sendSuccess(res, await S.createInfrastructureRequest(actorFromReq(req), req.body, req.ip), 201, "Solicitud de mejora registrada. Recoleccion de firmas iniciada.")
+  );
+  static listInfrastructureRequests = paged("Solicitudes de infraestructura recuperadas", (req) => S.listInfrastructureRequests(actorFromReq(req), req.validatedQuery));
+  static listMyInfrastructureRequests = paged("Mis solicitudes de infraestructura", (req) => S.listMyInfrastructureRequests(actorFromReq(req), req.validatedQuery));
+  static getInfrastructureRequest = wrap(async (req, res) => sendSuccess(res, await S.getInfrastructureRequest(actorFromReq(req), id(req)), 200));
+  static updateInfrastructureStatus = wrap(async (req, res) =>
+    sendSuccess(res, await S.updateInfrastructureStatus(actorFromReq(req), id(req), req.body, req.ip), 200, "Estado de la solicitud actualizado")
+  );
+  static endorseInfrastructureRequest = wrap(async (req, res) =>
+    sendSuccess(res, await S.endorseInfrastructureRequest(id(req), actorFromReq(req)), 200, "Firma de respaldo vecinal registrada exitosamente")
+  );
+  static generateDossier = wrap(async (req, res) =>
+    sendSuccess(res, await S.generateDossier(id(req), actorFromReq(req), req.ip), 200, "Expediente formal para el Municipio generado exitosamente")
+  );
 }

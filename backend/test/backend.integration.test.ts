@@ -19,6 +19,7 @@ async function runIntegrationTests() {
   let sectorFlorestaId = "";
   let sectorBellavistaId = "";
   let directivaUserId = "";
+  let policeUserId = "";
   let newRegisteredUserId = "";
 
   let testEventId = "";
@@ -131,6 +132,7 @@ async function runIntegrationTests() {
       throw new Error(`Fallo login Policía: ${JSON.stringify(loginPoliceRes.body)}`);
     }
     policeToken = loginPoliceRes.body.data.token;
+    policeUserId = loginPoliceRes.body.data.user.id;
     console.log("  ✓ HTTP 200: Autoridad Policial UPC Floresta autenticada.");
 
     // Rechazo de credenciales inválidas (RN-08)
@@ -371,6 +373,26 @@ async function runIntegrationTests() {
     }
     testVacantHouseId = vacantRes.body.data.id;
     console.log(`  ✓ HTTP 201: Casa vacía registrada (ID: ${testVacantHouseId}).`);
+
+    // [V2] La vivienda nace EN_REVISION: la directiva asigna responsable antes de la ronda
+    if (vacantRes.body.data.status !== "EN_REVISION") {
+      throw new Error(`Se esperaba estado EN_REVISION al registrar, recibido: ${vacantRes.body.data.status}`);
+    }
+    const assignRes = await request(app)
+      .patch(`/api/vacant-houses/${testVacantHouseId}/assign`)
+      .set("Authorization", `Bearer ${adminFlorestaToken}`)
+      .send({
+        assignedToUserId: policeUserId,
+        watchFrom: "2026-12-10T08:00:00.000Z",
+        watchUntil: "2026-12-24T20:00:00.000Z",
+        frequency: "DIARIA",
+        priority: "ALTA",
+        note: "Ronda nocturna prioritaria"
+      });
+    if (assignRes.status !== 200 || assignRes.body.data?.status !== "VIGILANCIA_ACTIVA") {
+      throw new Error(`Fallo al asignar responsable de vigilancia: ${JSON.stringify(assignRes.body)}`);
+    }
+    console.log("  ✓ HTTP 200: Directiva asigna a la autoridad y activa la vigilancia.");
 
     // Patrullaje policial en casa vacía
     const patrolRes = await request(app)
@@ -810,6 +832,7 @@ async function runIntegrationTests() {
       .set("Authorization", `Bearer ${adminFlorestaToken}`)
       .send({
         newPresidentUserId: directivaUserId,
+        currentPassword: "Password123!",
         reason: "Culminación de período constitucional y asamblea general del 28 de Noviembre.",
         documentUrl: "https://barrioseguro.ec/actas/acta_traspaso_floresta_2026.pdf"
       });
