@@ -1,0 +1,100 @@
+/* MOR-MAP 02A: estilos locales, sin afectar otros módulos */
+.mor-map-page { min-width: 0; }
+.mor-map-heading { margin-bottom: var(--space-3); }
+.mor-map-heading h1 { margin: 0; }
+.mor-map-heading p { margin: 4px 0 0; color: var(--color-muted); }
+.mor-map-toolbar { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(180px, 1.4fr) minmax(120px, .48fr); gap: 12px; margin-bottom: 16px; }
+.mor-map-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--color-primary-soft); border-radius: 10px; }
+.mor-map-tabs a { display: grid; place-items: center; min-height: 44px; color: var(--color-text); font-weight: 600; text-decoration: none; border-radius: 7px; }
+.mor-map-tabs a[aria-current="page"] { color: var(--color-primary); background: var(--color-surface); }
+.mor-map-search, .mor-map-filter { display: flex; align-items: center; gap: 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-primary); padding: 0 14px; min-height: 52px; }
+.mor-map-search > svg, .mor-map-filter > svg { flex-shrink: 0; }
+.mor-map-search input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--color-text); min-height: 44px; }
+.mor-map-search input::-webkit-search-cancel-button { display: none; }
+.mor-map-search button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; background: transparent; color: var(--color-muted); cursor: pointer; }
+.mor-map-filter { justify-content: center; font-weight: 600; color: var(--color-text); }
+.mor-map-filter:disabled { color: var(--color-muted); cursor: not-allowed; }
+.mor-map-grid { display: grid; grid-template-columns: minmax(0, 1.73fr) minmax(290px, 1fr); gap: 16px; align-items: stretch; }
+.mor-map-canvas { position: relative; isolation: isolate; overflow: hidden; min-height: 520px; border: 1px solid var(--color-border); border-radius: var(--radius); background: #E5ECE7; }
+.mor-map-scene { position: absolute; inset: 0; transform-origin: center; }
+.mor-map-background { position: absolute; width: 100%; height: 100%; display: block; }
+.mor-map-marker { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%); width: 46px; height: 46px; padding: 0; border: 2px solid white; border-radius: 50%; background: var(--color-primary); color: white; cursor: pointer; }
+.mor-map-marker--selected { outline: 3px solid var(--color-primary); outline-offset: 3px; background: var(--color-primary-hover); z-index: 1; }
+.mor-map-marker:focus-visible { outline: 3px solid var(--color-text); outline-offset: 4px; z-index: 2; }
+.mor-map-label { position: absolute; top: 12px; left: 12px; padding: 5px 12px; border-radius: 6px; background: var(--color-surface); color: var(--color-muted); font-size: 13px; pointer-events: none; }
+.mor-map-controls { position: absolute; top: 14px; right: 12px; display: grid; gap: 6px; }
+.mor-map-controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.mor-map-controls button:disabled { color: var(--color-muted); cursor: not-allowed; }
+.mor-map-results { min-width: 0; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius); padding: 16px; }
+.mor-map-results h2 { margin: 0 0 12px; font-size: 24px; }
+.mor-map-list { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
+.mor-map-result { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; text-align: left; padding: 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+.mor-map-result:hover, .mor-map-result[aria-pressed="true"] { background: var(--color-primary-soft); border-color: var(--color-primary); }
+.mor-map-result-icon { display: grid; place-items: center; width: 46px; height: 46px; flex-shrink: 0; background: var(--color-primary-soft); color: var(--color-primary); border-radius: 8px; }
+.mor-map-result-text { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.mor-map-result-text small { font-size: 14px; }
+.mor-map-result > svg { flex-shrink: 0; color: var(--color-muted); }
+.mor-map-selection { font-size: 14px; color: var(--color-primary); margin: 12px 0 0; }
+.mor-map-selection:empty { margin: 0; }
+.mor-map-note { margin: 10px 0 0; font-size: 13px; color: var(--color-muted); }
+@media (max-width: 1100px) { .mor-map-toolbar { grid-template-columns: minmax(0, 1fr) minmax(110px, auto); } .mor-map-tabs { grid-column: 1 / -1; } .mor-map-grid { grid-template-columns: minmax(0, 1fr); } .mor-map-canvas { min-height: 420px; } }
+@media (max-width: 600px) { .mor-map-toolbar { grid-template-columns: minmax(0, 1fr); } .mor-map-canvas { min-height: 340px; } }
+
+/* MOR-MAP 02B: urgencias de demostración; texto e icono además del color. */
+.mor-map-marker--critical { background: #B72E25; }
+.mor-map-marker--important { background: #95620B; }
+.mor-map-marker--low { background: #2D59A7; }
+.mor-map-tone--critical { color: #B72E25; }
+.mor-map-tone--important { color: #95620B; }
+.mor-map-tone--low { color: #2D59A7; }
+.mor-map-legend { position: absolute; bottom: 12px; left: 12px; right: 60px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; width: max-content; max-width: calc(100% - 72px); padding: 10px 12px; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: 8px; font-size: 14px; pointer-events: none; }
+.mor-map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mor-map-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* 03A / 03B y estados 27A / 27B */
+.mor-map-filter { cursor: pointer; }
+.mor-map-filter[aria-expanded="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.mor-map-filters-panel { display: flex; flex-direction: column; gap: 12px; }
+.mor-map-filters-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mor-map-filters-header h2 { margin: 0; }
+.mor-map-close-filter { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-primary); cursor: pointer; }
+.mor-map-filters-form { display: flex; flex-direction: column; flex: 1; gap: 16px; }
+.mor-map-filter-types { min-width: 0; border: 0; padding: 0; margin: 0; }
+.mor-map-filter-types legend, .mor-map-filter-field > span { font-weight: 600; margin-bottom: 6px; }
+.mor-map-filter-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+.mor-map-filter-choice { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; line-height: 1.35; overflow-wrap: anywhere; }
+.mor-map-filter-choice input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--color-primary); margin: 0; }
+.mor-map-filter-field { display: flex; flex-direction: column; }
+.mor-map-filter-field select { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; }
+.mor-map-filter-actions { margin-top: auto; display: grid; gap: 8px; }
+.mor-map-filter-actions .button, .mor-map-empty .button { min-height: 48px; justify-content: center; white-space: normal; }
+.mor-map-clear-filter { min-height: 44px; padding: 4px 8px; border: 0; background: transparent; color: var(--color-primary); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.mor-map-clear-filter:hover { text-decoration: underline; }
+.mor-map-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.mor-map-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-surface); color: var(--color-primary); font: inherit; cursor: pointer; }
+.mor-map-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 36px 4px; color: var(--color-muted); }
+.mor-map-empty h3 { margin: 0; color: var(--color-text); font-size: 20px; }
+.mor-map-empty p { margin: 0; }
+.mor-map-empty .button { width: 100%; }
+.mor-map-filters-panel :is(button, input, select):focus-visible, .mor-map-chip:focus-visible, .mor-map-filter:focus-visible, .mor-map-clear-filter:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 500px) { .mor-map-filter-options { grid-template-columns: 1fr; } }
+
+/* MOR-MAP 04A / 04B: ficha lateral reutilizable. */
+.mor-map-detail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.mor-map-detail-icon { width: 64px; height: 64px; }
+.mor-map-detail-summary h3 { font-size: 22px; line-height: 1.3; margin: 0 0 6px; overflow-wrap: anywhere; }
+.mor-map-detail-summary p, .mor-map-detail > p { margin: 0; line-height: 1.5; }
+.mor-map-detail-category { color: var(--color-primary); font-weight: 600; }
+.mor-map-detail-status { font-weight: 600; }
+.mor-map-detail-verification { background: #FFF2D6; color: #795309; padding: 6px 10px; border-radius: 6px; font-weight: 600; width: fit-content; max-width: 100%; margin-top: 8px !important; }
+.mor-map-detail-fields { margin: 0; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.mor-map-detail-fields dt { font-weight: 600; }
+.mor-map-detail-fields dd { margin: 3px 0 12px; color: var(--color-muted); overflow-wrap: anywhere; }
+.mor-map-detail-fields dd:last-child { margin-bottom: 0; }
+.mor-map-detail-note { color: var(--color-muted); font-size: 14px; line-height: 1.5; }
+.mor-map-detail-extra { padding: 12px; border-radius: 8px; background: var(--color-bg); }
+.mor-map-detail-extra .mor-map-detail-fields { border: 0; padding: 0; }
+.mor-map-detail-extra p { margin: 12px 0 0; }
+.mor-map-detail-action { margin-top: auto; width: 100%; min-height: 52px; text-align: center; justify-content: center; white-space: normal; }
+.mor-map-detail :is(button,a):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.mor-map-detail h2:focus-visible, .mor-map-results h2:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
