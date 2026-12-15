@@ -15,6 +15,7 @@ import {
   adminSections,
   getAdminPath,
 } from '../navigation/adminNavigation.js';
+import AdmCuidExperience from '../../features/adm-cuid/AdmCuidExperience.jsx';
 
 export default function AdminLayoutPreview() {
   const navigate = useNavigate();
@@ -91,6 +92,10 @@ export default function AdminLayoutPreview() {
 
       </section>
 
+      {currentSection.module === 'adm-cuid' ? (
+        <AdmCuidExperience role={role} section={section} />
+      ) : (
+      <>
       <h1>{currentSection.title}</h1>
 
       <Card>
@@ -136,6 +141,8 @@ export default function AdminLayoutPreview() {
         </div>
 
       </Card>
+      </>
+      )}
 
     </AdminLayout>
   );
