@@ -16,6 +16,7 @@ export default function DevLayout() {
       <div className="mt-2 mb-6 flex items-center gap-2.5 text-[19px]"><ShieldCheck aria-hidden="true" size={30} /><strong>Barrio Seguro</strong></div>
       <nav aria-label="Módulos de desarrollo" className="grid gap-1.5 max-[800px]:grid-cols-[repeat(auto-fit,minmax(145px,1fr))]">
         <NavLink to="/dev" end className={navLink}><LayoutDashboard size={20} aria-hidden="true" /> Catálogo</NavLink>
+        <NavLink to="/dev/ui-kit" className={navLink}><span className="w-full text-xs text-muted">UI KIT</span><span>Componentes</span></NavLink>
         {modules.map((item) => <NavLink key={item.code} to={`/dev/${item.slug}`} className={navLink}><span className="w-full text-xs text-muted">{item.code}</span><span>{item.title}</span></NavLink>)}
       </nav>
     </aside>

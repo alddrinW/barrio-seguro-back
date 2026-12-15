@@ -20,6 +20,7 @@ const M8 = lazy(() => import('../features/adm-terr/Module.jsx'));
 const M9 = lazy(() => import('../features/adm-int/Module.jsx'));
 const M10 = lazy(() => import('../features/adm-part/Module.jsx'));
 const M11 = lazy(() => import('../features/adm-dat/Module.jsx'));
+const UiKitCatalog = lazy(() => import('./UiKitCatalog.jsx'));
 
 // Vistas previas de los layouts
 const ResidentLayoutPreview = lazy(() =>
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="adm-int" element={<M9 />} />
             <Route path="adm-part" element={<M10 />} />
             <Route path="adm-dat" element={<M11 />} />
+            <Route path="ui-kit" element={<UiKitCatalog />} />
           </Route>
         )}
 
