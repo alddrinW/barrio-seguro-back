@@ -94,11 +94,14 @@ export default function Module() {
 
         {activeView === 'estados' && (
           <section aria-labelledby="acc-states-title">
-            <header className="acc-auth-header">
+            <header
+              className="acc-auth-header"
+              style={{ textAlign: 'center' }}
+            >
               <span className="eyebrow">ACC EST_01 · Vista previa directa</span>
               <h1 id="acc-states-title">Estados de cuenta</h1>
               <p>
-                Cambia de estado para inspeccionar la respuesta visual ante
+                Selecciona un estado para revisar la respuesta visual ante
                 cuentas no habilitadas.
               </p>
             </header>
@@ -166,7 +169,7 @@ export default function Module() {
             <h3>ACC 02 · Iniciar sesión</h3>
             <p>
               Acceso por Correo electrónico o Cédula, validaciones visuales,
-              contraseña visible/oculta y cuentas de prueba.
+              contraseña visible/oculta y transición simulada al inicio.
             </p>
             <Link
               to="/dev/acc?vista=iniciar-sesion"

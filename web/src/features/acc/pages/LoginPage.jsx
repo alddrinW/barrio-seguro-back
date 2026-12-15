@@ -5,8 +5,10 @@ import {
   IdCard,
   LogIn,
   ArrowLeft,
+  ArrowRight,
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
   Info,
   KeyRound,
   UserPlus,
@@ -15,6 +17,7 @@ import { Card } from '../../../shared/components/Card.jsx';
 import { Button } from '../../../shared/components/Button.jsx';
 import { Field } from '../../../shared/components/Field.jsx';
 import { Status } from '../../../shared/components/Feedback.jsx';
+import { getResidentPath } from '../../../app/navigation/residentNavigation.js';
 import PasswordField from '../components/PasswordField.jsx';
 import AccountStatus from '../components/AccountStatus.jsx';
 import {
@@ -23,6 +26,7 @@ import {
   DEMO_PASSWORD_NOTE,
   MOCK_ACC_USERS,
   authenticateMockUser,
+  sanitizeCedulaInput,
   validateLoginFields,
 } from '../data/mockAcc.js';
 import '../styles/acc.css';
@@ -37,7 +41,7 @@ const STATUS_BADGE_MAP = {
 
 /**
  * Pantalla ACC 02 · Iniciar sesión con selector de Correo electrónico o Cédula,
- * validaciones visuales y simulación de estados de cuenta EST_01.
+ * validaciones visuales, transición simulada a Inicio del morador y estados EST_01.
  */
 export default function LoginPage({
   welcomePath = '/dev/acc?vista=bienvenida',
@@ -55,6 +59,7 @@ export default function LoginPage({
   const [blockedUser, setBlockedUser] = useState(null);
 
   const isCedula = accessMethod === ACCESS_METHODS.CEDULA;
+  const residentHomePath = getResidentPath('inicio');
 
   function switchMethod(nextMethod) {
     if (nextMethod === accessMethod) {
@@ -69,7 +74,7 @@ export default function LoginPage({
 
   function handleIdentifierChange(event) {
     const raw = event.target.value;
-    const nextValue = isCedula ? raw.replace(/[^\d]/g, '').slice(0, 10) : raw;
+    const nextValue = isCedula ? sanitizeCedulaInput(raw) : raw;
     setIdentifier(nextValue);
     if (errors.identifier) {
       setErrors((prev) => ({ ...prev, identifier: undefined }));
@@ -130,12 +135,12 @@ export default function LoginPage({
   }
 
   function fillDemoUser(user) {
-    setIdentifier(isCedula ? user.cedula : user.email);
+    setIdentifier(isCedula ? sanitizeCedulaInput(user.cedula) : user.email);
     setPassword(user.password);
     setErrors({});
     setAuthError('');
     setInfoNotice(
-      `Datos ficticios cargados para ${user.fullName} (${STATUS_BADGE_MAP[user.status].label}). Pulsa «Ingresar» para probar este estado.`
+      `Perfil ficticio cargado: ${user.fullName} (${STATUS_BADGE_MAP[user.status].label}). Pulsa «Ingresar» para probar.`
     );
   }
 
@@ -178,61 +183,34 @@ export default function LoginPage({
               className="acc-status-icon acc-status-icon--success"
               aria-hidden="true"
             >
-              <CheckCircle2 size={28} />
+              <CheckCircle2 size={26} />
             </span>
 
             <div className="acc-status-heading">
               <div>
-                <Status tone="success">Acceso confirmado (demostración)</Status>
+                <Status tone="success">Acceso simulado</Status>
               </div>
-              <span className="eyebrow">ACC 02 · Sesión simulada</span>
               <h2 id="acc-login-success-title">
-                Bienvenido/a, {authenticatedUser.fullName}
+                Hola, {authenticatedUser.fullName}
               </h2>
             </div>
           </div>
 
           <p>
-            Las credenciales ficticias coinciden con una cuenta activa. En la
-            fase 2, este paso conectará con la sesión real y dirigirá al panel
-            principal del morador.
+            Credenciales ficticias válidas ({authenticatedUser.roleLabel} ·{' '}
+            {authenticatedUser.sector}). Puedes continuar a la vista previa de{' '}
+            <strong>Inicio del morador</strong> sin sesión real de servidor.
           </p>
 
-          <div className="acc-status-details">
-            <dl>
-              <div>
-                <dt>Rol</dt>
-                <dd>{authenticatedUser.roleLabel}</dd>
-              </div>
-              <div>
-                <dt>Sector</dt>
-                <dd>{authenticatedUser.sector}</dd>
-              </div>
-              <div>
-                <dt>Método usado</dt>
-                <dd>{isCedula ? 'Cédula' : 'Correo electrónico'}</dd>
-              </div>
-              <div>
-                <dt>Identificador</dt>
-                <dd>{isCedula ? authenticatedUser.cedula : authenticatedUser.email}</dd>
-              </div>
-            </dl>
-          </div>
-
           <div className="acc-status-actions">
-            <Button variant="primary" onClick={resetSessionView}>
+            <Link to={residentHomePath} className="button button--primary">
+              Ir a Inicio del morador
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+
+            <Button variant="secondary" onClick={resetSessionView}>
               Probar otro acceso
             </Button>
-
-            {onGoWelcome ? (
-              <Button variant="secondary" onClick={onGoWelcome}>
-                Volver a bienvenida
-              </Button>
-            ) : (
-              <Link to={welcomePath} className="button button--secondary">
-                Volver a bienvenida
-              </Link>
-            )}
           </div>
         </Card>
       </section>
@@ -240,15 +218,12 @@ export default function LoginPage({
   }
 
   return (
-    <section className="acc-login-layout" aria-labelledby="acc-login-title">
-      <Card className="acc-auth-card">
+    <section className="acc-login-shell" aria-labelledby="acc-login-title">
+      <Card>
         <header className="acc-auth-header">
           <span className="eyebrow">ACC 02 · Iniciar sesión</span>
-          <h1 id="acc-login-title">Ingresa a Barrio Seguro</h1>
-          <p>
-            Elige si deseas acceder con tu correo electrónico registrado o con tu
-            número de cédula.
-          </p>
+          <h1 id="acc-login-title">Iniciar sesión</h1>
+          <p>Accede con tu correo electrónico o número de cédula.</p>
         </header>
 
         <div
@@ -301,14 +276,11 @@ export default function LoginPage({
             type={isCedula ? 'text' : 'email'}
             inputMode={isCedula ? 'numeric' : 'email'}
             autoComplete={isCedula ? 'username' : 'email'}
-            maxLength={isCedula ? 10 : undefined}
             placeholder={
               isCedula ? '1104567890' : 'ana.torres@barrioseguro.invalid'
             }
             hint={
-              isCedula
-                ? 'Ingresa los 10 dígitos de tu cédula sin guiones.'
-                : undefined
+              isCedula ? 'Ingresa los 10 dígitos de tu cédula.' : undefined
             }
             value={identifier}
             onChange={handleIdentifierChange}
@@ -381,44 +353,47 @@ export default function LoginPage({
         </nav>
       </Card>
 
-      <Card
-        className="acc-demo-panel"
-        aria-labelledby="acc-demo-accounts-title"
-      >
-        <h2 id="acc-demo-accounts-title">Cuentas de prueba (demostración)</h2>
-        <p>
-          Selecciona un perfil ficticio para autocompletar el formulario y
-          probar cada flujo visual. Contraseña de prueba:{' '}
-          <code>{DEMO_PASSWORD_NOTE}</code>
-        </p>
+      {/* Panel secundario apartado del flujo principal */}
+      <details className="acc-demo-drawer">
+        <summary>
+          <span>Cuentas de prueba para demostración ({MOCK_ACC_USERS.length})</span>
+          <ChevronDown size={18} aria-hidden="true" />
+        </summary>
 
-        <div className="acc-demo-list">
-          {MOCK_ACC_USERS.map((user) => {
-            const badge = STATUS_BADGE_MAP[user.status];
-            return (
-              <button
-                key={user.id}
-                type="button"
-                className="acc-demo-user"
-                onClick={() => fillDemoUser(user)}
-              >
-                <span className="acc-demo-user-info">
-                  <strong>{user.fullName}</strong>
-                  <small className="muted">
-                    {isCedula ? `Cédula: ${user.cedula}` : user.email}
-                  </small>
-                </span>
-                <Status tone={badge.tone}>{badge.label}</Status>
-              </button>
-            );
-          })}
+        <div className="acc-demo-drawer-body">
+          <p>
+            Herramienta de QA visual. Selecciona un perfil ficticio para
+            autocompletar el formulario. Clave de prueba:{' '}
+            <code>{DEMO_PASSWORD_NOTE}</code>
+          </p>
+
+          <div className="acc-demo-list">
+            {MOCK_ACC_USERS.map((user) => {
+              const badge = STATUS_BADGE_MAP[user.status];
+              return (
+                <button
+                  key={user.id}
+                  type="button"
+                  className="acc-demo-user"
+                  onClick={() => fillDemoUser(user)}
+                >
+                  <span className="acc-demo-user-info">
+                    <strong>{user.fullName}</strong>
+                    <small className="muted">
+                      {isCedula ? `Cédula: ${user.cedula}` : user.email}
+                    </small>
+                  </span>
+                  <Status tone={badge.tone}>{badge.label}</Status>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="acc-demo-note">
+            Datos exclusivamente ficticios. No se envían credenciales reales.
+          </p>
         </div>
-
-        <p className="acc-demo-note">
-          Datos exclusivamente ficticios. No se envían credenciales ni se
-          ejecuta autenticación real.
-        </p>
-      </Card>
+      </details>
     </section>
   );
 }

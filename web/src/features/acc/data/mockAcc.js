@@ -1,5 +1,5 @@
 /**
- * Datos ficticios y reglas visuales de demostración para ACC (Fase 1).
+ * Datos ficticios, normalización y reglas visuales de demostración para ACC (Fase 1).
  * No representa autenticación real ni validación de servidor.
  */
 
@@ -40,7 +40,7 @@ export const MOCK_ACC_USERS = [
     roleLabel: 'Solicitante de morador',
     status: ACCOUNT_STATUS.PENDIENTE,
     updatedAt: '14 dic. 2026',
-    reason: 'Tu registro está siendo revisado por la directiva del barrio para confirmar tu domicilio.',
+    reason: 'La directiva está confirmando tu domicilio en el sector.',
   },
   {
     id: 'acc-demo-03',
@@ -52,7 +52,7 @@ export const MOCK_ACC_USERS = [
     roleLabel: 'Solicitud observada',
     status: ACCOUNT_STATUS.RECHAZADO,
     updatedAt: '12 dic. 2026',
-    reason: 'El comprobante o referencia domiciliaria no coincide con el sector registrado en el censo.',
+    reason: 'La referencia domiciliaria no coincide con el censo del barrio.',
   },
   {
     id: 'acc-demo-04',
@@ -64,7 +64,7 @@ export const MOCK_ACC_USERS = [
     roleLabel: 'Cuenta restringida',
     status: ACCOUNT_STATUS.SUSPENDIDO,
     updatedAt: '08 dic. 2026',
-    reason: 'Acceso suspendido temporalmente por incumplimiento de normas comunitarias vigentes.',
+    reason: 'Acceso restringido temporalmente por moderación comunitaria.',
   },
   {
     id: 'acc-demo-05',
@@ -76,7 +76,7 @@ export const MOCK_ACC_USERS = [
     roleLabel: 'Cuenta desactivada',
     status: ACCOUNT_STATUS.INACTIVO,
     updatedAt: '25 nov. 2026',
-    reason: 'La cuenta fue marcada como inactiva tras solicitud de baja temporal o cambio de residencia.',
+    reason: 'Cuenta dada de baja temporalmente por cambio de domicilio.',
   },
 ];
 
@@ -85,46 +85,34 @@ export const ACCOUNT_STATUS_META = {
     code: 'EST_01 · Pendiente',
     badge: 'Pendiente de aprobación',
     tone: 'warning',
-    title: 'Tu cuenta está pendiente de validación',
+    title: 'Tu cuenta está en revisión',
     description:
-      'La directiva de Jipiro está verificando tu pertenencia al barrio antes de habilitar el acceso completo.',
-    guidance: 'Este proceso de demostración suele resolverse en 24 a 48 horas hábiles.',
-    primaryActionLabel: 'Consultar estado de validación',
-    primaryActionFeedback:
-      'Simulación: solicitud de seguimiento enviada a la directiva del sector (sin envío real).',
-    secondaryActionLabel: 'Actualizar datos de domicilio',
-    secondaryActionFeedback:
-      'La actualización de datos se habilitará en la vista 05 · Validar morador (próxima entrega).',
+      'La directiva de Jipiro validará tu registro antes de habilitar tu acceso.',
+    actionLabel: 'Consultar estado',
+    actionFeedback:
+      'Simulación: solicitud de seguimiento enviada a la directiva (sin envío real).',
   },
   [ACCOUNT_STATUS.RECHAZADO]: {
     code: 'EST_01 · Rechazada',
     badge: 'Solicitud rechazada',
     tone: 'danger',
-    title: 'No se pudo aprobar tu registro',
+    title: 'No se aprobó tu solicitud',
     description:
-      'La solicitud de acceso no superó la validación vecinal. Revisa el motivo indicado abajo para corregir tu información.',
-    guidance: 'Puedes volver a enviar tu referencia domiciliaria o comunicarte con la directiva.',
-    primaryActionLabel: 'Solicitar nueva revisión',
-    primaryActionFeedback:
-      'Simulación: se registró una solicitud de nueva revisión para la directiva (sin envío real).',
-    secondaryActionLabel: 'Contactar a la directiva',
-    secondaryActionFeedback:
-      'Simulación: canal de contacto vecinal disponible en la oficina comunal de Jipiro.',
+      'Tu registro necesita correcciones antes de poder ingresar a Barrio Seguro.',
+    actionLabel: 'Solicitar nueva revisión',
+    actionFeedback:
+      'Simulación: petición de nueva revisión preparada para la directiva (sin envío real).',
   },
   [ACCOUNT_STATUS.SUSPENDIDO]: {
     code: 'EST_01 · Suspendida',
     badge: 'Cuenta suspendida',
     tone: 'danger',
-    title: 'Tu acceso se encuentra suspendido',
+    title: 'Tu cuenta está suspendida',
     description:
-      'Por disposición de moderación vecinal, esta cuenta no puede iniciar sesión ni publicar avisos mientras dure la medida.',
-    guidance: 'Si consideras que se trata de un error, puedes presentar una aclaración ante la presidencia.',
-    primaryActionLabel: 'Solicitar aclaración',
-    primaryActionFeedback:
-      'Simulación: solicitud de aclaración preparada para revisión de presidencia (sin envío real).',
-    secondaryActionLabel: 'Ver normas comunitarias',
-    secondaryActionFeedback:
-      'Simulación: resumen de convivencia vecinal disponible al validar con backend en fase 2.',
+      'El acceso permanece deshabilitado mientras la directiva revisa el caso.',
+    actionLabel: 'Solicitar aclaración',
+    actionFeedback:
+      'Simulación: solicitud de aclaración preparada para presidencia (sin envío real).',
   },
   [ACCOUNT_STATUS.INACTIVO]: {
     code: 'EST_01 · Inactiva',
@@ -132,41 +120,59 @@ export const ACCOUNT_STATUS_META = {
     tone: 'neutral',
     title: 'Tu cuenta está inactiva',
     description:
-      'Esta cuenta no tiene acceso habilitado actualmente porque fue desactivada o permanece sin actividad reciente.',
-    guidance: 'Solicita la reactivación si continúas residiendo en el barrio.',
-    primaryActionLabel: 'Solicitar reactivación',
-    primaryActionFeedback:
-      'Simulación: petición de reactivación registrada localmente para demostración (sin envío real).',
-    secondaryActionLabel: 'Crear nueva cuenta',
-    secondaryActionFeedback:
-      'La vista 04 · Crear cuenta estará disponible en la siguiente entrega del módulo ACC.',
+      'Esta cuenta no tiene acceso activo actualmente. Solicita su reactivación si sigues en el barrio.',
+    actionLabel: 'Solicitar reactivación',
+    actionFeedback:
+      'Simulación: solicitud de reactivación registrada localmente (sin envío real).',
   },
 };
 
-export function normalizeIdentifier(accessMethod, value) {
-  const trimmed = String(value ?? '').trim();
-  if (accessMethod === ACCESS_METHODS.CEDULA) {
-    return trimmed.replace(/\D/g, '');
-  }
-  return trimmed.toLowerCase();
+/**
+ * Elimina espacios, guiones y cualquier carácter no numérico de una cédula.
+ */
+export function normalizeCedula(value) {
+  return String(value ?? '').replace(/\D/g, '');
 }
 
+/**
+ * Normaliza la entrada del campo cédula conservando como máximo 10 dígitos.
+ */
+export function sanitizeCedulaInput(value) {
+  return normalizeCedula(value).slice(0, 10);
+}
+
+/**
+ * Normaliza el identificador según el método de acceso seleccionado.
+ */
+export function normalizeIdentifier(accessMethod, value) {
+  if (accessMethod === ACCESS_METHODS.CEDULA) {
+    return normalizeCedula(value);
+  }
+  return String(value ?? '').trim().toLowerCase();
+}
+
+/**
+ * Valida visualmente los campos de inicio de sesión.
+ */
 export function validateLoginFields({ accessMethod, identifier, password }) {
   const errors = {};
-  const cleaned = String(identifier ?? '').trim();
+  const raw = String(identifier ?? '').trim();
 
   if (accessMethod === ACCESS_METHODS.CEDULA) {
-    const digits = cleaned.replace(/[\s-]/g, '');
-    if (!digits) {
+    const withoutSeparators = raw.replace(/[\s.-]+/g, '');
+    if (!withoutSeparators) {
       errors.identifier = 'Ingresa tu número de cédula.';
-    } else if (!/^\d{10}$/.test(digits)) {
-      errors.identifier = 'La cédula debe tener exactamente 10 dígitos numéricos.';
+    } else if (!/^\d+$/.test(withoutSeparators)) {
+      errors.identifier = 'La cédula solo debe contener dígitos numéricos.';
+    } else if (withoutSeparators.length !== 10) {
+      errors.identifier = 'La cédula debe tener exactamente 10 dígitos.';
     }
   } else {
-    if (!cleaned) {
+    if (!raw) {
       errors.identifier = 'Ingresa tu correo electrónico.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
-      errors.identifier = 'Ingresa un correo electrónico válido (ej. nombre@barrioseguro.invalid).';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+      errors.identifier =
+        'Ingresa un correo electrónico válido (ej. nombre@barrioseguro.invalid).';
     }
   }
 
@@ -179,6 +185,9 @@ export function validateLoginFields({ accessMethod, identifier, password }) {
   return errors;
 }
 
+/**
+ * Autentica contra los perfiles ficticios de demostración (sin servidor real).
+ */
 export function authenticateMockUser({ accessMethod, identifier, password }) {
   const normalized = normalizeIdentifier(accessMethod, identifier);
   const user = MOCK_ACC_USERS.find((item) => {

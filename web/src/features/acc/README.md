@@ -7,11 +7,11 @@ Primera entrega visual del módulo ACC dentro de `/dev/acc`, usando únicamente 
 
 ## Implementación de esta entrega
 - `Module.jsx`: índice temporal de desarrollo con acceso al inventario (`ModuleOverview`) y navegación por parámetros de consulta (`?vista=bienvenida`, `?vista=iniciar-sesion`, `?vista=estados`) hacia las pantallas implementadas.
-- `pages/WelcomePage.jsx`: pantalla `01 · Bienvenida` con presentación de Barrio Seguro y navegación hacia `02 · Iniciar sesión` o aviso de `04 · Crear cuenta`.
-- `pages/LoginPage.jsx`: pantalla `02 · Iniciar sesión` con selector de **Correo electrónico** o **Cédula**, validaciones visuales, mostrar/ocultar contraseña, cuentas ficticias de demostración y transición a `AccountStatus`.
+- `pages/WelcomePage.jsx`: pantalla `01 · Bienvenida` simplificada con presentación de Barrio Seguro y navegación hacia `02 · Iniciar sesión` o aviso de `04 · Crear cuenta`.
+- `pages/LoginPage.jsx`: pantalla `02 · Iniciar sesión` centrada en el flujo principal con selector de **Correo electrónico** o **Cédula**, validaciones visuales, mostrar/ocultar contraseña, enlace simulado hacia **Inicio del morador** (`/dev/preview/resident/inicio` vía `getResidentPath('inicio')`) al autenticar una cuenta activa, transición a `AccountStatus` para cuentas no habilitadas y un panel secundario colapsable (`<details>`) de cuentas de prueba.
 - `components/PasswordField.jsx`: campo de contraseña reutilizable con botón para mostrar/ocultar clave y mensajes de validación accesible.
-- `components/AccountStatus.jsx`: componente visual `EST_01` para estados `pendiente`, `rechazado`, `suspendido` e `inactivo` con acciones simuladas.
-- `data/mockAcc.js`: usuarios ficticios por estado, normalización, validación visual y autenticación simulada.
+- `components/AccountStatus.jsx`: componente visual `EST_01` simplificado para estados `pendiente`, `rechazado`, `suspendido` e `inactivo` con acciones simuladas.
+- `data/mockAcc.js`: usuarios ficticios por estado, normalización de cédula (`normalizeCedula`, `sanitizeCedulaInput`, `normalizeIdentifier`), validación visual y autenticación simulada.
 - `styles/acc.css`: estilos propios con prefijo `.acc-*` basados en `shared/styles/tokens.css`.
 
 ## Vistas de referencia (inventario completo)
@@ -36,6 +36,12 @@ Desde `web/`, ejecutar `npm run dev` y abrir `/dev/acc`:
 - `/dev/acc?vista=bienvenida`: pantalla `01 · Bienvenida`.
 - `/dev/acc?vista=iniciar-sesion`: pantalla `02 · Iniciar sesión`.
 - `/dev/acc?vista=estados&estado=pendiente`: vista previa directa de `EST_01` (`pendiente`, `rechazado`, `suspendido`, `inactivo`).
+
+## Pruebas
+Desde `web/`:
+- `npm run lint`
+- `node --test` (incluye `tests/acc-auth.test.js` con 5 pruebas unitarias de ACC sobre normalización/validación de cédula, correo, contraseña y flujos simulados)
+- `npm run build`
 
 ## Documentación
 Consultar [documentación de cambios](../../../docs/cambios/acc/01-02-login-y-estados.md).

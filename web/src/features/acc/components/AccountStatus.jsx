@@ -20,7 +20,7 @@ const STATUS_ICONS = {
 };
 
 /**
- * Pantalla/panel visual para los estados de cuenta EST_01
+ * Componente visual directo para los estados de cuenta EST_01
  * (pendiente, rechazada, suspendida e inactiva).
  */
 export default function AccountStatus({
@@ -36,58 +36,39 @@ export default function AccountStatus({
   const Icon = STATUS_ICONS[status] || Clock;
 
   return (
-    <Card
-      className="acc-status-card"
-      aria-labelledby="acc-status-title"
-    >
+    <Card className="acc-status-card" aria-labelledby="acc-status-title">
       <div className="acc-status-header">
         <span
           className={`acc-status-icon acc-status-icon--${meta.tone}`}
           aria-hidden="true"
         >
-          <Icon size={28} />
+          <Icon size={26} />
         </span>
 
         <div className="acc-status-heading">
           <div>
             <Status tone={meta.tone}>{meta.badge}</Status>
           </div>
-          <span className="eyebrow">{meta.code}</span>
           <h2 id="acc-status-title">{meta.title}</h2>
         </div>
       </div>
 
       <p>{meta.description}</p>
-      <p className="muted">{meta.guidance}</p>
 
-      <div className="acc-status-details">
-        {user && (
-          <dl>
-            <div>
-              <dt>Morador</dt>
-              <dd>{user.fullName}</dd>
-            </div>
-            <div>
-              <dt>Sector</dt>
-              <dd>{user.sector}</dd>
-            </div>
-            <div>
-              <dt>Identificador</dt>
-              <dd>{user.email}</dd>
-            </div>
-            <div>
-              <dt>Última actualización</dt>
-              <dd>{user.updatedAt}</dd>
-            </div>
-          </dl>
-        )}
-
-        {user?.reason && (
-          <p className="acc-status-reason">
-            <strong>Detalle registrado:</strong> {user.reason}
-          </p>
-        )}
-      </div>
+      {(user?.fullName || user?.reason) && (
+        <div className="acc-status-summary">
+          {user?.fullName && (
+            <p>
+              <strong>Cuenta:</strong> {user.fullName}
+            </p>
+          )}
+          {user?.reason && (
+            <p className="muted">
+              <strong>Motivo:</strong> {user.reason}
+            </p>
+          )}
+        </div>
+      )}
 
       {actionFeedback && (
         <div
@@ -103,32 +84,21 @@ export default function AccountStatus({
       <div className="acc-status-actions">
         <Button
           variant="primary"
-          onClick={() => setActionFeedback(meta.primaryActionFeedback)}
+          onClick={() => setActionFeedback(meta.actionFeedback)}
         >
-          {meta.primaryActionLabel}
+          {meta.actionLabel}
         </Button>
 
-        <Button
-          variant="secondary"
-          onClick={() => setActionFeedback(meta.secondaryActionFeedback)}
-        >
-          {meta.secondaryActionLabel}
-        </Button>
+        {onBackToLogin && (
+          <Button variant="secondary" onClick={onBackToLogin}>
+            <ArrowLeft size={18} aria-hidden="true" />
+            Volver a iniciar sesión
+          </Button>
+        )}
       </div>
 
-      <div className="acc-form-links">
-        {onBackToLogin && (
-          <button
-            type="button"
-            className="acc-text-link"
-            onClick={onBackToLogin}
-          >
-            <ArrowLeft size={18} aria-hidden="true" />
-            Intentar con otra cuenta
-          </button>
-        )}
-
-        {onBackToWelcome && (
+      {onBackToWelcome && (
+        <div className="acc-form-links">
           <button
             type="button"
             className="acc-text-link"
@@ -136,8 +106,8 @@ export default function AccountStatus({
           >
             Ir a bienvenida
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </Card>
   );
 }
