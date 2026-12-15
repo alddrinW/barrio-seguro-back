@@ -7,7 +7,7 @@
 | Documento | Para qué sirve |
 |---|---|
 | [README de la web](../README.md) | Instalación, estructura y qué falta antes de producción |
-| [CONTRIBUIR.md](CONTRIBUIR.md) | Flujo de trabajo del equipo: ramas, pruebas, Pull Requests |
+| [CONTRIBUIR.md](CONTRIBUIR.md) | Flujo de trabajo del equipo: commits directos en `develop-web`, pruebas, convención de mensajes |
 | [GUIA_LAYOUTS.md](GUIA_LAYOUTS.md) | Cómo usar los layouts de morador y administración |
 | [PLANTILLA_FEATURE.md](PLANTILLA_FEATURE.md) | Plantilla para documentar cada funcionalidad |
 

@@ -238,7 +238,7 @@ Orden de verificación antes de cada PR: `npm run lint`, `node --test`, `npm run
 
 | Tema | Opciones | Notas |
 |---|---|---|
-| Autorización de la migración a Tailwind | Integrarla en `develop-web` por PR | `CONTRIBUIR.md` exige autorización del líder para dependencias nuevas |
+| Autorización de la migración a Tailwind | Integrarla en `develop-web` con commit directo | `CONTRIBUIR.md` exige autorización del líder para dependencias nuevas |
 | TypeScript | Mantener JavaScript o migrar | Los contratos de la API se beneficiarían de tipos |
 | Almacenamiento del token | Memoria o `sessionStorage` | Ver CONTRATO_API |
 | Librería de mapas | Leaflet, MapLibre u otra | Define el proveedor de teselas y afecta [PRIVACY.md](PRIVACY.md) |
@@ -256,7 +256,7 @@ Orden de verificación antes de cada PR: `npm run lint`, `node --test`, `npm run
 | Módulos del catálogo en producción | El paquete incluye los 11 fragmentos de módulos aunque ninguna ruta de producción los alcanza |
 | Rutas de la vista previa | Las pantallas reales cuelgan de `/dev/preview/…` |
 | `style` en línea | 2 usos en `IllustrativeMap.jsx` (zoom y posición de marcadores); condicionan la política de contenido |
-| Documentación de estado | `00-cierre-visual.md` y el README de `mor-map` aún dicen que el PR está pendiente, y `CONTRIBUIR.md` habla de `develop-mobile` en vez de `develop-movil` |
+| Documentación de estado | `00-cierre-visual.md` y el README de `mor-map` aún dicen que el PR está pendiente, y `CONTRIBUIR.md` hablaba de `develop-mobile` en vez de `develop-movil` (ya corregido) |
 
 **Resuelto con la migración:** los archivos sobrantes de la plantilla de Vite (`src/App.jsx`, `App.css`, `index.css`), los colores escritos a mano y los CSS por módulo.
 
