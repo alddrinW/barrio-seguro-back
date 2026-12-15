@@ -24,7 +24,8 @@ Si ya trabajas en una rama propia, no pierdas tus avances: guarda/commitea cambi
 | app/layouts/AdminLayoutPreview.jsx | Control de navegación y selector de rol de demostración |
 | app/navigation/residentNavigation.js | Secciones, referencias y generador de rutas del morador |
 | app/navigation/adminNavigation.js | Roles, secciones, referencias y generador de rutas administrativas |
-| shared/styles/tokens.css | Colores, tipografía y dimensiones compartidos |
+| shared/styles/tailwind.css | Tailwind v4: tokens en `@theme` (colores, sombras, tipografía) y estilos base |
+| shared/components/buttonStyles.js | Estilo de botón reutilizable para `<button>`, `<Link>` y `<a>` |
 | assets/logo-barrio-seguro.webp | Recurso gráfico común |
 
 ## 3. Cómo programar una pantalla
@@ -89,7 +90,7 @@ El menú visible es una propuesta UX, no una matriz de autorización. No usar `r
 Las vistas previas todavía muestran contenido provisional y enlaces al catálogo, no las páginas finales. `App.jsx` condiciona estas rutas a `import.meta.env.DEV`; se han observado archivos de previsualización en el build. Queda pendiente verificar las rutas en producción y evaluar exclusión de sus recursos. No colocar datos privados en código de demostración.
 
 ## 6. Estándares visuales
-Consumir variables de `tokens.css` (`--color-primary`, `--color-danger`, `--color-text`, `--color-surface`, `--space-4`, `--control-height`, etc.). Usar Lucide React, texto legible, etiquetas junto a iconos, foco visible y controles de al menos 48 px según el sistema. Evitar textos repetidos, pantallas independientes por cada estado y CSS global no coordinado.
+Usar utilidades de Tailwind con los tokens de `tailwind.css` (`bg-primary`, `text-danger`, `text-ink`, `bg-surface`, `border-line`, `p-4`, `min-h-12`, etc.) y los botones con `buttonStyles()`/`<Button>`. Usar Lucide React, texto legible, etiquetas junto a iconos, foco visible y controles de al menos 48 px según el sistema. Evitar textos repetidos, pantallas independientes por cada estado y CSS global no coordinado.
 
 ## 7. Revisión y entrega
-Desde `web/`: `npm run lint`, `node --test`, `npm run build`. Comprobar teclado, modales, estados y resoluciones manualmente. Documentar en `docs/cambios/<modulo>/`. PR hacia `develop-web`. Ver [CONTRIBUIR.md](CONTRIBUIR.md).
+Desde `web/`: `npm run lint`, `node --test`, `npm run build`. Comprobar teclado, modales, estados y resoluciones manualmente. Documentar en `docs/cambios/<modulo>/`. Commit directo en `develop-web`. Ver [CONTRIBUIR.md](CONTRIBUIR.md).

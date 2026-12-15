@@ -2,7 +2,7 @@
 
 Cómo está organizada la web de Barrio Seguro (`web/`), cómo se conectan sus piezas, y cómo debe crecer. Describe lo que **existe hoy** y marca como **Propuesta** lo que todavía no está construido.
 
-> **Estado (15/12/2026): migración a Tailwind CSS v4 hecha en el árbol de trabajo.** Pruebas (30/30), lint y build pasan con ella. Mientras no esté integrada en `develop-web`, el código publicado en esa rama todavía usa CSS plano. Este documento describe el código con Tailwind.
+> **Estado (15/12/2026): migración a Tailwind CSS v4 terminada, autorizada por el líder y validada visualmente.** Pruebas (30/30), lint y build pasan con ella. Falta el commit y la integración en `develop-web`; mientras tanto, el código publicado en esa rama todavía usa CSS plano. Este documento describe el código con Tailwind.
 
 Documentos relacionados: [DESIGN.md](DESIGN.md) (sistema visual), [MAPA_PANTALLAS.md](MAPA_PANTALLAS.md) (pantallas y endpoints), [CONTRATO_API.md](CONTRATO_API.md), [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [GUIA_LAYOUTS.md](GUIA_LAYOUTS.md) y [CONTRIBUIR.md](CONTRIBUIR.md). La arquitectura del backend está en [`backend/rules/architecture.md`](../../backend/rules/architecture.md).
 
@@ -226,7 +226,7 @@ Orden de verificación antes de cada PR: `npm run lint`, `node --test`, `npm run
 |---|---|
 | React + Vite | Base generada por Vite |
 | JavaScript sin TypeScript | Equipo y plazo; se puede reconsiderar |
-| Tailwind CSS v4 con tokens en `@theme` | Un solo sistema de estilos para varias personas en paralelo; los tokens de Figma se conservan como tema. Hecha en el árbol de trabajo, pendiente de integrar |
+| Tailwind CSS v4 con tokens en `@theme` | Un solo sistema de estilos para varias personas en paralelo; los tokens de Figma se conservan como tema. Autorizada por el líder y validada visualmente (15/12/2026); pendiente de commit e integración |
 | `cn()` con tailwind-merge | Permite que los componentes acepten `className` sin conflictos |
 | Rutas con `lazy()` | Un fragmento por módulo, carga bajo demanda |
 | Módulos aislados por bloque de Figma | Varias personas trabajan en paralelo sin pisarse |
@@ -238,7 +238,7 @@ Orden de verificación antes de cada PR: `npm run lint`, `node --test`, `npm run
 
 | Tema | Opciones | Notas |
 |---|---|---|
-| Autorización de la migración a Tailwind | Integrarla en `develop-web` con commit directo | `CONTRIBUIR.md` exige autorización del líder para dependencias nuevas |
+| Integración de la migración a Tailwind | Autorizada por el líder el 15/12/2026. Falta decidir si va por rama y PR o por commit directo en `develop-web` | `CONTRIBUIR.md` exige autorización del líder para dependencias nuevas |
 | TypeScript | Mantener JavaScript o migrar | Los contratos de la API se beneficiarían de tipos |
 | Almacenamiento del token | Memoria o `sessionStorage` | Ver CONTRATO_API |
 | Librería de mapas | Leaflet, MapLibre u otra | Define el proveedor de teselas y afecta [PRIVACY.md](PRIVACY.md) |

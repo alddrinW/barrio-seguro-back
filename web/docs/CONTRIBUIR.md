@@ -16,7 +16,7 @@ Se trabaja con commits directos sobre `develop-web`, sin ramas de funcionalidad 
 9. Como no hay revisión previa, la revisión es posterior: cada integrante revisa los commits nuevos de `develop-web` al hacer pull y avisa de cualquier problema para corregirlo con un commit nuevo (`git revert` si hace falta). No reescribir commits ya subidos.
 
 ## Organización
-- `src/features/<modulo>/`: `pages/`, `components/`, `modals/`, `data/` y `styles/` cuando se necesiten; conservar `Module.jsx` como entrada de desarrollo y actualizar `README.md` si cambia la organización.
+- `src/features/<modulo>/`: `pages/`, `components/`, `modals/` y `data/` cuando se necesiten (el estilo va en utilidades de Tailwind; las clases repetidas del módulo, en un `ui.js`); conservar `Module.jsx` como entrada de desarrollo y actualizar `README.md` si cambia la organización.
 - `src/app/`: rutas y layouts a cargo de Mateo. `src/shared/components/` y `src/shared/styles/`: coordinar con Juan Campana y Mateo.
 - ADM-PART: Aidan trabaja en `groups/`, `polls/` e `infrastructure/`; Juan Fuentes en `events/`. El `Module.jsx` común se coordina con Mateo.
 - No instalar dependencias sin autorización, no modificar el cliente API en fase 1, ni subir `.env`, credenciales, datos reales, `node_modules/`, `dist/` o ZIP temporales.
