@@ -9,7 +9,7 @@ Primera entrega visual del módulo ACC dentro de `/dev/acc`, usando únicamente 
 - `Module.jsx`: índice temporal de desarrollo con acceso al inventario (`ModuleOverview`) y navegación por parámetros de consulta (`?vista=bienvenida`, `?vista=iniciar-sesion`, `?vista=estados`) hacia las pantallas implementadas.
 - `pages/WelcomePage.jsx`: pantalla `01 · Bienvenida` simplificada con presentación de Barrio Seguro y navegación hacia `02 · Iniciar sesión` o aviso de `04 · Crear cuenta`.
 - `pages/LoginPage.jsx`: pantalla `02 · Iniciar sesión` centrada en el flujo principal con selector de **Correo electrónico** o **Cédula**, validaciones visuales, mostrar/ocultar contraseña, enlace simulado hacia **Inicio del morador** (`/dev/preview/resident/inicio` vía `getResidentPath('inicio')`) al autenticar una cuenta activa, transición a `AccountStatus` para cuentas no habilitadas y un panel secundario colapsable (`<details>`) de cuentas de prueba.
-- `components/PasswordField.jsx`: campo de contraseña reutilizable con botón para mostrar/ocultar clave y mensajes de validación accesible.
+- El campo de contraseña vive ahora en `shared/components/PasswordField.jsx` (UI Kit) y se importa desde ahí.
 - `components/AccountStatus.jsx`: componente visual `EST_01` simplificado para estados `pendiente`, `rechazado`, `suspendido` e `inactivo` con acciones simuladas.
 - `data/mockAcc.js`: usuarios ficticios por estado, normalización de cédula (`normalizeCedula`, `sanitizeCedulaInput`, `normalizeIdentifier`), validación visual y autenticación simulada.
 - `styles/acc.css`: estilos propios con prefijo `.acc-*` basados en `shared/styles/tokens.css`.

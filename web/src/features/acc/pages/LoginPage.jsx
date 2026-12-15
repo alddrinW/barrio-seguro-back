@@ -18,7 +18,8 @@ import { Button } from '../../../shared/components/Button.jsx';
 import { Field } from '../../../shared/components/Field.jsx';
 import { Status } from '../../../shared/components/Feedback.jsx';
 import { getResidentPath } from '../../../app/navigation/residentNavigation.js';
-import PasswordField from '../components/PasswordField.jsx';
+import { PasswordField } from '../../../shared/components/PasswordField.jsx';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
 import AccountStatus from '../components/AccountStatus.jsx';
 import {
   ACCESS_METHODS,
@@ -203,7 +204,7 @@ export default function LoginPage({
           </p>
 
           <div className="acc-status-actions">
-            <Link to={residentHomePath} className="button button--primary">
+            <Link to={residentHomePath} className={buttonStyles('primary')}>
               Ir a Inicio del morador
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
@@ -221,7 +222,7 @@ export default function LoginPage({
     <section className="acc-login-shell" aria-labelledby="acc-login-title">
       <Card>
         <header className="acc-auth-header">
-          <span className="eyebrow">ACC 02 · Iniciar sesión</span>
+          <span className="text-sm font-bold text-primary">ACC 02 · Iniciar sesión</span>
           <h1 id="acc-login-title">Iniciar sesión</h1>
           <p>Accede con tu correo electrónico o número de cédula.</p>
         </header>
@@ -379,7 +380,7 @@ export default function LoginPage({
                 >
                   <span className="acc-demo-user-info">
                     <strong>{user.fullName}</strong>
-                    <small className="muted">
+                    <small className="text-muted">
                       {isCedula ? `Cédula: ${user.cedula}` : user.email}
                     </small>
                   </span>
