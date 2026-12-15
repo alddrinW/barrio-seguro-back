@@ -1,9 +1,14 @@
 # ADM-DAT · Estadísticas y paneles
-Responsable inicial (diseño): Juan Campana.
+Responsable: Juan Campana.
 
-`Module.jsx` es un índice temporal de desarrollo. Crear `pages/`, `components/`, `services/` y `hooks/` dentro de este módulo según se necesiten. No implementar rutas finales ni permisos sin verificar el contrato.
+`Module.jsx` es el índice de desarrollo: muestra la descripción del módulo y el visor de pantallas (`ScreenViewer`). Cada pantalla y cada modal se abre con `?pantalla=<id>` y se puede ver en los estados con datos, cargando, vacío y error (`&estado=`). Todo usa datos ficticios; no hay conexión al backend ni CSS propio (el estilo está en utilidades de Tailwind y en `ui.js`).
 
-Vistas de referencia:
-- 10 · Estadísticas (vista)
-- 23 · Resumen de Superadmin (vista)
-- 24 · Centro operativo policial (vista)
+## Pantallas
+- 10 Estadísticas, 10A exportar CSV (simulado)
+- 23 Resumen de Superadmin
+- 24 Centro operativo policial (con responder caso y caso ya respondido)
+
+## Estructura
+`pages/` pantallas · `components/` piezas de la pantalla · `modals/` modales y confirmaciones · `data/` datos ficticios y lógica pura (con pruebas en `web/tests/`) · `ui.js` clases repetidas.
+
+Documentación del cambio: [../../../docs/cambios/adm-dat/00-adm-dat.md](../../../docs/cambios/adm-dat/00-adm-dat.md).

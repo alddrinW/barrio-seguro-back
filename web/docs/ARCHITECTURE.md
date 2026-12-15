@@ -188,7 +188,8 @@ Todo el estilo se escribe con utilidades de Tailwind en las propias clases de ca
 |---|---|---|
 | Tokens | `shared/styles/tailwind.css` (`@theme`) | Colores, sombras y fuente; cada variable genera sus utilidades (`bg-primary`) |
 | Estilos base | `tailwind.css` (`@layer base`) | Cuerpo, enlaces, foco, `h1`, `h2`, `p` y `small` |
-| Componentes comunes | `shared/components/` | `Button`, `Card`, `Field`, `Status`… con sus clases |
+| Componentes comunes (UI Kit) | `shared/components/` | `Button`, `Card`, `Field`, `Modal`, `DataTable`, `Toast`… con sus clases. Catálogo en `/dev/ui-kit` |
+| Lógica pura compartida | `shared/lib/` | Tablas, filtros, calendario, escalas de gráficos y catálogo de estados, sin React y con pruebas |
 | `cn()` | `shared/lib/cn.js` | Combina clases condicionales y deja ganar a la última |
 | Clases del módulo | `features/<modulo>/ui.js` | Cadenas de clases repetidas dentro de un módulo |
 

@@ -141,6 +141,8 @@ Une las 88 pantallas del inventario de Figma (`INVENTARIO_88.csv`) con las histo
 
 ## ADM-TERR · Territorio (6 pantallas)
 
+> **Vista previa (fase 1):** las 16 referencias (6 pantallas y 10 modales o estados) están implementadas con datos ficticios en `/dev/adm-terr`. Detalle en [cambios/adm-terr](cambios/adm-terr/00-adm-terr.md). 11A es solo visual por el hallazgo B5.
+
 | Pantalla | HU | Endpoints | Confianza | Notas |
 |---|---|---|---|---|
 | 06 Puntos públicos | — | `GET /pois`, `POST /pois`, `PATCH /pois/{id}/verify` | Alta | |
@@ -151,6 +153,8 @@ Une las 88 pantallas del inventario de Figma (`INVENTARIO_88.csv`) con las histo
 | 31 Catálogos administrativos | — | `GET /admin/catalogs`, `POST /admin/catalogs`, `PATCH /admin/catalogs/{id}` | Alta | Nacido en la V2. |
 
 ## ADM-INT · Red interbarrial (3 pantallas)
+
+> **Vista previa (fase 1):** las 15 referencias (3 pantallas y 12 modales o estados) están implementadas con datos ficticios en `/dev/adm-int`. Detalle en [cambios/adm-int](cambios/adm-int/00-adm-int.md). No existe endpoint para listar vínculos activos. 45 y 46 aún no tienen entrada en el menú.
 
 | Pantalla | HU | Endpoints | Confianza | Notas |
 |---|---|---|---|---|
@@ -174,6 +178,8 @@ Une las 88 pantallas del inventario de Figma (`INVENTARIO_88.csv`) con las histo
 > En el inventario hay dos filas `INF` y dos `VOT` en ADM-PART. Aquí se distinguen por su título.
 
 ## ADM-DAT · Datos y operación (3 pantallas)
+
+> **Vista previa (fase 1):** las 4 referencias (3 pantallas y el modal 10A) están implementadas con datos ficticios en `/dev/adm-dat`. Detalle en [cambios/adm-dat](cambios/adm-dat/00-adm-dat.md). La exportación es una simulación sin archivo.
 
 | Pantalla | HU | Endpoints | Confianza | Notas |
 |---|---|---|---|---|

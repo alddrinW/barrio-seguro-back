@@ -40,6 +40,10 @@
 |---|---|
 | [cambios/navigation/](cambios/navigation/) | Layouts, navegación y diálogo de emergencia (con capturas) |
 | [cambios/mor-map/](cambios/mor-map/) | Inicio y mapa del morador: 9 pantallas y su cierre |
+| [cambios/ui-kit/](cambios/ui-kit/) | Componentes compartidos del UI Kit y su catálogo `/dev/ui-kit` |
+| [cambios/adm-terr/](cambios/adm-terr/) | Territorio: puntos públicos, censo, sectores y catálogos (16 referencias) |
+| [cambios/adm-int/](cambios/adm-int/) | Red interbarrial: vínculos, mensajes y estadísticas (15 referencias) |
+| [cambios/adm-dat/](cambios/adm-dat/) | Estadísticas, exportación simulada y paneles (4 referencias) |
 
 ## Mantenimiento
 
