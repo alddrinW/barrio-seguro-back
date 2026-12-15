@@ -1,16 +1,23 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
   ArrowRight,
+  Briefcase,
   LogIn,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
+  UserPlus,
 } from 'lucide-react';
 import ModuleOverview from '../../shared/components/ModuleOverview.jsx';
 import { Card } from '../../shared/components/Card.jsx';
 import { modules } from '../../app/catalog.js';
 import WelcomePage from './pages/WelcomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import ResidentValidationPage from './pages/ResidentValidationPage.jsx';
+import CollaboratorRegisterPage from './pages/CollaboratorRegisterPage.jsx';
 import AccountStatus from './components/AccountStatus.jsx';
 import { ACCOUNT_STATUS, MOCK_ACC_USERS } from './data/mockAcc.js';
 import './styles/acc.css';
@@ -24,8 +31,18 @@ const STATUS_OPTIONS = [
   { key: ACCOUNT_STATUS.INACTIVO, label: 'Inactiva' },
 ];
 
+const PREVIEW_VIEWS = [
+  'bienvenida',
+  'iniciar-sesion',
+  'registro',
+  'validar-morador',
+  'colaborador',
+  'estados',
+];
+
 export default function Module() {
   const [params, setParams] = useSearchParams();
+  const [validatedInvite, setValidatedInvite] = useState(null);
   const activeView = params.get('vista');
   const activeStatus = params.get('estado') || ACCOUNT_STATUS.PENDIENTE;
 
@@ -37,11 +54,12 @@ export default function Module() {
     setParams({});
   }
 
-  if (
-    activeView === 'bienvenida' ||
-    activeView === 'iniciar-sesion' ||
-    activeView === 'estados'
-  ) {
+  function handleContinueWithInvitation(invitation) {
+    setValidatedInvite(invitation);
+    openView('registro');
+  }
+
+  if (PREVIEW_VIEWS.includes(activeView)) {
     const selectedDemoUser =
       MOCK_ACC_USERS.find((user) => user.status === activeStatus) ||
       MOCK_ACC_USERS.find((user) => user.status === ACCOUNT_STATUS.PENDIENTE);
@@ -75,21 +93,79 @@ export default function Module() {
               02 · Iniciar sesión
             </Link>
             <Link
+              to="/dev/acc?vista=registro"
+              className="acc-module-tab"
+              aria-current={activeView === 'registro' ? 'page' : undefined}
+            >
+              04 · Crear cuenta
+            </Link>
+            <Link
+              to="/dev/acc?vista=validar-morador"
+              className="acc-module-tab"
+              aria-current={
+                activeView === 'validar-morador' ? 'page' : undefined
+              }
+            >
+              05 · Validar morador
+            </Link>
+            <Link
+              to="/dev/acc?vista=colaborador"
+              className="acc-module-tab"
+              aria-current={activeView === 'colaborador' ? 'page' : undefined}
+            >
+              32 · Colaborador
+            </Link>
+            <Link
               to={`/dev/acc?vista=estados&estado=${activeStatus}`}
               className="acc-module-tab"
               aria-current={activeView === 'estados' ? 'page' : undefined}
             >
-              EST_01 · Estados de cuenta
+              EST_01 · Estados
             </Link>
           </nav>
         </div>
 
         {activeView === 'bienvenida' && (
-          <WelcomePage onGoLogin={() => openView('iniciar-sesion')} />
+          <WelcomePage
+            onGoLogin={() => openView('iniciar-sesion')}
+            onGoRegister={() => openView('registro')}
+            onGoValidation={() => openView('validar-morador')}
+          />
         )}
 
         {activeView === 'iniciar-sesion' && (
-          <LoginPage onGoWelcome={() => openView('bienvenida')} />
+          <LoginPage
+            onGoWelcome={() => openView('bienvenida')}
+            onGoRegister={() => openView('registro')}
+          />
+        )}
+
+        {activeView === 'registro' && (
+          <RegisterPage
+            key={validatedInvite?.code || 'registro'}
+            initialInvite={validatedInvite}
+            onGoLogin={() => openView('iniciar-sesion')}
+            onGoWelcome={() => openView('bienvenida')}
+            onGoValidation={() => openView('validar-morador')}
+            onGoCollaborator={() => openView('colaborador')}
+          />
+        )}
+
+        {activeView === 'validar-morador' && (
+          <ResidentValidationPage
+            onContinueWithInvitation={handleContinueWithInvitation}
+            onGoRegister={() => openView('registro')}
+            onGoLogin={() => openView('iniciar-sesion')}
+            onGoWelcome={() => openView('bienvenida')}
+          />
+        )}
+
+        {activeView === 'colaborador' && (
+          <CollaboratorRegisterPage
+            onGoRegister={() => openView('registro')}
+            onGoLogin={() => openView('iniciar-sesion')}
+            onGoWelcome={() => openView('bienvenida')}
+          />
         )}
 
         {activeView === 'estados' && (
@@ -142,18 +218,18 @@ export default function Module() {
       <ModuleOverview module={accModule} />
 
       <Card className="acc-catalog-section">
-        <h2>Pantallas implementadas · Entrega 1</h2>
+        <h2>Pantallas implementadas · Entregas 1 y 2</h2>
         <p className="muted">
           Previsualización visual con datos ficticios de la rama{' '}
-          <code>feature/web-acc-login</code>.
+          <code>feature/web-acc-register</code>.
         </p>
 
         <div className="acc-catalog-grid">
           <article className="acc-catalog-item">
             <h3>ACC 01 · Bienvenida</h3>
             <p>
-              Presentación de Barrio Seguro y accesos hacia Iniciar sesión o
-              Crear cuenta.
+              Presentación de Barrio Seguro y accesos hacia Iniciar sesión,
+              Crear cuenta o Validar morador.
             </p>
             <Link
               to="/dev/acc?vista=bienvenida"
@@ -177,6 +253,54 @@ export default function Module() {
             >
               <LogIn size={18} aria-hidden="true" />
               Abrir Iniciar sesión
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 04 · Crear cuenta</h3>
+            <p>
+              Registro de morador con invitación opcional, regla completa de
+              contraseña y consentimiento explícito.
+            </p>
+            <Link
+              to="/dev/acc?vista=registro"
+              className="button button--primary"
+            >
+              <UserPlus size={18} aria-hidden="true" />
+              Abrir Crear cuenta
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 05 · Validar morador</h3>
+            <p>
+              Comprobación de código de invitación del sector o consulta del
+              estado de solicitud vecinal.
+            </p>
+            <Link
+              to="/dev/acc?vista=validar-morador"
+              className="button button--primary"
+            >
+              <ShieldCheck size={18} aria-hidden="true" />
+              Abrir Validar morador
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 32 · Colaborador externo</h3>
+            <p>
+              Solicitud institucional sujeta a aprobación administrativa (fase
+              visual sin endpoint en backend V2).
+            </p>
+            <Link
+              to="/dev/acc?vista=colaborador"
+              className="button button--primary"
+            >
+              <Briefcase size={18} aria-hidden="true" />
+              Abrir Colaborador externo
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </article>

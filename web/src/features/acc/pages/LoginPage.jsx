@@ -45,6 +45,7 @@ const STATUS_BADGE_MAP = {
  */
 export default function LoginPage({
   welcomePath = '/dev/acc?vista=bienvenida',
+  registerPath = '/dev/acc?vista=registro',
   onGoWelcome,
   onGoRegister,
   onGoRecover,
@@ -321,19 +322,21 @@ export default function LoginPage({
             ¿Olvidaste tu contraseña?
           </button>
 
-          <button
-            type="button"
-            className="acc-text-link"
-            onClick={() =>
-              handlePendingNavigation(
-                onGoRegister,
-                'La vista 04 · Crear cuenta se implementará en la siguiente entrega de ACC.'
-              )
-            }
-          >
-            <UserPlus size={17} aria-hidden="true" />
-            Crear cuenta
-          </button>
+          {onGoRegister ? (
+            <button
+              type="button"
+              className="acc-text-link"
+              onClick={onGoRegister}
+            >
+              <UserPlus size={17} aria-hidden="true" />
+              Crear cuenta
+            </button>
+          ) : (
+            <Link to={registerPath} className="acc-text-link">
+              <UserPlus size={17} aria-hidden="true" />
+              Crear cuenta
+            </Link>
+          )}
 
           {onGoWelcome ? (
             <button
@@ -356,7 +359,9 @@ export default function LoginPage({
       {/* Panel secundario apartado del flujo principal */}
       <details className="acc-demo-drawer">
         <summary>
-          <span>Cuentas de prueba para demostración ({MOCK_ACC_USERS.length})</span>
+          <span>
+            Cuentas de prueba para demostración ({MOCK_ACC_USERS.length})
+          </span>
           <ChevronDown size={18} aria-hidden="true" />
         </summary>
 

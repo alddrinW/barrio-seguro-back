@@ -1,4 +1,4 @@
-/* ACC · Acceso y perfil (Fase 1 · Bienvenida, Iniciar sesión y EST_01) */
+/* ACC · Acceso y perfil (Fase 1 · Bienvenida, Login, Registro, Validación, Colaborador y EST_01) */
 
 .acc-module-bar {
   display: flex;
@@ -159,10 +159,17 @@
   width: 100%;
 }
 
-/* Pantalla 02 · Iniciar sesión (flujo limpio de una columna) */
+/* Flujos centrados de autenticación, registro y validación */
 
 .acc-login-shell {
   max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.acc-form-shell {
+  max-width: 600px;
   margin: 0 auto;
   display: grid;
   gap: var(--space-4);
@@ -215,6 +222,69 @@
   background: var(--color-surface);
   color: var(--color-primary);
   box-shadow: 0 1px 3px rgba(21, 36, 64, 0.12);
+}
+
+/* Filas y controles adicionales de formulario (select, textarea, checkbox) */
+
+.acc-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-4);
+  align-items: start;
+}
+
+.acc-form-row .field {
+  align-content: start;
+}
+
+.acc-field-select,
+.acc-field-textarea {
+  width: 100%;
+  border: 1px solid #8998ad;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.acc-field-select {
+  min-height: 48px;
+}
+
+.acc-field-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.acc-field-select[aria-invalid='true'],
+.acc-field-textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.acc-checkbox-field {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+}
+
+.acc-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.acc-checkbox-label input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
 }
 
 /* Campo de contraseña reutilizable */
@@ -282,6 +352,30 @@
   color: var(--color-primary);
 }
 
+.acc-alert--success {
+  border-color: #b7dec7;
+  background: #e4f3e9;
+  color: var(--color-success);
+}
+
+.acc-validation-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border: 1px solid #b7dec7;
+  border-radius: 10px;
+  background: #e4f3e9;
+  color: var(--color-success);
+}
+
+.acc-validation-banner p {
+  margin: 0;
+}
+
 .acc-form-actions {
   display: grid;
   gap: var(--space-3);
@@ -317,7 +411,7 @@
   text-decoration: underline;
 }
 
-/* Herramienta secundaria colapsable de cuentas de prueba */
+/* Herramienta secundaria colapsable de cuentas y datos de prueba */
 
 .acc-demo-drawer {
   border: 1px dashed var(--color-border);
@@ -402,7 +496,7 @@
   color: var(--color-muted);
 }
 
-/* Componente AccountStatus (EST_01) y confirmación de sesión */
+/* Componente AccountStatus (EST_01) y confirmación de sesión/validación */
 
 .acc-status-card {
   max-width: 560px;
@@ -512,7 +606,9 @@
 .acc-text-link:focus-visible,
 .acc-demo-drawer summary:focus-visible,
 .acc-demo-user:focus-visible,
-.acc-status-pill:focus-visible {
+.acc-status-pill:focus-visible,
+.acc-field-select:focus-visible,
+.acc-field-textarea:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -528,7 +624,8 @@
     font-size: 24px;
   }
 
-  .acc-method-switch {
+  .acc-method-switch,
+  .acc-form-row {
     grid-template-columns: minmax(0, 1fr);
   }
 

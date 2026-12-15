@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
-import { LogIn, UserPlus, Info, ArrowRight } from 'lucide-react';
+import { LogIn, UserPlus, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Card } from '../../../shared/components/Card.jsx';
 import { Button } from '../../../shared/components/Button.jsx';
 import logo from '../../../assets/logo-barrio-seguro.webp';
@@ -11,19 +10,12 @@ import '../styles/acc.css';
  */
 export default function WelcomePage({
   loginPath = '/dev/acc?vista=iniciar-sesion',
+  registerPath = '/dev/acc?vista=registro',
+  validationPath = '/dev/acc?vista=validar-morador',
   onGoLogin,
   onGoRegister,
+  onGoValidation,
 }) {
-  const [registerNotice, setRegisterNotice] = useState(false);
-
-  function handleRegisterClick() {
-    if (onGoRegister) {
-      onGoRegister();
-      return;
-    }
-    setRegisterNotice(true);
-  }
-
   return (
     <section
       className="acc-welcome-shell"
@@ -66,25 +58,36 @@ export default function WelcomePage({
             </Link>
           )}
 
-          <Button variant="secondary" onClick={handleRegisterClick}>
-            <UserPlus size={20} aria-hidden="true" />
-            Crear cuenta
-          </Button>
+          {onGoRegister ? (
+            <Button variant="secondary" onClick={onGoRegister}>
+              <UserPlus size={20} aria-hidden="true" />
+              Crear cuenta
+            </Button>
+          ) : (
+            <Link to={registerPath} className="button button--secondary">
+              <UserPlus size={20} aria-hidden="true" />
+              Crear cuenta
+            </Link>
+          )}
         </div>
 
-        {registerNotice && (
-          <div
-            className="acc-alert acc-alert--info"
-            role="status"
-            aria-live="polite"
-          >
-            <Info size={20} aria-hidden="true" />
-            <p>
-              La vista <strong>04 · Crear cuenta</strong> se implementará en la
-              siguiente entrega de ACC.
-            </p>
-          </div>
-        )}
+        <div className="acc-form-links">
+          {onGoValidation ? (
+            <button
+              type="button"
+              className="acc-text-link"
+              onClick={onGoValidation}
+            >
+              <ShieldCheck size={17} aria-hidden="true" />
+              Validar código o estado de solicitud
+            </button>
+          ) : (
+            <Link to={validationPath} className="acc-text-link">
+              <ShieldCheck size={17} aria-hidden="true" />
+              Validar código o estado de solicitud
+            </Link>
+          )}
+        </div>
 
         <small className="muted">
           Entorno visual · Datos ficticios sin conexión a servidor
