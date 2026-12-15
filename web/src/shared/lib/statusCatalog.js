@@ -11,6 +11,8 @@ const catalog = {
   // Puntos públicos y censo
   en_revision: { label: 'En revisión', tone: 'warning' },
   verificado: { label: 'Verificado', tone: 'success' },
+  validado: { label: 'Validado', tone: 'success' },
+  por_validar: { label: 'Por validar', tone: 'warning' },
   observado: { label: 'Con observaciones', tone: 'warning' },
   // Vínculos interbarriales
   solicitud_enviada: { label: 'Solicitud enviada', tone: 'info' },
