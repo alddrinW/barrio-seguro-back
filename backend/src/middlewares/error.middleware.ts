@@ -10,8 +10,23 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
-  const statusCode = err.statusCode || 500;
-  const message = err.message || "Error interno del servidor";
+  let statusCode = err.statusCode || 500;
+  let message = err.message || "Error interno del servidor";
+
+  // Errores conocidos de Prisma
+  if (!err.statusCode && err?.code === "P2002") {
+    statusCode = 409;
+    message = "El registro ya existe (valor duplicado)";
+  } else if (!err.statusCode && err?.code === "P2025") {
+    statusCode = 404;
+    message = "Recurso no encontrado";
+  } else if (err?.type === "entity.parse.failed") {
+    statusCode = 400;
+    message = "JSON mal formado";
+  } else if (statusCode === 500) {
+    console.error(`[ERROR HTTP 500]: ${req.method} ${req.originalUrl}`, err);
+    message = process.env.NODE_ENV === "development" ? message : "Error interno del servidor";
+  }
 
   // Registro en consola para depuracion en desarrollo
   if (process.env.NODE_ENV === "development") {
@@ -23,6 +38,6 @@ export function errorHandler(
     res,
     statusCode,
     message,
-    process.env.NODE_ENV === "development" ? err.stack : undefined
+    err.details ?? (process.env.NODE_ENV === "development" ? err.stack : undefined)
   );
 }
