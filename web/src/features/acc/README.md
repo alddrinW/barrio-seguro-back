@@ -1,20 +1,41 @@
 # ACC · Acceso y perfil
 Responsable inicial (diseño): Lander Gonzales.
+Rama de primera entrega: `feature/web-acc-login`.
 
-`Module.jsx` es un índice temporal de desarrollo. Crear `pages/`, `components/`, `services/` y `hooks/` dentro de este módulo según se necesiten. No implementar rutas finales ni permisos sin verificar el contrato.
+## Alcance actual (Fase 1 · visual)
+Primera entrega visual del módulo ACC dentro de `/dev/acc`, usando únicamente datos ficticios (`data/mockAcc.js`) y estado local en React. No se realizan llamadas a backend ni autenticación efectiva.
 
-Vistas de referencia:
-- 01 · Bienvenida (vista)
-- 02 · Iniciar sesión (vista)
-- 04 · Crear cuenta (vista)
-- 05 · Validar morador (vista)
-- 08 · Recuperar contraseña (vista)
-- 10 · Nueva contraseña (vista)
-- 12 · Mi perfil (vista)
-- 13 · Editar perfil (vista)
-- 14 · Cambiar contraseña (vista)
-- 26 · Mi familia (vista)
-- 27 · Invitación comunitaria (vista)
-- 31 · Acceso restringido (vista)
-- 32 · Registro de colaborador externo (vista)
-- 33 · Traspaso de presidencia (vista)
+## Implementación de esta entrega
+- `Module.jsx`: índice temporal de desarrollo con acceso al inventario (`ModuleOverview`) y navegación por parámetros de consulta (`?vista=bienvenida`, `?vista=iniciar-sesion`, `?vista=estados`) hacia las pantallas implementadas.
+- `pages/WelcomePage.jsx`: pantalla `01 · Bienvenida` con presentación de Barrio Seguro y navegación hacia `02 · Iniciar sesión` o aviso de `04 · Crear cuenta`.
+- `pages/LoginPage.jsx`: pantalla `02 · Iniciar sesión` con selector de **Correo electrónico** o **Cédula**, validaciones visuales, mostrar/ocultar contraseña, cuentas ficticias de demostración y transición a `AccountStatus`.
+- `components/PasswordField.jsx`: campo de contraseña reutilizable con botón para mostrar/ocultar clave y mensajes de validación accesible.
+- `components/AccountStatus.jsx`: componente visual `EST_01` para estados `pendiente`, `rechazado`, `suspendido` e `inactivo` con acciones simuladas.
+- `data/mockAcc.js`: usuarios ficticios por estado, normalización, validación visual y autenticación simulada.
+- `styles/acc.css`: estilos propios con prefijo `.acc-*` basados en `shared/styles/tokens.css`.
+
+## Vistas de referencia (inventario completo)
+- 01 · Bienvenida (vista) — implementada en `pages/WelcomePage.jsx`
+- 02 · Iniciar sesión (vista) — implementada en `pages/LoginPage.jsx`
+- 04 · Crear cuenta (vista) — pendiente
+- 05 · Validar morador (vista) — pendiente
+- 08 · Recuperar contraseña (vista) — pendiente
+- 10 · Nueva contraseña (vista) — pendiente
+- 12 · Mi perfil (vista) — pendiente
+- 13 · Editar perfil (vista) — pendiente
+- 14 · Cambiar contraseña (vista) — pendiente
+- 26 · Mi familia (vista) — pendiente
+- 27 · Invitación comunitaria (vista) — pendiente
+- 31 · Acceso restringido (vista) — pendiente
+- 32 · Registro de colaborador externo (vista) — pendiente
+- 33 · Traspaso de presidencia (vista) — pendiente
+
+## Visualización
+Desde `web/`, ejecutar `npm run dev` y abrir `/dev/acc`:
+- `/dev/acc`: índice e inventario del módulo.
+- `/dev/acc?vista=bienvenida`: pantalla `01 · Bienvenida`.
+- `/dev/acc?vista=iniciar-sesion`: pantalla `02 · Iniciar sesión`.
+- `/dev/acc?vista=estados&estado=pendiente`: vista previa directa de `EST_01` (`pendiente`, `rechazado`, `suspendido`, `inactivo`).
+
+## Documentación
+Consultar [documentación de cambios](../../../docs/cambios/acc/01-02-login-y-estados.md).
