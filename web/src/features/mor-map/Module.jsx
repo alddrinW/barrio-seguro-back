@@ -61,7 +61,7 @@ export default function Module() {
           <p
             className="muted"
             style={{ marginTop: '24px' }}
-          >   
+          >
             MOR-MAP 02B · Mapa de incidentes
           </p>
 

@@ -1,5 +1,5 @@
 import { demoPlaces, searchPlaces } from './demoPlaces.js';
-import { demoIncidents, searchIncidents } from './demoIncidents.js';
+import { searchIncidents } from './demoIncidents.js';
 
 // Metadatos exclusivamente ficticios para probar los filtros sin modificar
 // los seis registros originales ni consultar la API.
