@@ -8,7 +8,7 @@ La ruta `/dev` contiene el catálogo temporal de los 12 módulos y 88 referencia
 ## Estructura
 - `src/app`: rutas de desarrollo y catálogo; integración por el líder.
 - `src/features`: módulo aislado por bloque; cada equipo crea pages/components/services/hooks allí según necesidad.
-- `src/shared/components` y `styles`: componentes y tokens provisionales del rediseño, no UI Kit definitivo.
+- `src/shared/components` y `styles`: componentes y tokens provisionales del rediseño, no UI Kit definitivo. Los estilos usan Tailwind CSS v4: los tokens están en `src/shared/styles/tailwind.css` (`@theme`) y el estilo se escribe con utilidades en las clases de cada componente, sin archivos CSS por módulo. Reglas en `docs/DESIGN.md`.
 - `src/shared/api`: cliente fetch sin contratos de API inventados. Configurar `.env.local` después de confirmar base URL, CORS y estrategia de sesión; nunca guardar secretos en VITE_* (son públicos).
 - `tests`: pruebas de inventario y cliente API con fetch simulado.
 - `docs`: inventario exacto de diseños y reglas.

@@ -7,6 +7,8 @@ import {
 } from 'react-router';
 
 import AdminLayout from './AdminLayout.jsx';
+import { Card } from '../../shared/components/Card.jsx';
+import { buttonStyles } from '../../shared/components/buttonStyles.js';
 
 import {
   adminRoles,
@@ -64,14 +66,15 @@ export default function AdminLayoutPreview() {
       onProfile={() => handleNavigate('perfil')}
     >
       {/* Selector exclusivo de desarrollo */}
-      <section className="admin-preview-controls">
+      <section className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4">
 
-        <label htmlFor="preview-role">
+        <label htmlFor="preview-role" className="font-semibold">
           Visualizar como:
         </label>
 
         <select
           id="preview-role"
+          className="min-h-12 rounded-lg border border-muted bg-surface px-4 py-2.5 text-ink"
           value={role}
           onChange={changeRole}
         >
@@ -90,10 +93,10 @@ export default function AdminLayoutPreview() {
 
       <h1>{currentSection.title}</h1>
 
-      <section className="card">
+      <Card>
 
         {currentSection.module && (
-          <span className="eyebrow">
+          <span className="text-sm font-bold text-primary">
             {currentSection.module.toUpperCase()}
             {' · '}
             {currentSection.code}
@@ -102,7 +105,7 @@ export default function AdminLayoutPreview() {
 
         <h2>{currentSection.title}</h2>
 
-        <p className="muted">
+        <p className="text-muted">
           Pantalla pendiente de integración.
         </p>
 
@@ -112,12 +115,12 @@ export default function AdminLayoutPreview() {
           interfaz correspondiente.
         </p>
 
-        <div className="admin-preview-actions">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
 
           {currentSection.module && (
             <Link
               to={`/dev/${currentSection.module}`}
-              className="button button--primary"
+              className={buttonStyles('primary')}
             >
               Ver módulo en desarrollo
             </Link>
@@ -125,14 +128,14 @@ export default function AdminLayoutPreview() {
 
           <Link
             to="/dev"
-            className="button button--secondary"
+            className={buttonStyles('secondary')}
           >
             Volver al catálogo
           </Link>
 
         </div>
 
-      </section>
+      </Card>
 
     </AdminLayout>
   );
