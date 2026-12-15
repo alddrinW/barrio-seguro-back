@@ -10,6 +10,7 @@ const sizes = { sm: 'max-w-[440px]', md: 'max-w-[540px]', lg: 'max-w-[720px]' };
 export function Modal({ open, onClose, title, description, size = 'md', dismissible = true, initialFocusRef, footer, children }) {
   const dialogRef = useRef(null);
   const titleRef = useRef(null);
+  const closedByCode = useRef(false);
   const id = useId();
 
   useEffect(() => {
@@ -19,7 +20,11 @@ export function Modal({ open, onClose, title, description, size = 'md', dismissi
       dialog.showModal();
       (initialFocusRef?.current || titleRef.current)?.focus();
     }
-    if (!open && dialog.open) dialog.close();
+    if (!open && dialog.open) {
+      // El evento `close` de un cierre hecho por código no debe avisar al padre (rompería el paso entre modales).
+      closedByCode.current = true;
+      dialog.close();
+    }
     return undefined;
   }, [open, initialFocusRef]);
 
@@ -33,7 +38,10 @@ export function Modal({ open, onClose, title, description, size = 'md', dismissi
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-desc` : undefined}
-      onClose={() => onClose?.()}
+      onClose={() => {
+        if (closedByCode.current) { closedByCode.current = false; return; }
+        onClose?.();
+      }}
       onCancel={(event) => { if (!dismissible) event.preventDefault(); }}
       onClick={(event) => { if (dismissible && event.target === dialogRef.current) onClose?.(); }}
       className={cn('m-auto w-[calc(100%-2rem)] rounded-xl border-0 bg-surface p-0 text-ink shadow-dialog backdrop:bg-ink/50', sizes[size])}
