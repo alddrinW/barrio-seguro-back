@@ -1,0 +1,518 @@
+/* MOR-CUID: cuidado del hogar, vigilancia y ayuda privada */
+
+.mor-cuid {
+  width: 100%;
+}
+
+.mor-cuid-heading {
+  margin-bottom: var(--space-6);
+}
+
+.mor-cuid-heading h1 {
+  margin: 0 0 var(--space-2);
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.mor-cuid-heading p,
+.mor-cuid-demo-note {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.mor-cuid-stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mor-cuid-card h2,
+.mor-cuid-callout h2,
+.mor-cuid-emergency-card h2 {
+  margin: 0 0 var(--space-4);
+  font-size: 20px;
+}
+
+.mor-cuid-card p:last-child {
+  margin-bottom: 0;
+}
+
+.mor-cuid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+}
+
+.mor-cuid-grid .field,
+.mor-cuid-span-2 {
+  margin-bottom: 0;
+}
+
+.mor-cuid-span-2 {
+  grid-column: 1 / -1;
+}
+
+.mor-cuid-date-button,
+.mor-cuid select,
+.mor-cuid textarea {
+  width: 100%;
+  border: 1px solid #8998ad;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.mor-cuid-date-button,
+.mor-cuid select {
+  min-height: var(--control-height);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.mor-cuid-date-button {
+  cursor: pointer;
+}
+
+.mor-cuid textarea {
+  min-height: 48px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.mor-cuid-date-button[aria-invalid="true"],
+.mor-cuid select[aria-invalid="true"],
+.mor-cuid textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.mor-cuid .status--info {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mor-cuid-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.mor-cuid-record-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mor-cuid-record-main strong {
+  font-size: 16px;
+}
+
+.mor-cuid-record-main:hover strong {
+  color: var(--color-primary);
+}
+
+.mor-cuid-record-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.mor-cuid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  scroll-margin-bottom: 140px;
+}
+
+.mor-cuid-callout,
+.mor-cuid-emergency-card {
+  border-radius: var(--radius);
+  padding: var(--space-6);
+}
+
+.mor-cuid-callout {
+  background: var(--color-primary-soft);
+}
+
+.mor-cuid-callout p,
+.mor-cuid-emergency-card p {
+  margin: 0;
+}
+
+.mor-cuid-emergency-card {
+  background: #fff6dd;
+  border: 1px solid #f0d48a;
+}
+
+.mor-cuid-emergency-kicker {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mor-cuid-911 {
+  display: block;
+  margin: var(--space-2) 0;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.mor-cuid-check,
+.mor-cuid-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.mor-cuid-check input,
+.mor-cuid-consent input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.mor-cuid-people {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+}
+
+.mor-cuid-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mor-cuid-timeline li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.mor-cuid-step-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border: 2px solid var(--color-muted);
+  border-radius: 50%;
+  color: white;
+}
+
+.mor-cuid-step-mark--done {
+  background: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.mor-cuid-step-mark--current {
+  border-color: var(--color-text);
+}
+
+.mor-cuid-step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-text);
+}
+
+.mor-cuid-step-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mor-cuid-step-copy strong {
+  font-size: 16px;
+}
+
+.mor-cuid-step-copy span,
+.mor-cuid-visit-button span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.mor-cuid-service,
+.mor-cuid-visit-button,
+.mor-cuid-person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.mor-cuid-visit-button,
+.mor-cuid-text-button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mor-cuid-visit-button {
+  border-radius: 8px;
+}
+
+.mor-cuid-visit-button:hover {
+  color: var(--color-primary);
+}
+
+.mor-cuid-service-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mor-cuid-service-copy,
+.mor-cuid-person-copy,
+.mor-cuid-visit-copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.mor-cuid-service-copy span,
+.mor-cuid-person-copy span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.mor-cuid-text-button {
+  min-height: var(--control-height);
+  padding: 0;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.mor-cuid-notice {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.mor-cuid-notice strong {
+  font-size: 18px;
+}
+
+.mor-cuid-notice p {
+  margin: 0;
+}
+
+.mor-cuid-notice--success {
+  background: #e4f3e9;
+  border-color: #b7dfc6;
+}
+
+.mor-cuid-notice--error {
+  background: #fce7e5;
+  border-color: #f3c1bc;
+}
+
+.mor-cuid-demo-note {
+  margin-top: var(--space-4);
+  font-size: 14px;
+}
+
+.mor-cuid-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 24px 64px rgba(21, 36, 64, 0.22);
+}
+
+.mor-cuid-dialog--calendar {
+  width: min(420px, calc(100% - 32px));
+}
+
+.mor-cuid-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.mor-cuid-dialog-content {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-8);
+}
+
+.mor-cuid-dialog-content h2,
+.mor-cuid-dialog-content p {
+  margin: 0;
+}
+
+.mor-cuid-dialog-content h2 {
+  padding-right: 40px;
+  font-size: 26px;
+  line-height: 1.3;
+}
+
+.mor-cuid-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.mor-cuid-dialog-close:hover,
+.mor-cuid-calendar-nav button:hover,
+.mor-cuid-calendar-grid button:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.mor-cuid-dialog-actions,
+.mor-cuid-calendar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mor-cuid-calendar-nav {
+  justify-content: space-between;
+}
+
+.mor-cuid-calendar-nav strong {
+  font-size: 18px;
+  text-transform: capitalize;
+}
+
+.mor-cuid-calendar-nav button,
+.mor-cuid-calendar-grid button {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.mor-cuid-calendar-nav button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.mor-cuid-calendar-weekdays,
+.mor-cuid-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mor-cuid-calendar-weekdays span {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mor-cuid-calendar-grid button {
+  min-height: 44px;
+}
+
+.mor-cuid-calendar-grid button[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: white;
+  font-weight: 700;
+}
+
+.mor-cuid-calendar-grid button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.mor-cuid-summary-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.mor-cuid-summary-list div {
+  display: grid;
+  gap: 2px;
+}
+
+.mor-cuid-summary-list dt {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.mor-cuid-summary-list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .mor-cuid-heading h1 {
+    font-size: 28px;
+  }
+
+  .mor-cuid-grid,
+  .mor-cuid-record,
+  .mor-cuid-service,
+  .mor-cuid-visit-button {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .mor-cuid-record-side,
+  .mor-cuid-service {
+    justify-content: flex-start;
+  }
+
+  .mor-cuid-911 {
+    font-size: 48px;
+  }
+
+  .mor-cuid-dialog-content {
+    padding: var(--space-6);
+  }
+}
