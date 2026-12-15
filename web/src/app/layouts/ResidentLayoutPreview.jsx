@@ -6,6 +6,7 @@ import {
   Navigate,
   useNavigate,
   useParams,
+  useSearchParams,
 } from 'react-router';
 
 import ResidentLayout from './ResidentLayout.jsx';
@@ -16,9 +17,16 @@ import {
   getResidentPath,
 } from '../navigation/residentNavigation.js';
 
+import ResidentHomePage from
+  '../../features/mor-map/pages/ResidentHomePage.jsx';
+
+import ResidentMapPage from
+  '../../features/mor-map/pages/ResidentMapPage.jsx';
+
 export default function ResidentLayoutPreview() {
   const navigate = useNavigate();
   const { section } = useParams();
+  const [searchParams] = useSearchParams();
 
   const [emergencyStep, setEmergencyStep] =
     useState(null);
@@ -37,6 +45,14 @@ export default function ResidentLayoutPreview() {
   }
 
   const currentSection = residentSections[section];
+
+  const isNewReport =
+    section === 'avisos' &&
+    searchParams.get('accion') === 'nuevo';
+
+  const pageTitle = isNewReport
+    ? 'Nuevo aviso'
+    : currentSection.title;
 
   function handleNavigate(nextSection) {
     setEmergencyStep(null);
@@ -58,7 +74,7 @@ export default function ResidentLayoutPreview() {
   return (
     <>
       <ResidentLayout
-        title={currentSection.title}
+        title={pageTitle}
         active={section}
         onNavigate={handleNavigate}
         onAlerts={() => handleNavigate('alertas')}
@@ -66,51 +82,63 @@ export default function ResidentLayoutPreview() {
         onEmergency={handleEmergency}
       >
 
-        <h1>
-          {section === 'inicio'
-            ? 'Hola, Ana.'
-            : currentSection.title}
-        </h1>
+        {section === 'inicio' ? (
 
-        <section className="card">
+          <ResidentHomePage firstName="Ana" />
 
-          <span className="eyebrow">
-            {currentSection.module.toUpperCase()}
-            {' · '}
-            {currentSection.code}
-          </span>
+        ) : section === 'mapa' ? (
 
-          <h2>{currentSection.title}</h2>
+          <ResidentMapPage />
 
-          <p className="muted">
-            Pantalla pendiente de integración.
-          </p>
+        ) : (
 
-          <p>
-            La navegación de esta sección ya está
-            preparada. Aquí se incorporará la interfaz
-            correspondiente.
-          </p>
+          <>
+            <h1>{pageTitle}</h1>
 
-          <div className="resident-preview-actions">
+            <section className="card">
 
-            <Link
-              to={`/dev/${currentSection.module}`}
-              className="button button--primary"
-            >
-              Ver módulo en desarrollo
-            </Link>
+              <span className="eyebrow">
+                {currentSection.module.toUpperCase()}
 
-            <Link
-              to="/dev"
-              className="button button--secondary"
-            >
-              Volver al catálogo
-            </Link>
+                {!isNewReport && (
+                  <> · {currentSection.code}</>
+                )}
+              </span>
 
-          </div>
+              <h2>{pageTitle}</h2>
 
-        </section>
+              <p className="muted">
+                Pantalla pendiente de integración.
+              </p>
+
+              <p>
+                La navegación de esta sección ya está
+                preparada. Aquí se incorporará la
+                interfaz correspondiente.
+              </p>
+
+              <div className="resident-preview-actions">
+
+                <Link
+                  to={`/dev/${currentSection.module}`}
+                  className="button button--primary"
+                >
+                  Ver módulo en desarrollo
+                </Link>
+
+                <Link
+                  to="/dev"
+                  className="button button--secondary"
+                >
+                  Volver al catálogo
+                </Link>
+
+              </div>
+
+            </section>
+          </>
+
+        )}
 
       </ResidentLayout>
 
