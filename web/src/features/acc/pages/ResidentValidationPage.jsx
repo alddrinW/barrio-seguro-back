@@ -20,7 +20,6 @@ import {
   MOCK_INVITATION_CODES,
   checkMockResidentValidation,
   maskCedula,
-  sanitizeCedulaInput,
 } from '../data/mockAcc.js';
 import '../styles/acc.css';
 
@@ -79,7 +78,7 @@ export default function ResidentValidationPage({
   }
 
   function handleCedulaChange(event) {
-    setCedula(sanitizeCedulaInput(event.target.value));
+    setCedula(event.target.value);
     if (errors.cedula) {
       setErrors((prev) => ({ ...prev, cedula: undefined }));
     }

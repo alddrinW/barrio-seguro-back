@@ -26,7 +26,6 @@ import {
   DEMO_PASSWORD_NOTE,
   MOCK_ACC_USERS,
   authenticateMockUser,
-  sanitizeCedulaInput,
   validateLoginFields,
 } from '../data/mockAcc.js';
 import '../styles/acc.css';
@@ -74,9 +73,7 @@ export default function LoginPage({
   }
 
   function handleIdentifierChange(event) {
-    const raw = event.target.value;
-    const nextValue = isCedula ? sanitizeCedulaInput(raw) : raw;
-    setIdentifier(nextValue);
+    setIdentifier(event.target.value);
     if (errors.identifier) {
       setErrors((prev) => ({ ...prev, identifier: undefined }));
     }
@@ -136,7 +133,7 @@ export default function LoginPage({
   }
 
   function fillDemoUser(user) {
-    setIdentifier(isCedula ? sanitizeCedulaInput(user.cedula) : user.email);
+    setIdentifier(isCedula ? user.cedula : user.email);
     setPassword(user.password);
     setErrors({});
     setAuthError('');

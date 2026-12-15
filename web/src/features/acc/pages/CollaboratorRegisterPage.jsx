@@ -20,7 +20,6 @@ import {
   CONSENT_VERSION,
   MOCK_COLLABORATOR_DEMOS,
   maskCedula,
-  sanitizeCedulaInput,
   validateCollaboratorRegisterFields,
 } from '../data/mockAcc.js';
 import '../styles/acc.css';
@@ -60,8 +59,7 @@ export default function CollaboratorRegisterPage({
   const consentId = useId();
 
   function updateField(name, value) {
-    const nextValue = name === 'cedula' ? sanitizeCedulaInput(value) : value;
-    setForm((prev) => ({ ...prev, [name]: nextValue }));
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }

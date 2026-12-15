@@ -21,7 +21,6 @@ import {
   CONSENT_VERSION,
   MOCK_REGISTER_DEMOS,
   maskCedula,
-  sanitizeCedulaInput,
   validateMockInvitation,
   validateResidentRegisterFields,
 } from '../data/mockAcc.js';
@@ -70,8 +69,7 @@ export default function RegisterPage({
     : null;
 
   function updateField(name, value) {
-    const nextValue = name === 'cedula' ? sanitizeCedulaInput(value) : value;
-    setForm((prev) => ({ ...prev, [name]: nextValue }));
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
@@ -268,14 +266,14 @@ export default function RegisterPage({
           </div>
 
           <Field
-            label="Correo electrónico"
+            label="Correo electrónico (opcional)"
             type="email"
             autoComplete="email"
             placeholder="sofia.cordero@barrioseguro.invalid"
+            hint="Opcional; si lo ingresas, te servirá para avisos o recuperación."
             value={form.email}
             onChange={(e) => updateField('email', e.target.value)}
             error={errors.email}
-            required
           />
 
           <Field

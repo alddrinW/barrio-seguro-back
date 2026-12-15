@@ -310,7 +310,7 @@ export function normalizePhone(value) {
  */
 export function validateCedulaValue(value) {
   const raw = String(value ?? '').trim();
-  const withoutSeparators = raw.replace(/[\s.-]+/g, '');
+  const withoutSeparators = raw.replace(/[\s-]+/g, '');
   if (!withoutSeparators) {
     return 'Ingresa tu número de cédula.';
   }
@@ -326,10 +326,10 @@ export function validateCedulaValue(value) {
 /**
  * Valida un correo electrónico.
  */
-export function validateEmailValue(value) {
+export function validateEmailValue(value, { required = true } = {}) {
   const raw = String(value ?? '').trim();
   if (!raw) {
-    return 'Ingresa tu correo electrónico.';
+    return required ? 'Ingresa tu correo electrónico.' : '';
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
     return 'Ingresa un correo electrónico válido (ej. nombre@barrioseguro.invalid).';
@@ -406,6 +406,14 @@ export function validateLoginFields({ accessMethod, identifier, password }) {
  * Autentica contra los perfiles ficticios de demostración (sin servidor real).
  */
 export function authenticateMockUser({ accessMethod, identifier, password }) {
+  if (accessMethod === ACCESS_METHODS.CEDULA && validateCedulaValue(identifier)) {
+    return {
+      ok: false,
+      reason: 'credentials',
+      message: 'La cédula o la contraseña no coinciden con las cuentas de prueba.',
+    };
+  }
+
   const normalized = normalizeIdentifier(accessMethod, identifier);
   const user = MOCK_ACC_USERS.find((item) => {
     const target =
@@ -572,7 +580,7 @@ export function validateResidentRegisterFields(form) {
     errors.cedula = cedulaError;
   }
 
-  const emailError = validateEmailValue(form.email);
+  const emailError = validateEmailValue(form.email, { required: false });
   if (emailError) {
     errors.email = emailError;
   }
@@ -632,7 +640,7 @@ export function validateCollaboratorRegisterFields(form) {
     errors.cedula = cedulaError;
   }
 
-  const emailError = validateEmailValue(form.email);
+  const emailError = validateEmailValue(form.email, { required: false });
   if (emailError) {
     errors.email = emailError;
   }

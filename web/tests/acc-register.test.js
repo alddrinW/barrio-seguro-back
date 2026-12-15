@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ACCESS_METHODS,
   ACCOUNT_STATUS,
   DEMO_PASSWORD_NOTE,
   MOCK_COLLABORATOR_DEMOS,
   MOCK_REGISTER_DEMOS,
+  authenticateMockUser,
   checkMockResidentValidation,
   maskCedula,
   normalizePhone,
@@ -80,6 +82,76 @@ test('ACC 04 · Crear cuenta: valida registro completo, consentimiento y coincid
   assert.match(invalid.inviteCode, /venció/);
   assert.match(invalid.confirmPassword, /no coinciden/);
   assert.match(invalid.consentAccepted, /tratamiento de datos/);
+});
+
+test('ACC 04 · Crear cuenta: permite correo vacío pero rechaza correo con formato inválido', () => {
+  const validDemo = MOCK_REGISTER_DEMOS[0].values;
+
+  assert.deepEqual(
+    validateResidentRegisterFields({ ...validDemo, email: '' }),
+    {}
+  );
+  assert.deepEqual(
+    validateResidentRegisterFields({ ...validDemo, email: '   ' }),
+    {}
+  );
+  assert.deepEqual(
+    validateResidentRegisterFields({
+      ...validDemo,
+      email: 'vecino.nuevo@barrioseguro.invalid',
+    }),
+    {}
+  );
+
+  const invalidEmail = validateResidentRegisterFields({
+    ...validDemo,
+    email: 'correo-sin-dominio',
+  });
+  assert.match(invalidEmail.email, /correo electrónico válido/);
+});
+
+test('ACC cédula estricta: rechaza letras, menos de 10 dígitos y más de 10 dígitos sin recorte', () => {
+  const validDemo = MOCK_REGISTER_DEMOS[0].values;
+
+  const withLetters = validateResidentRegisterFields({
+    ...validDemo,
+    cedula: '110345678a',
+  });
+  assert.match(withLetters.cedula, /dígitos numéricos/);
+
+  const withDots = validateResidentRegisterFields({
+    ...validDemo,
+    cedula: '11.0345678',
+  });
+  assert.match(withDots.cedula, /dígitos numéricos/);
+
+  const moreThanTen = validateResidentRegisterFields({
+    ...validDemo,
+    cedula: '110345678901',
+  });
+  assert.match(moreThanTen.cedula, /exactamente 10 dígitos/);
+
+  const lessThanTen = validateResidentRegisterFields({
+    ...validDemo,
+    cedula: '110345678',
+  });
+  assert.match(lessThanTen.cedula, /exactamente 10 dígitos/);
+
+  const authWithLetters = authenticateMockUser({
+    accessMethod: ACCESS_METHODS.CEDULA,
+    identifier: '1104567890abc',
+    password: DEMO_PASSWORD_NOTE,
+  });
+  assert.equal(authWithLetters.ok, false);
+  assert.equal(authWithLetters.reason, 'credentials');
+
+  const authWithExtraDigits = authenticateMockUser({
+    accessMethod: ACCESS_METHODS.CEDULA,
+    identifier: '11045678901',
+    password: DEMO_PASSWORD_NOTE,
+  });
+  assert.equal(authWithExtraDigits.ok, false);
+  assert.equal(authWithExtraDigits.reason, 'credentials');
 });
 
 test('ACC 32 · Colaborador externo: valida campos institucionales, motivo y consentimiento', () => {

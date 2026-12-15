@@ -6,7 +6,7 @@ Implementación visual de la segunda entrega del módulo **ACC · Acceso y perfi
 
 ## 2. Alcance implementado
 
-- **04 · Crear cuenta (`RegisterPage.jsx`):** Registro completo de morador con nombre, cédula normalizada de 10 dígitos, correo electrónico, teléfono ecuatoriano, sector/dirección referencial, contraseña segura con indicador/visibilidad y consentimiento de privacidad.
+- **04 · Crear cuenta (`RegisterPage.jsx`):** Registro completo de morador con nombre, cédula estricta de 10 dígitos numéricos (sin recorte silencioso ni letras), correo electrónico opcional (validado si se ingresa), teléfono ecuatoriano, sector/dirección referencial, contraseña segura con indicador/visibilidad y consentimiento de privacidad.
 - **05 · Validar morador (`ResidentValidationPage.jsx`):** Validación previa de pertenencia al barrio mediante código comunitario o consulta por cédula ficticia (estados válido, vencido, agotado o pendiente de revisión).
 - **32 · Registro de colaborador externo (`CollaboratorRegisterPage.jsx`):** Formulario de solicitud para personal externo o institucional (entidad/institución, cargo/rol, cédula, contacto, motivo de acceso y consentimiento).
 - **Integración de catálogo y flujo (`Module.jsx`, `WelcomePage.jsx`, `LoginPage.jsx`):** Navegación por `?vista=` en `/dev/acc`, enlaces cruzados entre bienvenida, inicio de sesión, registro y estados `EST_01`, manteniendo los datos de prueba separados en bloques colapsables `<details>`.
@@ -39,5 +39,5 @@ Implementación visual de la segunda entrega del módulo **ACC · Acceso y perfi
 | Prueba          | Resultado real             | Observaciones                                                             |
 | --------------- | -------------------------- | ------------------------------------------------------------------------- |
 | `npm run lint`  | Aprobado (0 errores)       | Ejecutado en `web/` tras finalizar edición                                |
-| `node --test`   | Aprobado (40/40; 0 fallos) | 35 pruebas previas + 5 pruebas nuevas en `web/tests/acc-register.test.js` |
+| `node --test`   | Aprobado (42/42; 0 fallos) | 35 pruebas previas + 7 pruebas en `web/tests/acc-register.test.js`        |
 | `npm run build` | Aprobado (Vite build)      | Compilación de producción sin errores (699 ms)                            |
