@@ -3,7 +3,12 @@ import { Role } from "@prisma/client";
 import { SectorsController } from "./sectors.controller.js";
 import { authenticateToken, authorizeRoles } from "../../middlewares/auth.middleware.js";
 import { validateRequest } from "../../middlewares/validate.middleware.js";
-import { createSectorSchema, updateSectorSchema } from "./sectors.schemas.js";
+import {
+  createSectorSchema,
+  updateSectorSchema,
+  transferPresidencySchema,
+  createInvitationSchema
+} from "./sectors.schemas.js";
 
 const router = Router();
 
@@ -24,9 +29,27 @@ router.post(
 router.put(
   "/:id",
   authenticateToken,
-  authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR),
+  authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.PRESIDENTE),
   validateRequest({ body: updateSectorSchema }),
   SectorsController.update
+);
+
+// Traspaso de presidencia (RF-05, RN-07)
+router.post(
+  "/:id/transfer-presidency",
+  authenticateToken,
+  authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.PRESIDENTE),
+  validateRequest({ body: transferPresidencySchema }),
+  SectorsController.transferPresidency
+);
+
+// Crear invitacion mediante enlace o codigo (RF-06)
+router.post(
+  "/:id/invitations",
+  authenticateToken,
+  authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.PRESIDENTE, Role.DIRECTIVA, Role.VECINO_LIDER),
+  validateRequest({ body: createInvitationSchema }),
+  SectorsController.createInvitation
 );
 
 export default router;

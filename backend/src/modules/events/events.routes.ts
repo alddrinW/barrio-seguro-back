@@ -1,36 +1,43 @@
 import { Router } from "express";
+import { z } from "zod";
 import { Role } from "@prisma/client";
-import { EventsController } from "./events.controller.js";
+import { EventsController as C } from "./events.controller.js";
 import { authenticateToken, authorizeRoles } from "../../middlewares/auth.middleware.js";
 import { validateRequest } from "../../middlewares/validate.middleware.js";
-import { createEventSchema, updateEventStatusSchema } from "./events.schemas.js";
+import { paginationQuery, uuidParam } from "../../utils/pagination.js";
+import {
+  createEventSchema,
+  updateEventSchema,
+  updateEventStatusSchema,
+  listEventsQuerySchema,
+  mineEventsQuerySchema
+} from "./events.schemas.js";
 
 const router = Router();
+const idParam = validateRequest({ params: uuidParam() });
 
-// Consultas de eventos
-router.get("/", authenticateToken, EventsController.listAll);
-router.get("/:id", authenticateToken, EventsController.getById);
+// Rutas estaticas antes de /:id
+router.get("/mine", authenticateToken, validateRequest({ query: mineEventsQuerySchema }), C.listMine);
+router.get("/", authenticateToken, validateRequest({ query: listEventsQuerySchema }), C.listAll);
+router.get("/:id", authenticateToken, idParam, C.getById);
+router.get(
+  "/:id/attendees",
+  authenticateToken,
+  validateRequest({ params: uuidParam(), query: z.object(paginationQuery) }),
+  C.attendees
+);
 
-// Creacion de eventos (lideres, administradores y policias)
 router.post(
   "/",
   authenticateToken,
   authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.VECINO_LIDER, Role.AUTORIDAD_POLICIAL),
   validateRequest({ body: createEventSchema }),
-  EventsController.create
+  C.create
 );
+router.patch("/:id", authenticateToken, validateRequest({ params: uuidParam(), body: updateEventSchema }), C.update);
+router.patch("/:id/status", authenticateToken, validateRequest({ params: uuidParam(), body: updateEventStatusSchema }), C.updateStatus);
 
-// Confirmacion y cancelacion de asistencia
-router.post("/:id/attend", authenticateToken, EventsController.attend);
-router.delete("/:id/attend", authenticateToken, EventsController.cancelAttendance);
-
-// Actualizacion de estado
-router.patch(
-  "/:id/status",
-  authenticateToken,
-  authorizeRoles(Role.SUPERADMIN, Role.ADMIN_SECTOR, Role.VECINO_LIDER),
-  validateRequest({ body: updateEventStatusSchema }),
-  EventsController.updateStatus
-);
+router.post("/:id/attend", authenticateToken, idParam, C.attend);
+router.delete("/:id/attend", authenticateToken, idParam, C.cancelAttendance);
 
 export default router;

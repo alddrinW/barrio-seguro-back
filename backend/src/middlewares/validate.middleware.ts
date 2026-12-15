@@ -2,6 +2,14 @@ import { Request, Response, NextFunction } from "express";
 import { ZodSchema, ZodError } from "zod";
 import { sendError } from "../utils/response.utils.js";
 
+declare global {
+  namespace Express {
+    interface Request {
+      validatedQuery?: any;
+    }
+  }
+}
+
 /**
  * Middleware para validacion estricta de esquemas Zod en body, query o params
  */
@@ -10,15 +18,16 @@ export function validateRequest(schema: {
   query?: ZodSchema<any>;
   params?: ZodSchema<any>;
 }) {
-  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const middleware = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       if (schema.body) {
         req.body = await schema.body.parseAsync(req.body);
       }
       if (schema.query) {
         const parsedQuery = await schema.query.parseAsync(req.query);
-        // En Express 5, req.query puede ser un getter de solo lectura; usamos Object.assign
-        Object.assign(req.query, parsedQuery);
+        // En Express 5 req.query es un getter que se re-evalua en cada acceso:
+        // los valores ya convertidos se exponen en req.validatedQuery
+        req.validatedQuery = parsedQuery;
       }
       if (schema.params) {
         const parsedParams = await schema.params.parseAsync(req.params);
@@ -40,4 +49,7 @@ export function validateRequest(schema: {
       return;
     }
   };
+  // Metadatos para generar la documentacion OpenAPI (scripts/generate-swagger.ts)
+  (middleware as any).__schemas = schema;
+  return middleware;
 }

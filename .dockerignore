@@ -1,0 +1,26 @@
+# Dependencias y compilaciones locales
+**/node_modules
+**/dist
+npm-debug.log*
+yarn-debug.log*
+
+# Variables de entorno locales
+**/.env
+**/.env.*
+!**/.env.example
+
+# Control de versiones e IDEs
+.git
+.gitignore
+.vscode
+.idea
+.agents
+.claude
+.cursor
+.devin
+
+# Documentación y pruebas
+backend/docs
+backend/test
+backend/coverage
+*.md

@@ -11,10 +11,25 @@ export interface ApiResponse<T = unknown> {
 export function sendSuccess<T>(
   res: Response,
   data: T,
-  statusCode = 200,
-  message?: string,
+  arg3: number | string = 200,
+  arg4?: string | number,
   meta?: Record<string, unknown>
 ): Response {
+  let statusCode = 200;
+  let message: string | undefined;
+
+  if (typeof arg3 === "number") {
+    statusCode = arg3;
+    if (typeof arg4 === "string") {
+      message = arg4;
+    }
+  } else if (typeof arg3 === "string") {
+    message = arg3;
+    if (typeof arg4 === "number") {
+      statusCode = arg4;
+    }
+  }
+
   const payload: ApiResponse<T> = {
     success: true,
     data

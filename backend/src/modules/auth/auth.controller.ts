@@ -2,42 +2,28 @@ import { Request, Response, NextFunction } from "express";
 import { AuthService } from "./auth.service.js";
 import { sendSuccess } from "../../utils/response.utils.js";
 
+type H = (req: Request, res: Response) => Promise<unknown>;
+const wrap = (fn: H) => async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    await fn(req, res);
+  } catch (e) {
+    next(e);
+  }
+};
+
 export class AuthController {
-  static async register(req: Request, res: Response, next: NextFunction) {
-    try {
-      const user = await AuthService.register(req.body);
-      return sendSuccess(res, user, 201, "Usuario registrado exitosamente");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async login(req: Request, res: Response, next: NextFunction) {
-    try {
-      const result = await AuthService.login(req.body);
-      return sendSuccess(res, result, 200, "Inicio de sesion exitoso");
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async getProfile(req: Request, res: Response, next: NextFunction) {
-    try {
-      const userId = req.user!.userId;
-      const profile = await AuthService.getProfile(userId);
-      return sendSuccess(res, profile, 200);
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async changePassword(req: Request, res: Response, next: NextFunction) {
-    try {
-      const userId = req.user!.userId;
-      const result = await AuthService.changePassword(userId, req.body);
-      return sendSuccess(res, result, 200, "Contraseña modificada correctamente");
-    } catch (error) {
-      next(error);
-    }
-  }
+  static register = wrap(async (req, res) => sendSuccess(res, await AuthService.register(req.body), 201, "Usuario registrado exitosamente"));
+  static login = wrap(async (req, res) => sendSuccess(res, await AuthService.login(req.body), 200, "Inicio de sesion exitoso"));
+  static getProfile = wrap(async (req, res) => sendSuccess(res, await AuthService.getProfile(req.user!.userId), 200));
+  static changePassword = wrap(async (req, res) =>
+    sendSuccess(res, await AuthService.changePassword(req.user!.userId, req.body, req.ip), 200, "Contraseña modificada correctamente")
+  );
+  static forgotPassword = wrap(async (req, res) => {
+    const r = await AuthService.forgotPassword(req.body.email, req.ip);
+    sendSuccess(res, null, 200, r.message);
+  });
+  static resetPassword = wrap(async (req, res) => {
+    const r = await AuthService.resetPassword(req.body.token, req.body.newPassword, req.ip);
+    sendSuccess(res, null, 200, r.message);
+  });
 }

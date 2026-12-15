@@ -1,0 +1,8 @@
+:root {
+  --color-primary: #2d59a7; --color-primary-hover: #234786; --color-primary-soft: #e5edf9;
+  --color-danger: #b72e25; --color-success: #26734b; --color-warning: #865d0c;
+  --color-text: #152440; --color-muted: #526277; --color-bg: #f4f6f9; --color-surface: #ffffff; --color-border: #dce3ed;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --radius: 12px; --sidebar-width: 240px; --header-height: 80px; --control-height: 48px; --emergency-height: 72px;
+  --font-family: Inter, Arial, sans-serif; --font-body: 16px;
+}
