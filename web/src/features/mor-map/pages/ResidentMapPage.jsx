@@ -8,7 +8,15 @@ import MapFiltersPanel from '../components/MapFiltersPanel.jsx';
 import MapDetailPanel from '../components/MapDetailPanel.jsx';
 import { getPublicMapDetail } from '../data/mapDetails.js';
 import { emptyFilters, activeFilters, removeFilter, filterMapItems } from '../data/mapFilters.js';
-import '../styles/resident-map.css';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
+import { cn } from '../../../shared/lib/cn.js';
+import { panel, resultIcon } from '../ui.js';
+
+const searchBox = 'flex min-h-[52px] items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3.5 [&>svg]:shrink-0';
+const keepFocusClose = 'focus-visible:outline-offset-2';
+
+const tabLink = 'grid min-h-11 place-items-center rounded-[7px] font-semibold text-ink no-underline aria-[current=page]:bg-surface aria-[current=page]:text-primary';
+const clearButton = 'min-h-11 cursor-pointer bg-transparent px-2 py-1 text-left font-semibold text-primary hover:underline';
 
 export default function ResidentMapPage() {
   const [params] = useSearchParams();
@@ -85,68 +93,68 @@ function MapView({ isIncidents }) {
   }
 
   return (
-    <section className="mor-map-page" aria-labelledby="mor-map-heading">
-      <header className="mor-map-heading">
-        <h1 id="mor-map-heading">Mapa del barrio</h1>
-        <p>Jipiro</p>
+    <section className="min-w-0" aria-labelledby="mor-map-heading">
+      <header className="mb-3">
+        <h1 id="mor-map-heading" className="m-0">Mapa del barrio</h1>
+        <p className="mt-1 mb-0 text-muted">Jipiro</p>
       </header>
-      <div className="mor-map-toolbar">
-        <nav className="mor-map-tabs" aria-label="Tipo de mapa">
-          <Link to={mapPath} aria-current={!isIncidents ? 'page' : undefined}>Lugares</Link>
-          <Link to={`${mapPath}?vista=incidentes`} aria-current={isIncidents ? 'page' : undefined}>Incidentes</Link>
+      <div className="mb-4 grid grid-cols-[minmax(210px,1fr)_minmax(180px,1.4fr)_minmax(120px,0.48fr)] gap-3 max-[1100px]:grid-cols-[minmax(0,1fr)_minmax(110px,auto)] max-[600px]:grid-cols-[minmax(0,1fr)]">
+        <nav className="grid grid-cols-2 rounded-[10px] bg-primary-soft p-1 max-[1100px]:col-span-full" aria-label="Tipo de mapa">
+          <Link to={mapPath} className={tabLink} aria-current={!isIncidents ? 'page' : undefined}>Lugares</Link>
+          <Link to={`${mapPath}?vista=incidentes`} className={tabLink} aria-current={isIncidents ? 'page' : undefined}>Incidentes</Link>
         </nav>
-        <div className="mor-map-search">
+        <div className={cn(searchBox, 'text-primary')}>
           <Search size={22} aria-hidden="true" />
-          <input type="search" aria-label={searchLabel} placeholder={searchLabel}
+          <input type="search" className="min-h-11 w-full min-w-0 bg-transparent text-ink [&::-webkit-search-cancel-button]:hidden" aria-label={searchLabel} placeholder={searchLabel}
             value={query} onChange={changeQuery} />
-          {query && <button type="button" aria-label="Limpiar búsqueda" onClick={clearQuery}><X size={20} aria-hidden="true" /></button>}
+          {query && <button type="button" className="grid size-11 shrink-0 cursor-pointer place-items-center bg-transparent text-muted" aria-label="Limpiar búsqueda" onClick={clearQuery}><X size={20} aria-hidden="true" /></button>}
         </div>
-        <button ref={filterButtonRef} className="mor-map-filter" type="button" aria-expanded={filtersOpen}
+        <button ref={filterButtonRef} className={cn(searchBox, keepFocusClose, 'cursor-pointer justify-center font-semibold text-ink aria-expanded:border-primary aria-expanded:bg-primary-soft')} type="button" aria-expanded={filtersOpen}
           aria-controls={filtersOpen ? 'mor-map-filters-panel' : undefined}
           onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
           <SlidersHorizontal size={22} aria-hidden="true" /> Filtros{chips.length > 0 ? ` (${chips.length})` : ''}
         </button>
       </div>
       {chips.length > 0 && (
-        <div className="mor-map-chips" aria-label="Filtros activos">
-          {chips.map(chip => <button key={`${chip.key}-${chip.value}`} type="button" className="mor-map-chip"
+        <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Filtros activos">
+          {chips.map(chip => <button key={`${chip.key}-${chip.value}`} type="button" className={cn('inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-primary bg-surface px-3 py-1.5 text-primary', keepFocusClose)}
             aria-label={`Quitar filtro ${chip.label}`} onClick={() => deleteChip(chip)}>{chip.label}<X size={16} aria-hidden="true" /></button>)}
-          <button type="button" className="mor-map-clear-filter" onClick={() => { setFilters(emptyFilters()); setSelectedId(null); setFiltersOpen(false); filterButtonRef.current?.focus(); }}>Limpiar filtros</button>
+          <button type="button" className={cn(clearButton, keepFocusClose)} onClick={() => { setFilters(emptyFilters()); setSelectedId(null); setFiltersOpen(false); filterButtonRef.current?.focus(); }}>Limpiar filtros</button>
         </div>
       )}
-      <div className="mor-map-grid">
+      <div className="grid grid-cols-[minmax(0,1.73fr)_minmax(290px,1fr)] items-stretch gap-4 max-[1100px]:grid-cols-[minmax(0,1fr)]">
         <IllustrativeMap items={items} selectedId={selected?.id} onSelect={selectItem} isIncidents={isIncidents} />
         {filtersOpen ? (
           <MapFiltersPanel isIncidents={isIncidents} applied={filters} onApply={applyFilters} onClose={closeFilters} />
         ) : detail ? (
           <MapDetailPanel key={detail.id} detail={detail} isIncidents={isIncidents} onClose={closeDetail} />
         ) : (
-        <section className="mor-map-results" aria-label={`Resultados de ${plural}`}>
-          <h2 ref={resultsHeadingRef} tabIndex={-1} aria-live="polite">{items.length} {items.length === 1 ? singular : plural}</h2>
+        <section className={panel} aria-label={`Resultados de ${plural}`}>
+          <h2 ref={resultsHeadingRef} tabIndex={-1} aria-live="polite" className="m-0 mb-3 text-2xl focus-visible:outline-2 focus-visible:outline-offset-[3px]">{items.length} {items.length === 1 ? singular : plural}</h2>
           {items.length ? (
-            <ul className="mor-map-list">
+            <ul className="m-0 grid list-none gap-2 p-0">
               {items.map((item) => (
                 <li key={item.id}>
-                  <button type="button" className="mor-map-result" aria-pressed={selected?.id === item.id} onClick={() => selectItem(item.id)}>
-                    <span className={`mor-map-result-icon${isIncidents ? ` mor-map-tone--${urgencyTone[item.urgency]}` : ''}`}><PlaceIcon type={item.icon} /></span>
-                    <span className="mor-map-result-text"><strong>{item.name}</strong><small>{isIncidents ? `${item.urgency} · ${item.status}` : item.category}</small></span>
+                  <button type="button" className="flex min-h-[70px] w-full cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface p-2.5 text-left text-ink hover:border-primary hover:bg-primary-soft aria-pressed:border-primary aria-pressed:bg-primary-soft [&>svg]:shrink-0 [&>svg]:text-muted" aria-pressed={selected?.id === item.id} onClick={() => selectItem(item.id)}>
+                    <span className={resultIcon(isIncidents && urgencyTone[item.urgency])}><PlaceIcon type={item.icon} /></span>
+                    <span className="flex min-w-0 flex-1 flex-col leading-[1.35] [overflow-wrap:anywhere]"><strong>{item.name}</strong><small className="text-sm">{isIncidents ? `${item.urgency} · ${item.status}` : item.category}</small></span>
                     <ChevronRight size={20} aria-hidden="true" />
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="mor-map-empty">
+            <div className="flex flex-col items-center gap-3 px-1 py-9 text-center text-muted">
               <SearchX size={44} aria-hidden="true" />
-              <h3>No hay resultados</h3>
-              <p>Prueba con otros filtros o cambia la búsqueda.</p>
-              <button type="button" className="button button--primary" onClick={clearAll}>Limpiar filtros y búsqueda</button>
+              <h3 className="m-0 text-xl font-bold text-ink">No hay resultados</h3>
+              <p className="m-0">Prueba con otros filtros o cambia la búsqueda.</p>
+              <button type="button" className={buttonStyles('primary', 'w-full whitespace-normal')} onClick={clearAll}>Limpiar filtros y búsqueda</button>
             </div>
           )}
         </section>
         )}
       </div>
-      <p className="mor-map-note">Datos ilustrativos. No se utiliza GPS ni se muestran domicilios privados. Filtros, resultados y fichas de demostración.</p>
+      <p className="mt-2.5 mb-0 text-[13px] text-muted">Datos ilustrativos. No se utiliza GPS ni se muestran domicilios privados. Filtros, resultados y fichas de demostración.</p>
     </section>
   );
 }
