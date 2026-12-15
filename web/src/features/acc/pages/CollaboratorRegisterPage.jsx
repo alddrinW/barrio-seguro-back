@@ -113,8 +113,7 @@ export default function CollaboratorRegisterPage({
     return (
       <section aria-label="Solicitud de colaborador enviada">
         <div
-          className="acc-alert acc-alert--success acc-status-card"
-          style={{ marginBottom: 'var(--space-4)' }}
+          className="acc-alert acc-alert--success acc-status-card mb-4"
           role="status"
           aria-live="polite"
         >
@@ -132,10 +131,7 @@ export default function CollaboratorRegisterPage({
           onBackToWelcome={onGoWelcome}
         />
 
-        <div
-          className="acc-status-card"
-          style={{ marginTop: 'var(--space-3)', textAlign: 'center' }}
-        >
+        <div className="acc-status-card mt-3 text-center">
           <button type="button" className="acc-text-link" onClick={resetForm}>
             Registrar otro colaborador ficticio
           </button>
@@ -151,7 +147,9 @@ export default function CollaboratorRegisterPage({
     >
       <Card>
         <header className="acc-auth-header">
-          <span className="eyebrow">ACC 32 · Colaborador externo</span>
+          <span className="text-sm font-bold text-primary">
+            ACC 32 · Colaborador externo
+          </span>
           <h1 id="acc-collaborator-title">Registro de colaborador externo</h1>
           <p>
             Solicita acceso institucional o técnico para apoyar en coordinación
@@ -256,8 +254,10 @@ export default function CollaboratorRegisterPage({
             required
           />
 
-          <div className="field">
-            <label htmlFor={typeSelectId}>Tipo de colaboración *</label>
+          <div className="mb-4 grid gap-2">
+            <label htmlFor={typeSelectId} className="font-semibold">
+              Tipo de colaboración *
+            </label>
             <select
               id={typeSelectId}
               className="acc-field-select"
@@ -278,7 +278,7 @@ export default function CollaboratorRegisterPage({
             </select>
             {errors.collaborationType && (
               <small
-                className="error-text"
+                className="text-danger"
                 id={`${typeSelectId}-error`}
                 role="alert"
               >
@@ -287,8 +287,8 @@ export default function CollaboratorRegisterPage({
             )}
           </div>
 
-          <div className="field">
-            <label htmlFor={justificationId}>
+          <div className="mb-4 grid gap-2">
+            <label htmlFor={justificationId} className="font-semibold">
               Motivo o respaldo de vinculación *
             </label>
             <textarea
@@ -305,7 +305,7 @@ export default function CollaboratorRegisterPage({
             />
             {errors.justification && (
               <small
-                className="error-text"
+                className="text-danger"
                 id={`${justificationId}-error`}
                 role="alert"
               >
@@ -336,7 +336,7 @@ export default function CollaboratorRegisterPage({
             </label>
             {errors.consentAccepted && (
               <small
-                className="error-text"
+                className="text-danger"
                 id={`${consentId}-error`}
                 role="alert"
               >
@@ -427,7 +427,7 @@ export default function CollaboratorRegisterPage({
               >
                 <span className="acc-demo-user-info">
                   <strong>{demo.label}</strong>
-                  <small className="muted">{demo.description}</small>
+                  <small className="text-muted">{demo.description}</small>
                 </span>
                 <Status tone="neutral">Autocompletar</Status>
               </button>

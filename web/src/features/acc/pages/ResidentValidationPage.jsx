@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../../../shared/components/Card.jsx';
 import { Button } from '../../../shared/components/Button.jsx';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
 import { Field } from '../../../shared/components/Field.jsx';
 import { Status } from '../../../shared/components/Feedback.jsx';
 import AccountStatus from '../components/AccountStatus.jsx';
@@ -147,10 +148,7 @@ export default function ResidentValidationPage({
           onBackToWelcome={onGoWelcome}
         />
 
-        <div
-          className="acc-status-card"
-          style={{ marginTop: 'var(--space-3)', textAlign: 'center' }}
-        >
+        <div className="acc-status-card mt-3 text-center">
           <button
             type="button"
             className="acc-text-link"
@@ -197,7 +195,7 @@ export default function ResidentValidationPage({
             <p>
               <strong>Vigencia:</strong> hasta {validInvitation.expiresAt}
             </p>
-            <p className="muted">
+            <p className="text-muted">
               <strong>Usos disponibles:</strong> {validInvitation.remainingUses}
             </p>
           </div>
@@ -212,7 +210,7 @@ export default function ResidentValidationPage({
                 <ArrowRight size={18} aria-hidden="true" />
               </Button>
             ) : (
-              <Link to={registerPath} className="button button--primary">
+              <Link to={registerPath} className={buttonStyles('primary')}>
                 Continuar a Crear cuenta
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
@@ -234,7 +232,9 @@ export default function ResidentValidationPage({
     >
       <Card>
         <header className="acc-auth-header">
-          <span className="eyebrow">ACC 05 · Validar morador</span>
+          <span className="text-sm font-bold text-primary">
+            ACC 05 · Validar morador
+          </span>
           <h1 id="acc-validation-title">Validar pertenencia</h1>
           <p>
             Comprueba un código de invitación comunitario o consulta el estado
@@ -361,7 +361,7 @@ export default function ResidentValidationPage({
               >
                 <span className="acc-demo-user-info">
                   <strong>{example.title}</strong>
-                  <small className="muted">{example.subtitle}</small>
+                  <small className="text-muted">{example.subtitle}</small>
                 </span>
                 <Status tone={example.tone}>{example.badge}</Status>
               </button>

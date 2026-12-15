@@ -130,8 +130,7 @@ export default function RegisterPage({
     return (
       <section aria-label="Registro enviado en revisión">
         <div
-          className="acc-alert acc-alert--success acc-status-card"
-          style={{ marginBottom: 'var(--space-4)' }}
+          className="acc-alert acc-alert--success acc-status-card mb-4"
           role="status"
           aria-live="polite"
         >
@@ -149,10 +148,7 @@ export default function RegisterPage({
           onBackToWelcome={onGoWelcome}
         />
 
-        <div
-          className="acc-status-card"
-          style={{ marginTop: 'var(--space-3)', textAlign: 'center' }}
-        >
+        <div className="acc-status-card mt-3 text-center">
           <button type="button" className="acc-text-link" onClick={resetForm}>
             Probar otro registro ficticio
           </button>
@@ -165,7 +161,9 @@ export default function RegisterPage({
     <section className="acc-form-shell" aria-labelledby="acc-register-title">
       <Card>
         <header className="acc-auth-header">
-          <span className="eyebrow">ACC 04 · Crear cuenta</span>
+          <span className="text-sm font-bold text-primary">
+            ACC 04 · Crear cuenta
+          </span>
           <h1 id="acc-register-title">Crear cuenta de morador</h1>
           <p>
             Completa tus datos de residencia para solicitar acceso a Barrio
@@ -342,7 +340,7 @@ export default function RegisterPage({
             </label>
             {errors.consentAccepted && (
               <small
-                className="error-text"
+                className="text-danger"
                 id={`${consentId}-error`}
                 role="alert"
               >
@@ -448,7 +446,7 @@ export default function RegisterPage({
               >
                 <span className="acc-demo-user-info">
                   <strong>{demo.label}</strong>
-                  <small className="muted">{demo.description}</small>
+                  <small className="text-muted">{demo.description}</small>
                 </span>
                 <Status tone="neutral">Autocompletar</Status>
               </button>

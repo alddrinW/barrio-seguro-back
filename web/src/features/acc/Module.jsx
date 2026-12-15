@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import ModuleOverview from '../../shared/components/ModuleOverview.jsx';
 import { Card } from '../../shared/components/Card.jsx';
+import { buttonStyles } from '../../shared/components/buttonStyles.js';
 import { modules } from '../../app/catalog.js';
 import WelcomePage from './pages/WelcomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -174,7 +175,9 @@ export default function Module() {
               className="acc-auth-header"
               style={{ textAlign: 'center' }}
             >
-              <span className="eyebrow">ACC EST_01 · Vista previa directa</span>
+              <span className="text-sm font-bold text-primary">
+                ACC EST_01 · Vista previa directa
+              </span>
               <h1 id="acc-states-title">Estados de cuenta</h1>
               <p>
                 Selecciona un estado para revisar la respuesta visual ante
@@ -219,7 +222,7 @@ export default function Module() {
 
       <Card className="acc-catalog-section">
         <h2>Pantallas implementadas · Entregas 1 y 2</h2>
-        <p className="muted">
+        <p className="text-muted">
           Previsualización visual con datos ficticios de la rama{' '}
           <code>feature/web-acc-register</code>.
         </p>
@@ -233,7 +236,7 @@ export default function Module() {
             </p>
             <Link
               to="/dev/acc?vista=bienvenida"
-              className="button button--primary"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
             >
               <Sparkles size={18} aria-hidden="true" />
               Abrir Bienvenida
@@ -249,7 +252,7 @@ export default function Module() {
             </p>
             <Link
               to="/dev/acc?vista=iniciar-sesion"
-              className="button button--primary"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
             >
               <LogIn size={18} aria-hidden="true" />
               Abrir Iniciar sesión
@@ -265,7 +268,7 @@ export default function Module() {
             </p>
             <Link
               to="/dev/acc?vista=registro"
-              className="button button--primary"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
             >
               <UserPlus size={18} aria-hidden="true" />
               Abrir Crear cuenta
@@ -281,7 +284,7 @@ export default function Module() {
             </p>
             <Link
               to="/dev/acc?vista=validar-morador"
-              className="button button--primary"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
             >
               <ShieldCheck size={18} aria-hidden="true" />
               Abrir Validar morador
@@ -297,7 +300,7 @@ export default function Module() {
             </p>
             <Link
               to="/dev/acc?vista=colaborador"
-              className="button button--primary"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
             >
               <Briefcase size={18} aria-hidden="true" />
               Abrir Colaborador externo
@@ -316,7 +319,7 @@ export default function Module() {
                 <Link
                   key={option.key}
                   to={`/dev/acc?vista=estados&estado=${option.key}`}
-                  className="button button--secondary"
+                  className={buttonStyles('secondary', 'acc-status-link')}
                 >
                   <ShieldAlert size={18} aria-hidden="true" />
                   {option.label}
