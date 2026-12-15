@@ -14,7 +14,7 @@ import {
   getResidentPath,
 } from '../../../app/navigation/residentNavigation.js';
 
-import '../styles/resident-home.css';
+import { cn } from '../../../shared/lib/cn.js';
 
 // Accesos principales del morador.
 const quickActions = [
@@ -69,25 +69,28 @@ function QuickActionCard({ action }) {
   return (
     <Link
       to={action.to}
-      className={`mor-home-action ${
-        action.featured
-          ? 'mor-home-action--featured'
-          : ''
-      }`}
+      className={cn(
+        'flex min-h-[156px] min-w-0 items-center gap-6 rounded-xl border border-line bg-surface p-7 text-ink no-underline transition-[background-color,border-color,box-shadow] duration-150 ease-[ease] hover:border-primary hover:bg-action-hover hover:shadow-card-hover motion-reduce:transition-none max-[1200px]:min-h-[132px] max-[1200px]:gap-4 max-[1200px]:p-5',
+        action.featured &&
+          'border-warning-border bg-warning-soft hover:border-warning hover:bg-warning-soft-hover',
+      )}
     >
       <span
-        className="mor-home-action-icon"
+        className={cn(
+          'grid size-[88px] shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary max-[1200px]:size-[68px] max-[1200px]:[&>svg]:size-[34px]',
+          action.featured && 'bg-warning-accent text-warning',
+        )}
         aria-hidden="true"
       >
         <Icon size={42} />
       </span>
 
-      <span className="mor-home-action-title">
+      <span className="min-w-0 flex-1 text-[26px] leading-[1.3] font-bold max-[1200px]:text-[22px]">
         {action.title}
       </span>
 
       <ChevronRight
-        className="mor-home-action-arrow"
+        className={cn('shrink-0 text-primary', action.featured && 'text-warning')}
         size={26}
         aria-hidden="true"
       />
@@ -99,28 +102,28 @@ function ActivityItem({ activity }) {
   const Icon = activity.icon;
 
   return (
-    <li className="mor-home-activity-item">
+    <li className="border-t border-line first:border-t-0">
       <Link
         to={activity.to}
-        className="mor-home-activity-link"
+        className="flex min-h-[92px] items-center gap-4 rounded-lg px-6 py-[18px] text-ink no-underline hover:bg-canvas max-[950px]:p-4"
       >
         <span
-          className="mor-home-activity-icon"
+          className="grid size-[52px] shrink-0 place-items-center rounded-[10px] bg-primary-soft text-primary"
           aria-hidden="true"
         >
           <Icon size={24} />
         </span>
 
-        <span className="mor-home-activity-info">
-          <strong>{activity.title}</strong>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <strong className="text-xl leading-[1.35] max-[950px]:text-lg">{activity.title}</strong>
 
-          <span className="mor-home-activity-description">
+          <span className="text-base text-muted">
             {activity.description}
           </span>
         </span>
 
         <ChevronRight
-          className="mor-home-activity-arrow"
+          className="shrink-0 text-muted"
           size={22}
           aria-hidden="true"
         />
@@ -133,15 +136,15 @@ export default function ResidentHomePage({
   firstName = 'Ana',
 }) {
   return (
-    <div className="mor-home">
+    <div className="w-full">
 
-      <header className="mor-home-heading">
-        <h1>Hola, {firstName}.</h1>
+      <header className="mb-8">
+        <h1 className="m-0 text-4xl leading-[1.25] font-bold text-ink max-[950px]:text-[30px]">Hola, {firstName}.</h1>
       </header>
 
       {/* Accesos principales en cuatro cuadrantes */}
       <section
-        className="mor-home-actions"
+        className="mb-6 grid grid-cols-2 gap-6 max-[950px]:grid-cols-1 max-[950px]:gap-4"
         aria-label="Accesos principales"
       >
         {quickActions.map((action) => (
@@ -154,14 +157,13 @@ export default function ResidentHomePage({
 
       {/* Actividad reciente */}
       <section
-        className="mor-home-recent"
         aria-labelledby="mor-home-recent-title"
       >
-        <h2 id="mor-home-recent-title">
+        <h2 id="mor-home-recent-title" className="m-0 mb-4 text-[26px] font-bold max-[950px]:text-2xl">
           Actividad reciente
         </h2>
 
-        <ul className="mor-home-activity-list">
+        <ul className="m-0 list-none rounded-xl border border-line bg-surface p-0">
           {recentActivity.map((activity) => (
             <ActivityItem
               key={activity.id}
@@ -170,7 +172,7 @@ export default function ResidentHomePage({
           ))}
         </ul>
 
-        <small className="mor-home-demo-note">
+        <small className="mt-2 block text-[13px]">
           Datos de demostración
         </small>
       </section>

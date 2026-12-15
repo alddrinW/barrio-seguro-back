@@ -20,8 +20,9 @@ import {
   Construction,
 } from 'lucide-react';
 
-import './admin-layout.css';
 import logo from '../../assets/logo-barrio-seguro.webp';
+import { SkipLink } from '../../shared/components/SkipLink.jsx';
+import { cn } from '../../shared/lib/cn.js';
 
 const directivaNavigation = [
   { id: 'resumen', label: 'Resumen', icon: House },
@@ -159,36 +160,34 @@ export default function AdminLayout({
     .toUpperCase();
 
   return (
-    <div className="admin-layout">
+    <div className="grid min-h-dvh grid-cols-[15rem_minmax(0,1fr)] bg-canvas text-ink max-[1000px]:grid-cols-[210px_minmax(0,1fr)] max-[760px]:grid-cols-[minmax(0,1fr)]">
 
-      <a className="skip-link" href="#admin-content">
-        Saltar al contenido
-      </a>
+      <SkipLink href="#admin-content" />
 
       {/* Menú lateral */}
-      <aside className="admin-sidebar">
+      <aside className="sticky top-0 h-dvh overflow-y-auto border-r border-line bg-surface p-3 max-[760px]:static max-[760px]:h-auto max-[760px]:border-r-0 max-[760px]:border-b">
 
-        <div className="admin-brand">
+        <div className="mb-3 flex min-h-[68px] items-center gap-3 p-2">
           <img
             src={logo}
             alt=""
-            className="admin-brand-logo"
+            className="block size-14 shrink-0 object-contain"
             width={56}
             height={56}
             />
 
           <div>
-            <strong>BARRIO SEGURO</strong>
-            <small>Jipiro · Loja</small>
+            <strong className="block text-base leading-[1.2]">BARRIO SEGURO</strong>
+            <small className="mt-1 block text-[13px]">Jipiro · Loja</small>
           </div>
         </div>
 
-        <div className="admin-role-label">
+        <div className="border-t border-line px-2 py-3 text-[13px] font-bold text-muted uppercase">
           {roleLabel}
         </div>
 
         <nav
-          className="admin-navigation"
+          className="flex flex-col gap-1 max-[760px]:grid max-[760px]:grid-cols-2"
           aria-label={`Navegación de ${roleLabel}`}
         >
           {navigation.map((item) => {
@@ -198,11 +197,11 @@ export default function AdminLayout({
               <button
                 key={item.id}
                 type="button"
-                className={`admin-nav-item ${
-                  active === item.id
-                    ? 'admin-nav-item--active'
-                    : ''
-                }`}
+                className={cn(
+                  'relative flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg bg-transparent px-3 py-2.5 text-left text-[15px] text-ink hover:bg-canvas [&>svg]:shrink-0 [&>svg]:text-muted',
+                  active === item.id &&
+                    "bg-primary-soft font-semibold text-primary before:absolute before:inset-y-[9px] before:left-0 before:w-1 before:rounded-sm before:bg-primary before:content-[''] [&>svg]:text-primary",
+                )}
                 aria-current={
                   active === item.id
                     ? 'page'
@@ -222,20 +221,20 @@ export default function AdminLayout({
       </aside>
 
       {/* Espacio administrativo */}
-      <div className="admin-workspace">
+      <div className="flex min-h-dvh min-w-0 flex-col">
 
-        <header className="admin-header">
+        <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-line bg-surface px-8 py-3 max-[1000px]:p-4">
 
-          <div className="admin-header-heading">
-            <small>Panel de {roleLabel}</small>
-            <strong>{title}</strong>
+          <div className="flex flex-col">
+            <small className="text-[13px]">Panel de {roleLabel}</small>
+            <strong className="text-[22px]">{title}</strong>
           </div>
 
-          <div className="admin-header-actions">
+          <div className="flex items-center gap-4 max-[760px]:flex-wrap">
 
             <button
               type="button"
-              className="admin-alerts-button"
+              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 font-semibold text-ink hover:bg-primary-soft [&>svg]:text-primary"
               onClick={onAlerts}
             >
               <Bell size={21} aria-hidden="true" />
@@ -244,17 +243,17 @@ export default function AdminLayout({
 
             <button
               type="button"
-              className="admin-profile"
+              className="flex min-h-12 cursor-pointer items-center gap-3 bg-transparent p-1 text-left text-ink"
               onClick={onProfile}
             >
               <span
-                className="admin-avatar"
+                className="grid size-11 place-items-center rounded-full bg-primary-soft font-bold text-primary"
                 aria-hidden="true"
               >
                 {initials}
               </span>
 
-              <span className="admin-profile-info">
+              <span className="flex flex-col">
                 <strong>{userName}</strong>
                 <small>{roleLabel}</small>
               </span>
@@ -266,7 +265,7 @@ export default function AdminLayout({
         {/* Contenido dinámico */}
         <main
           id="admin-content"
-          className="admin-content"
+          className="min-w-0 flex-1 p-8 max-[1000px]:p-4"
           tabIndex={-1}
         >
           {children}

@@ -7,7 +7,10 @@ import {
   CircleCheck,
 } from 'lucide-react';
 
-import './emergency-dialog.css';
+import { cn } from '../../shared/lib/cn.js';
+
+const actionButton =
+  'min-h-[52px] w-full cursor-pointer rounded-lg border border-transparent px-5 py-3 text-base font-semibold';
 
 export default function EmergencyDialog({
   step,
@@ -45,16 +48,16 @@ export default function EmergencyDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="emergency-dialog"
+      className="m-auto max-h-[calc(100dvh_-_32px)] w-[min(540px,calc(100%_-_32px))] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-dialog backdrop:bg-[rgb(15_23_42_/_0.55)]"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={handleCancel}
     >
-      <div className="emergency-dialog-content">
+      <div className="relative flex flex-col gap-4 p-8 max-[600px]:p-6">
 
         <button
           type="button"
-          className="emergency-dialog-close"
+          className="absolute top-4 right-4 grid size-12 cursor-pointer place-items-center rounded-lg bg-transparent text-muted hover:bg-canvas"
           aria-label="Cerrar ventana"
           onClick={onClose}
         >
@@ -62,11 +65,10 @@ export default function EmergencyDialog({
         </button>
 
         <div
-          className={`emergency-dialog-icon ${
-            completed
-              ? 'emergency-dialog-icon--success'
-              : ''
-          }`}
+          className={cn(
+            'grid size-18 place-items-center rounded-full bg-danger-soft text-danger',
+            completed && 'bg-success-soft text-success',
+          )}
         >
           {completed ? (
             <CircleCheck size={36} aria-hidden="true" />
@@ -79,6 +81,7 @@ export default function EmergencyDialog({
           ref={headingRef}
           id={titleId}
           tabIndex={-1}
+          className="m-0 text-[26px] leading-[1.3] max-[600px]:text-[22px]"
         >
           {completed
             ? 'Simulación completada'
@@ -87,14 +90,14 @@ export default function EmergencyDialog({
 
         {completed ? (
           <>
-            <p id={descriptionId}>
+            <p id={descriptionId} className="m-0 leading-[1.6]">
               No se ha enviado ninguna alerta real
               ni se ha contactado al ECU 911.
             </p>
 
             <button
               type="button"
-              className="emergency-dialog-primary"
+              className={cn(actionButton, 'bg-primary text-white hover:brightness-90')}
               onClick={onClose}
             >
               Entendido
@@ -102,33 +105,33 @@ export default function EmergencyDialog({
           </>
         ) : (
           <>
-            <p id={descriptionId}>
+            <p id={descriptionId} className="m-0 leading-[1.6]">
               Si existe peligro inmediato, llama al 911.
             </p>
 
-            <div className="emergency-dialog-contact">
+            <div className="flex items-center gap-4 rounded-[10px] border border-line bg-canvas p-4 [&>svg]:shrink-0 [&>svg]:text-danger">
               <Phone size={26} aria-hidden="true" />
 
               <div>
-                <small>ECU 911</small>
-                <strong>911</strong>
+                <small className="block text-sm">ECU 911</small>
+                <strong className="block text-[28px]">911</strong>
               </div>
             </div>
 
-            <div className="emergency-dialog-notice">
-              <strong>Modo demostración</strong>
+            <div className="rounded-[10px] bg-primary-soft p-4">
+              <strong className="mb-1 block">Modo demostración</strong>
 
-              <p>
+              <p className="m-0 text-[15px] leading-[1.6]">
                 No se realizarán llamadas ni se enviarán
                 alertas reales.
               </p>
             </div>
 
-            <div className="emergency-dialog-actions">
+            <div className="flex flex-col gap-3">
 
               <button
                 type="button"
-                className="emergency-dialog-confirm"
+                className={cn(actionButton, 'bg-danger text-white hover:brightness-90')}
                 onClick={onConfirm}
               >
                 Simular registro de emergencia
@@ -136,7 +139,7 @@ export default function EmergencyDialog({
 
               <button
                 type="button"
-                className="emergency-dialog-cancel"
+                className={cn(actionButton, 'border-line bg-surface text-ink hover:bg-canvas')}
                 onClick={onClose}
               >
                 Cancelar

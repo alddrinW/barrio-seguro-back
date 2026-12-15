@@ -9,6 +9,8 @@ import {
 } from 'react-router';
 
 import ResidentLayout from './ResidentLayout.jsx';
+import { Card } from '../../shared/components/Card.jsx';
+import { buttonStyles } from '../../shared/components/buttonStyles.js';
 import EmergencyDialog from './EmergencyDialog.jsx';
 
 import {
@@ -101,9 +103,9 @@ export default function ResidentLayoutPreview() {
           <>
             <h1>{pageTitle}</h1>
 
-            <section className="card">
+            <Card>
 
-              <span className="eyebrow">
+              <span className="text-sm font-bold text-primary">
                 {currentSection.module.toUpperCase()}
 
                 {!isNewReport && (
@@ -113,7 +115,7 @@ export default function ResidentLayoutPreview() {
 
               <h2>{pageTitle}</h2>
 
-              <p className="muted">
+              <p className="text-muted">
                 Pantalla pendiente de integración.
               </p>
 
@@ -123,25 +125,25 @@ export default function ResidentLayoutPreview() {
                 interfaz correspondiente.
               </p>
 
-              <div className="resident-preview-actions">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
 
                 <Link
                   to={`/dev/${currentSection.module}`}
-                  className="button button--primary"
+                  className={buttonStyles('primary')}
                 >
                   Ver módulo en desarrollo
                 </Link>
 
                 <Link
                   to="/dev"
-                  className="button button--secondary"
+                  className={buttonStyles('secondary')}
                 >
                   Volver al catálogo
                 </Link>
 
               </div>
 
-            </section>
+            </Card>
           </>
 
         )}

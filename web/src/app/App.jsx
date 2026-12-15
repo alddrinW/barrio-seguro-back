@@ -5,6 +5,7 @@ import { Routes, Route, Link } from 'react-router';
 import DevLayout from './DevLayout.jsx';
 import Home from './Home.jsx';
 import { Loading } from '../shared/components/Feedback.jsx';
+import { Standalone } from '../shared/components/Standalone.jsx';
 
 // Módulos existentes
 const M0 = lazy(() => import('../features/acc/Module.jsx'));
@@ -77,10 +78,10 @@ export default function App() {
         <Route
           path="*"
           element={
-            <main className="standalone">
+            <Standalone>
               <h1>Página no disponible</h1>
               <Link to="/">Volver al inicio</Link>
-            </main>
+            </Standalone>
           }
         />
 

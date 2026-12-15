@@ -6,7 +6,7 @@ Reglas visuales y de interfaz de la web de Barrio Seguro, tomadas de lo que **ya
 - Diseños de referencia: las 88 pantallas del [inventario](INVENTARIO_88.csv) (archivos "BS · WEB · … V2.png" exportados de Figma; las imágenes no se suben al repositorio salvo acuerdo).
 - Cómo se organiza el código: [ARCHITECTURE.md](ARCHITECTURE.md). Reglas de datos sensibles en pantalla: [PRIVACY.md](PRIVACY.md).
 
-> **Estado (15/12/2026): el diseño se escribe con Tailwind CSS v4.** Los tokens viven en `tailwind.css` y generan las utilidades (`bg-primary`, `text-muted`, `border-line`…). Los CSS antiguos (`tokens.css`, `global.css` y los de layouts y MOR-MAP) ya no existen. Los componentes y tokens siguen siendo **provisionales** (así lo dice el `README.md` de `web/`): fijan un punto de partida coherente para los 11 módulos restantes, no un UI Kit definitivo. Mientras la migración no esté integrada en `develop-web`, el código publicado en esa rama sigue con CSS plano.
+> **Estado (15/12/2026): el diseño se escribe con Tailwind CSS v4.** Los tokens viven en `tailwind.css` y generan las utilidades (`bg-primary`, `text-muted`, `border-line`…). Los CSS antiguos (`tokens.css`, `global.css` y los de layouts y MOR-MAP) ya no existen. Los componentes y tokens siguen siendo **provisionales** (así lo dice el `README.md` de `web/`): fijan un punto de partida coherente para los 11 módulos restantes, no un UI Kit definitivo. La migración está autorizada por el líder y validada visualmente (15/12/2026); hasta que se integre en `develop-web`, el código publicado en esa rama sigue con CSS plano.
 
 ---
 
