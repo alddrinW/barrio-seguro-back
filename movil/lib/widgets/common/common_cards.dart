@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../theme/app_colors.dart';
 
 /// Tarjeta blanca con borde y radio 14, usada por todas las listas y secciones.
 class SurfaceCard extends StatelessWidget {
@@ -102,7 +102,7 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Fila con icono circular, título, subtítulo y flecha (lugares y accesos).
+/// Fila con icono circular, tÃ­tulo, subtÃ­tulo y flecha (lugares y accesos).
 class IconListTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -258,7 +258,7 @@ class ReportListTile extends StatelessWidget {
   }
 }
 
-/// Fila "etiqueta / valor" del bloque Información.
+/// Fila "etiqueta / valor" del bloque InformaciÃ³n.
 class InfoRow extends StatelessWidget {
   final String label;
   final String value;
@@ -324,7 +324,7 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-/// Bloque "Información" compartido por los detalles de lugar.
+/// Bloque "InformaciÃ³n" compartido por los detalles de lugar.
 class InfoSection extends StatelessWidget {
   final List<InfoRow> rows;
 
@@ -339,7 +339,7 @@ class InfoSection extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              'Información',
+              'InformaciÃ³n',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 16,
@@ -356,9 +356,9 @@ class InfoSection extends StatelessWidget {
   }
 }
 
-/// Botón outline inferior.
+/// BotÃ³n outline inferior.
 /// - primary=true (default): texto/borde azul (UI Kit, acciones de detalle/reporte).
-/// - primary=false: texto oscuro/borde gris (p. ej. "Llamar al 911" en home).
+/// - primary=false: texto oscuro/borde gris (variante secundaria).
 class OutlinedActionButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;

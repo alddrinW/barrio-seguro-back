@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../theme/app_colors.dart';
 
-/// Buscador + botón "Filtros". Sin callback el botón queda estático.
+/// Buscador + botÃ³n "Filtros". Sin callback el botÃ³n queda estÃ¡tico.
 class SearchFilterBar extends StatelessWidget {
   final String hint;
   final VoidCallback? onFiltersTap;

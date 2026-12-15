@@ -1,14 +1,15 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../navigation/app_routes.dart';
-import '../theme/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
-import '../widgets/app_header.dart';
-import '../widgets/category_chips.dart';
-import '../widgets/common_cards.dart';
-import '../widgets/jipiro_map.dart';
-import '../widgets/map_tabs.dart';
-import '../widgets/search_filter_bar.dart';
+import '../../navigation/app_routes.dart';
+import '../../theme/app_colors.dart';
+import '../../utils/ui_feedback.dart';
+import '../../widgets/layout/app_bottom_nav.dart';
+import '../../widgets/layout/app_header.dart';
+import '../../widgets/map/category_chips.dart';
+import '../../widgets/common/common_cards.dart';
+import '../../widgets/map/jipiro_map.dart';
+import '../../widgets/map/map_tabs.dart';
+import '../../widgets/map/search_filter_bar.dart';
 
 class HighlightedReportScreen extends StatefulWidget {
   const HighlightedReportScreen({super.key});
@@ -78,11 +79,7 @@ class _HighlightedReportScreenState extends State<HighlightedReportScreen> {
                 ),
               ),
             ),
-            AppBottomNav(
-              active: AppNavItem.map,
-              onHomeTap: () => AppNavigator.toHome(context),
-              onMapTap: () => AppNavigator.back(context),
-            ),
+            const AppBottomNav(active: AppNavItem.map),
           ],
         ),
       ),
@@ -152,7 +149,7 @@ class _HighlightedReportScreenState extends State<HighlightedReportScreen> {
               ),
               const SizedBox(width: 12),
               const StatusPill(
-                label: 'En revisiÃ³n',
+                label: 'En revisiÃƒÂ³n',
                 background: AppColors.primarySoft,
                 foreground: AppColors.primary,
               ),
@@ -160,7 +157,7 @@ class _HighlightedReportScreenState extends State<HighlightedReportScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Vialidad Â· Zona seleccionada Â· hace 2 h',
+            'Vialidad Ã‚Â· Zona seleccionada Ã‚Â· hace 2 h',
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontSize: 12,
@@ -171,7 +168,7 @@ class _HighlightedReportScreenState extends State<HighlightedReportScreen> {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Se reportÃ³ un incidente en la vÃ­a del sector. Revisa el detalle para mÃ¡s informaciÃ³n.',
+            'Se reportÃƒÂ³ un incidente en la vÃƒÂ­a del sector. Revisa el detalle para mÃƒÂ¡s informaciÃƒÂ³n.',
             style: TextStyle(
               fontFamily: AppFonts.body,
               fontSize: 12,
@@ -181,14 +178,14 @@ class _HighlightedReportScreenState extends State<HighlightedReportScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const OutlinedActionButton(
+          OutlinedActionButton(
             label: 'Ver detalle',
-            onPressed: _noop,
+            onPressed: () => UiFeedback.showInDevelopment(context, 'El detalle del reporte'),
           ),
         ],
       ),
     );
   }
 
-  static void _noop() {}
+
 }

@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/place_details.dart';
-import '../navigation/app_routes.dart';
-import '../theme/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
-import '../widgets/common_cards.dart';
-import '../widgets/jipiro_map.dart';
+import '../../data/place_details.dart';
+import '../../navigation/app_routes.dart';
+import '../../theme/app_colors.dart';
+import '../../utils/ui_feedback.dart';
+import '../../widgets/layout/app_bottom_nav.dart';
+import '../../widgets/common/common_cards.dart';
+import '../../widgets/map/jipiro_map.dart';
 
 /// Pantalla de detalle compartida por MOR-MAP-06 a MOR-MAP-11.
-/// El SVG decide los datos; la estructura es idéntica en los seis casos.
+/// El SVG decide los datos; la estructura es idÃ©ntica en los seis casos.
 class PlaceDetailScreen extends StatelessWidget {
   final String placeId;
 
@@ -52,7 +53,10 @@ class PlaceDetailScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    OutlinedActionButton(label: place.actionLabel),
+                    OutlinedActionButton(
+                      label: place.actionLabel,
+                      onPressed: () => UiFeedback.showInDevelopment(context, place.actionLabel),
+                    ),
                   ],
                 ),
               ),

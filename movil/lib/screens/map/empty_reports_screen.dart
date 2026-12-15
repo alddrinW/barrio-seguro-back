@@ -1,14 +1,14 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../navigation/app_routes.dart';
-import '../theme/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
-import '../widgets/app_header.dart';
-import '../widgets/category_chips.dart';
-import '../widgets/empty_state_card.dart';
-import '../widgets/jipiro_map.dart';
-import '../widgets/map_tabs.dart';
-import '../widgets/search_filter_bar.dart';
+import '../../navigation/app_routes.dart';
+import '../../theme/app_colors.dart';
+import '../../widgets/layout/app_bottom_nav.dart';
+import '../../widgets/layout/app_header.dart';
+import '../../widgets/map/category_chips.dart';
+import '../../widgets/common/empty_state_card.dart';
+import '../../widgets/map/jipiro_map.dart';
+import '../../widgets/map/map_tabs.dart';
+import '../../widgets/map/search_filter_bar.dart';
 
 class EmptyReportsScreen extends StatefulWidget {
   const EmptyReportsScreen({super.key});

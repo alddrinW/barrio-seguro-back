@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../theme/app_colors.dart';
 
 /// Cabecera compartida por MOR-MAP-01 a MOR-MAP-05, 12 y 13.
 class AppHeader extends StatelessWidget {

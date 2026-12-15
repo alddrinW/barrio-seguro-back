@@ -1,14 +1,14 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:movil/screens/home_screen.dart';
-import 'package:movil/screens/places_map_screen.dart';
-import 'package:movil/screens/reports_map_screen.dart';
-import 'package:movil/screens/place_filters_screen.dart';
-import 'package:movil/screens/incident_filters_screen.dart';
-import 'package:movil/screens/highlighted_report_screen.dart';
-import 'package:movil/screens/empty_reports_screen.dart';
-import 'package:movil/screens/place_detail_screen.dart';
+import 'package:movil/screens/home/home_screen.dart';
+import 'package:movil/screens/map/places_map_screen.dart';
+import 'package:movil/screens/map/reports_map_screen.dart';
+import 'package:movil/screens/map/place_filters_screen.dart';
+import 'package:movil/screens/map/incident_filters_screen.dart';
+import 'package:movil/screens/map/highlighted_report_screen.dart';
+import 'package:movil/screens/map/empty_reports_screen.dart';
+import 'package:movil/screens/map/place_detail_screen.dart';
 
 void main() {
   final brandedCases = <(String, Widget, String)>[

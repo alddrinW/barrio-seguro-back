@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../theme/app_colors.dart';
 
 enum JipiroMarkerKind { letter, incident, place }
 
@@ -37,8 +37,8 @@ class JipiroMarker {
         centered = true;
 }
 
-/// Mapa de Jipiro: fondo, cuadrícula, franja azul, etiqueta y marcadores.
-/// La altura y la posición del área verde varian según el SVG de cada pantalla.
+/// Mapa de Jipiro: fondo, cuadrÃ­cula, franja azul, etiqueta y marcadores.
+/// La altura y la posiciÃ³n del Ã¡rea verde varian segÃºn el SVG de cada pantalla.
 class JipiroMap extends StatelessWidget {
   final double height;
   final double greenTop;

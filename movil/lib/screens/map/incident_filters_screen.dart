@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../navigation/app_routes.dart';
-import '../theme/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
-import '../widgets/app_header.dart';
-import '../widgets/category_chips.dart';
-import '../widgets/common_cards.dart';
-import '../widgets/jipiro_map.dart';
-import '../widgets/map_tabs.dart';
-import '../widgets/search_filter_bar.dart';
+import '../../navigation/app_routes.dart';
+import '../../theme/app_colors.dart';
+import '../../widgets/layout/app_bottom_nav.dart';
+import '../../widgets/layout/app_header.dart';
+import '../../widgets/map/category_chips.dart';
+import '../../widgets/common/common_cards.dart';
+import '../../widgets/map/jipiro_map.dart';
+import '../../widgets/map/map_tabs.dart';
+import '../../widgets/map/search_filter_bar.dart';
 
 class IncidentFiltersScreen extends StatefulWidget {
   const IncidentFiltersScreen({super.key});
@@ -19,7 +19,7 @@ class IncidentFiltersScreen extends StatefulWidget {
 
 class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
   final Set<int> _selectedTypes = {0, 1};
-  int _selectedDate = 1; // 0 Hoy, 1 Ãšltimos 7 dÃ­as, 2 Ãšltimos 30 dÃ­as, 3 Personalizado
+  int _selectedDate = 1; // 0 Hoy, 1 ÃƒÆ’Ã…Â¡ltimos 7 dÃƒÆ’Ã‚Â­as, 2 ÃƒÆ’Ã…Â¡ltimos 30 dÃƒÆ’Ã‚Â­as, 3 Personalizado
   final Set<int> _selectedStatuses = {0, 1};
 
   static const List<String> _typeOptions = [
@@ -33,8 +33,8 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
 
   static const List<String> _dateOptions = [
     'Hoy',
-    'Ãšltimos 7 dÃ­as',
-    'Ãšltimos 30 dÃ­as',
+    'ÃƒÆ’Ã…Â¡ltimos 7 dÃƒÆ’Ã‚Â­as',
+    'ÃƒÆ’Ã…Â¡ltimos 30 dÃƒÆ’Ã‚Â­as',
     'Personalizado',
   ];
 

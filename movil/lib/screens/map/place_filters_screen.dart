@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../navigation/app_routes.dart';
-import '../theme/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
-import '../widgets/app_header.dart';
-import '../widgets/category_chips.dart';
-import '../widgets/common_cards.dart';
-import '../widgets/jipiro_map.dart';
-import '../widgets/map_tabs.dart';
-import '../widgets/search_filter_bar.dart';
+import '../../navigation/app_routes.dart';
+import '../../theme/app_colors.dart';
+import '../../widgets/layout/app_bottom_nav.dart';
+import '../../widgets/layout/app_header.dart';
+import '../../widgets/map/category_chips.dart';
+import '../../widgets/common/common_cards.dart';
+import '../../widgets/map/jipiro_map.dart';
+import '../../widgets/map/map_tabs.dart';
+import '../../widgets/map/search_filter_bar.dart';
 
 class PlaceFiltersScreen extends StatefulWidget {
   const PlaceFiltersScreen({super.key});
@@ -23,7 +23,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
 
   static const List<String> _typeOptions = [
     'Puntos seguros',
-    'Áreas verdes',
+    'Ãreas verdes',
     'Comercios',
     'Servicios',
     'Cultura',
@@ -32,7 +32,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
 
   static const List<String> _placeChips = [
     'Puntos seguros',
-    'Áreas verdes',
+    'Ãreas verdes',
     'Comercios',
     'Servicios',
   ];
@@ -85,7 +85,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
                   const SizedBox(height: 16),
                   const MapTabs(active: MapTab.places),
                   const SizedBox(height: 12),
-                  const SearchFilterBar(hint: 'Buscar por lugar o dirección'),
+                  const SearchFilterBar(hint: 'Buscar por lugar o direcciÃ³n'),
                   const SizedBox(height: 12),
                   const FilterChips(
                     labels: _placeChips,
@@ -123,7 +123,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
       children: [
         Expanded(
           child: Text(
-            '8 lugares públicos',
+            '8 lugares pÃºblicos',
             style: TextStyle(
               fontFamily: AppFonts.heading,
               fontSize: 16,
@@ -233,7 +233,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
                       const SizedBox(height: 12),
                       _buildDropdownField('Jipiro'),
                       const SizedBox(height: 20),
-                      const FilterSectionLabel('Verificación'),
+                      const FilterSectionLabel('VerificaciÃ³n'),
                       const SizedBox(height: 12),
                       FilterChips(
                         labels: const ['Verificados', 'Todos'],

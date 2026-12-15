@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../theme/app_colors.dart';
 import 'common_cards.dart';
 
-/// Estado vacío usado por MOR-MAP-13.
+/// Estado vacÃ­o usado por MOR-MAP-13.
 class EmptyStateCard extends StatelessWidget {
   final String title;
   final String message;

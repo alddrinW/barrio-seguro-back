@@ -1,21 +1,59 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../navigation/app_routes.dart';
+import '../../theme/app_colors.dart';
+import '../../utils/ui_feedback.dart';
 
-enum AppNavItem { home, map }
+enum AppNavItem { home, map, alerts, profile }
 
 /// Barra inferior compartida: misma altura, iconos, colores y radios del UI Kit.
 class AppBottomNav extends StatelessWidget {
   final AppNavItem active;
   final VoidCallback? onHomeTap;
   final VoidCallback? onMapTap;
+  final VoidCallback? onAlertsTap;
+  final VoidCallback? onProfileTap;
 
   const AppBottomNav({
     super.key,
     required this.active,
     this.onHomeTap,
     this.onMapTap,
+    this.onAlertsTap,
+    this.onProfileTap,
   });
+
+  void _handleHome(BuildContext context) {
+    if (onHomeTap != null) {
+      onHomeTap!();
+      return;
+    }
+    if (active != AppNavItem.home) AppNavigator.toHome(context);
+  }
+
+  void _handleMap(BuildContext context) {
+    if (onMapTap != null) {
+      onMapTap!();
+      return;
+    }
+    if (active != AppNavItem.map) AppNavigator.toMap(context);
+  }
+
+  void _handleAlerts(BuildContext context) {
+    if (onAlertsTap != null) {
+      onAlertsTap!();
+      return;
+    }
+    UiFeedback.showInDevelopment(context, 'Avisos');
+  }
+
+  void _handleProfile(BuildContext context) {
+    if (onProfileTap != null) {
+      onProfileTap!();
+      return;
+    }
+    UiFeedback.showInDevelopment(context, 'Perfil');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +73,7 @@ class AppBottomNav extends StatelessWidget {
                   icon: active == AppNavItem.home ? Icons.home_filled : Icons.home_outlined,
                   label: 'Inicio',
                   selected: active == AppNavItem.home,
-                  onTap: onHomeTap,
+                  onTap: () => _handleHome(context),
                 ),
               ),
               Expanded(
@@ -43,21 +81,27 @@ class AppBottomNav extends StatelessWidget {
                   icon: active == AppNavItem.map ? Icons.map : Icons.map_outlined,
                   label: 'Mapa',
                   selected: active == AppNavItem.map,
-                  onTap: onMapTap,
+                  onTap: () => _handleMap(context),
                 ),
               ),
-              const Expanded(
+              Expanded(
                 child: _BottomNavItem(
-                  icon: Icons.notifications_none_rounded,
+                  icon: active == AppNavItem.alerts
+                      ? Icons.notifications_rounded
+                      : Icons.notifications_none_rounded,
                   label: 'Avisos',
-                  selected: false,
+                  selected: active == AppNavItem.alerts,
+                  onTap: () => _handleAlerts(context),
                 ),
               ),
-              const Expanded(
+              Expanded(
                 child: _BottomNavItem(
-                  icon: Icons.person_outline_rounded,
+                  icon: active == AppNavItem.profile
+                      ? Icons.person
+                      : Icons.person_outline_rounded,
                   label: 'Perfil',
-                  selected: false,
+                  selected: active == AppNavItem.profile,
+                  onTap: () => _handleProfile(context),
                 ),
               ),
             ],

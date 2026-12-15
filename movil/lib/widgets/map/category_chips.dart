@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
+import '../../theme/app_colors.dart';
 
-/// Chips de categoría/filtro. Sin [onChanged] se renderizan estáticos.
+/// Chips de categorÃ­a/filtro. Sin [onChanged] se renderizan estÃ¡ticos.
 class FilterChips extends StatelessWidget {
   final List<String> labels;
   final Set<int> selected;
