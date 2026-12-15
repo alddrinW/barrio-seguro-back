@@ -1,0 +1,79 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../screens/home_screen.dart';
+import '../screens/places_map_screen.dart';
+import '../screens/reports_map_screen.dart';
+import '../screens/place_filters_screen.dart';
+import '../screens/incident_filters_screen.dart';
+import '../screens/highlighted_report_screen.dart';
+import '../screens/empty_reports_screen.dart';
+import '../screens/place_detail_screen.dart';
+
+/// Único lugar donde se declarán las rutas de la app.
+abstract final class AppRoutes {
+  static const String home = '/';
+  static const String map = '/map';
+  static const String reports = '/map/reports';
+  static const String placeFilters = '/map/filters/places';
+  static const String incidentFilters = '/map/filters/incidents';
+  static const String placeDetail = '/map/place';
+  static const String highlightedReport = '/map/reports/highlighted';
+  static const String emptyState = '/map/reports/empty';
+
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case home:
+        return _page(const HomeScreen());
+      case map:
+        return _page(const PlacesMapScreen());
+      case reports:
+        return _page(const ReportsMapScreen());
+      case placeFilters:
+        return _page(const PlaceFiltersScreen());
+      case incidentFilters:
+        return _page(const IncidentFiltersScreen());
+      case placeDetail:
+        final placeId = settings.arguments as String?;
+        return _page(PlaceDetailScreen(placeId: placeId ?? 'map-06'));
+      case highlightedReport:
+        return _page(const HighlightedReportScreen());
+      case emptyState:
+        return _page(const EmptyReportsScreen());
+      default:
+        return _page(const HomeScreen());
+    }
+  }
+
+  static Route<dynamic> _page(Widget page) {
+    return MaterialPageRoute<dynamic>(builder: (_) => page);
+  }
+}
+
+/// Atajos de navegación usados por las pantallas y sus widgets.
+abstract final class AppNavigator {
+  static void toHome(BuildContext context) =>
+      Navigator.of(context).popUntil((route) => route.isFirst);
+
+  static void toMap(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.map);
+
+  static void toReports(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.reports);
+
+  static void toPlaceFilters(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.placeFilters);
+
+  static void toIncidentFilters(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.incidentFilters);
+
+  static void toPlaceDetail(BuildContext context, String placeId) =>
+      Navigator.of(context).pushNamed(AppRoutes.placeDetail, arguments: placeId);
+
+  static void toHighlightedReport(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.highlightedReport);
+
+  static void toEmptyState(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.emptyState);
+
+  static void back(BuildContext context) => Navigator.of(context).pop();
+}

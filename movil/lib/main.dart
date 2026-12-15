@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'navigation/app_routes.dart';
 import 'theme/app_colors.dart';
-import 'screens/mor_map_01_home_screen.dart';
 
 void main() {
   runApp(const BarrioSeguroApp());
@@ -24,7 +25,8 @@ class BarrioSeguroApp extends StatelessWidget {
           surface: AppColors.white,
         ),
       ),
-      home: const MorMap01HomeScreen(),
+      initialRoute: AppRoutes.home,
+      onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }
 }
