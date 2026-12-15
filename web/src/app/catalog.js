@@ -621,7 +621,7 @@ export const modules = [
   {
     "code": "ADM-PART",
     "title": "Administración de participación",
-    "owner": "Juan Fuentes",
+    "owner": "Aidan Carpio y Juan Fuentes",
     "slug": "adm-part",
     "views": [
       {
