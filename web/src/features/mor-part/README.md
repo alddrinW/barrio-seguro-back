@@ -4,7 +4,7 @@ Responsable: Juan Fuentes. Rama de entrega: `feature/web-mor-part-events` → `d
 
 ## Alcance y estado
 
-Fase visual con datos ficticios. Sin integración con el backend, sin autenticación efectiva y sin registros reales de asistencia. Implementadas hasta ahora las referencias 16, 16A, 17, 18, 32, 32A y 33. La referencia 23 (Comunidad) corresponde a la siguiente entrega.
+Fase visual con datos ficticios. Sin integración con el backend, sin autenticación efectiva y sin registros reales de asistencia. Implementadas hasta ahora las referencias 16, 16A, 17, 18, 32, 32A, 33 y 23. Las pantallas de Comunidad (41 en adelante) corresponden al módulo COMUNIDAD.
 
 ## Referencias
 
@@ -17,7 +17,7 @@ Fase visual con datos ficticios. Sin integración con el backend, sin autenticac
 | 32 | Asistencia confirmada | `AttendanceButton.jsx` |
 | 32A | Cancelar asistencia | `CancelAttendanceModal.jsx` |
 | 33 | Mi asistencia | `EventsPage.jsx` (filtro Mi asistencia) |
-| 23 | Comunidad | Pendiente |
+| 23 | Comunidad | `\CommunityHomePage.jsx` | 
 
 ## Estructura
 
@@ -36,6 +36,7 @@ Desde `web/`, ejecutar `npm ci` si faltan dependencias y `npm run dev`.
 - `/dev/mor-part`: catálogo del módulo.
 - `/dev/preview/resident/eventos`: calendario, lista y Mi asistencia.
 - `/dev/preview/resident/eventos?evento=taller-uso-responsable`: detalle del evento.
+- `/dev/preview/resident/comunidad`: inicio de Comunidad.
 
 ## Pruebas
 

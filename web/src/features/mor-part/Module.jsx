@@ -36,6 +36,15 @@ export default function Module() {
           Abrir detalle del evento
           <ArrowRight size={20} aria-hidden="true" />
         </Link>
+
+        <p className="muted" style={{ marginTop: '24px' }}>
+          MOR-PART 23 · Comunidad
+        </p>
+
+        <Link to={getResidentPath('comunidad')} className="button button--primary">
+          Abrir comunidad
+          <ArrowRight size={20} aria-hidden="true" />
+        </Link>
       </section>
     </>
   );
