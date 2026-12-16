@@ -27,6 +27,9 @@ import ResidentMapPage from
 import EventsPage from
   '../../features/mor-part/pages/EventsPage.jsx';
 
+import CommunityHomePage from
+  '../../features/mor-part/pages/CommunityHomePage.jsx';
+
 export default function ResidentLayoutPreview() {
   const navigate = useNavigate();
   const { section } = useParams();
@@ -97,6 +100,10 @@ export default function ResidentLayoutPreview() {
         ) : section === 'eventos' ? (
 
           <EventsPage />
+
+        ) : section === 'comunidad' ? (
+
+          <CommunityHomePage />
 
         ) : (
 
