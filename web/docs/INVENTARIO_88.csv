@@ -1,0 +1,89 @@
+﻿Modulo,Responsable inicial,Codigo,Titulo,Tipo,Archivo Figma exportado
+ACC,Lander Gonzales,01,Bienvenida,vista,BS · WEB · ACC · 01 · Bienvenida V2.png
+ACC,Lander Gonzales,02,Iniciar sesión,vista,BS · WEB · ACC · 02 · Iniciar sesión V2.png
+ACC,Lander Gonzales,04,Crear cuenta,vista,BS · WEB · ACC · 04 · Crear cuenta V2.png
+ACC,Lander Gonzales,05,Validar morador,vista,BS · WEB · ACC · 05 · Validar morador V2.png
+ACC,Lander Gonzales,08,Recuperar contraseña,vista,BS · WEB · ACC · 08 · Recuperar contraseña V2.png
+ACC,Lander Gonzales,10,Nueva contraseña,vista,BS · WEB · ACC · 10 · Nueva contraseña V2.png
+ACC,Lander Gonzales,12,Mi perfil,vista,BS · WEB · ACC · 12 · Mi perfil V2.png
+ACC,Lander Gonzales,13,Editar perfil,vista,BS · WEB · ACC · 13 · Editar perfil V2.png
+ACC,Lander Gonzales,14,Cambiar contraseña,vista,BS · WEB · ACC · 14 · Cambiar contraseña V2.png
+ACC,Lander Gonzales,26,Mi familia,vista,BS · WEB · ACC · 26 · Mi familia V2.png
+ACC,Lander Gonzales,27,Invitación comunitaria,vista,BS · WEB · ACC · 27 · Invitación comunitaria V2.png
+ACC,Lander Gonzales,31,Acceso restringido,vista,BS · WEB · ACC · 31 · Acceso restringido V2.png
+ACC,Lander Gonzales,32,Registro de colaborador externo,vista,BS · WEB · ACC · 32 · Registro de colaborador externo V2.png
+ACC,Lander Gonzales,33,Traspaso de presidencia,vista,BS · WEB · ACC · 33 · Traspaso de presidencia V2.png
+MOR-MAP,Mateo Merchán,01,Inicio,vista,BS · WEB · MOR-MAP · 01 · Inicio.png
+MOR-MAP,Mateo Merchán,02A,Lugares,vista,BS · WEB · MOR-MAP · 02A · Lugares.png
+MOR-MAP,Mateo Merchán,02B,Incidentes,vista,BS · WEB · MOR-MAP · 02B · Incidentes.png
+MOR-MAP,Mateo Merchán,03A,Filtros de lugares,variante o panel,BS · WEB · MOR-MAP · 03A · Filtros de lugares.png
+MOR-MAP,Mateo Merchán,03B,Filtros de incidentes,variante o panel,BS · WEB · MOR-MAP · 03B · Filtros de incidentes.png
+MOR-MAP,Mateo Merchán,04A,Ficha de lugar,variante o panel,BS · WEB · MOR-MAP · 04A · Ficha de lugar.png
+MOR-MAP,Mateo Merchán,04B,Ficha de incidente,variante o panel,BS · WEB · MOR-MAP · 04B · Ficha de incidente.png
+MOR-MAP,Mateo Merchán,27A,Resultados filtrados,variante o panel,BS · WEB · MOR-MAP · 27A · Resultados filtrados.png
+MOR-MAP,Mateo Merchán,27B,Sin resultados,variante o panel,BS · WEB · MOR-MAP · 27B · Sin resultados.png
+MOR-REP,Aidan Carpio,10,Nuevo aviso,vista,BS · WEB · MOR-REP · 10 · Nuevo aviso · V2.png
+MOR-REP,Aidan Carpio,14,Mis avisos,vista,BS · WEB · MOR-REP · 14 · Mis avisos · V2.png
+MOR-REP,Aidan Carpio,15,Seguimiento de aviso,vista,BS · WEB · MOR-REP · 15 · Seguimiento de aviso · V2.png
+MOR-REP,Aidan Carpio,37,Alertas recibidas,vista,BS · WEB · MOR-REP · 37 · Alertas recibidas · V2.png
+MOR-REP,Aidan Carpio,38,Detalle de emergencia,vista,BS · WEB · MOR-REP · 38 · Detalle de emergencia · V2.png
+MOR-REP,Aidan Carpio,40,Preferencias de notificaciones,vista,BS · WEB · MOR-REP · 40 · Preferencias de notificaciones · V2.png
+MOR-CUID,Evelyn Valverde,19,Cuidar mi hogar,vista,BS · WEB · MOR-CUID · 19 · Cuidar mi hogar · V2.png
+MOR-CUID,Evelyn Valverde,20,Registrar ausencia,vista,BS · WEB · MOR-CUID · 20 · Registrar ausencia · V2.png
+MOR-CUID,Evelyn Valverde,21,Solicitar vigilancia,vista,BS · WEB · MOR-CUID · 21 · Solicitar vigilancia · V2.png
+MOR-CUID,Evelyn Valverde,22,Seguimiento privado,vista,BS · WEB · MOR-CUID · 22 · Seguimiento privado · V2.png
+MOR-CUID,Evelyn Valverde,24,Contactos oficiales,vista,BS · WEB · MOR-CUID · 24 · Contactos oficiales · V2.png
+MOR-CUID,Evelyn Valverde,49,Ayuda en privado,vista,BS · WEB · MOR-CUID · 49 · Ayuda en privado · V2.png
+MOR-PART,Juan Fuentes,16,Eventos comunitarios,vista,BS · WEB · MOR-PART · 16 · Eventos comunitarios · V2.png
+MOR-PART,Juan Fuentes,17,Detalle del evento,vista,BS · WEB · MOR-PART · 17 · Detalle del evento · V2.png
+MOR-PART,Juan Fuentes,23,Comunidad,vista,BS · WEB · MOR-PART · 23 · Comunidad · V2.png
+COMUNIDAD,Juan Fuentes,41,Grupos comunitarios,vista,BS · WEB · COMUNIDAD · 41 · Grupos comunitarios · V2.png
+COMUNIDAD,Juan Fuentes,42,Anuncios del barrio,vista,BS · WEB · COMUNIDAD · 42 · Anuncios del barrio · V2.png
+COMUNIDAD,Juan Fuentes,43,Votaciones disponibles,vista,BS · WEB · COMUNIDAD · 43 · Votaciones disponibles · V2.png
+COMUNIDAD,Juan Fuentes,45,Resultados de votaciones,vista,BS · WEB · COMUNIDAD · 45 · Resultados de votaciones · V2.png
+COMUNIDAD,Juan Fuentes,46,Crear solicitud de obra,vista,BS · WEB · COMUNIDAD · 46 · Crear solicitud de obra · V2.png
+COMUNIDAD,Juan Fuentes,47,Detalle y apoyo,vista,BS · WEB · COMUNIDAD · 47 · Detalle y apoyo · V2.png
+COMUNIDAD,Juan Fuentes,SOL,Mis solicitudes,vista,BS · WEB · COMUNIDAD · SOL · Mis solicitudes · V2.png
+ADM-SEG,Víctor Montaño,01,Resumen de la directiva,vista,BS · WEB · ADM-SEG · 01 · Resumen de la directiva · V3.png
+ADM-SEG,Víctor Montaño,02,Gestión de avisos,vista,BS · WEB · ADM-SEG · 02 · Gestión de avisos · V3.png
+ADM-SEG,Víctor Montaño,03,Detalle y estado del aviso,vista,BS · WEB · ADM-SEG · 03 · Detalle y estado del aviso · V3.png
+ADM-SEG,Víctor Montaño,04,Validación de moradores,vista,BS · WEB · ADM-SEG · 04 · Validación de moradores · V3.png
+ADM-SEG,Víctor Montaño,05,Revisar pertenencia,vista,BS · WEB · ADM-SEG · 05 · Revisar pertenencia · V3.png
+ADM-SEG,Víctor Montaño,14,Gestión de usuarios,vista,BS · WEB · ADM-SEG · 14 · Gestión de usuarios · V3.png
+ADM-SEG,Víctor Montaño,15,Roles y permisos,vista,BS · WEB · ADM-SEG · 15 · Roles y permisos · V3.png
+ADM-SEG,Víctor Montaño,32,Editar usuario y acceso,vista,BS · WEB · ADM-SEG · 32 · Editar usuario y acceso · V3.png
+ADM-SEG,Víctor Montaño,33,Reportes por validar,vista,BS · WEB · ADM-SEG · 33 · Reportes por validar · V3.png
+ADM-SEG,Víctor Montaño,35,Reglas de validación,vista,BS · WEB · ADM-SEG · 35 · Reglas de validación · V3.png
+ADM-SEG,Víctor Montaño,36,Emergencias activas,vista,BS · WEB · ADM-SEG · 36 · Emergencias activas · V3.png
+ADM-SEG,Víctor Montaño,37,Detalle de emergencia,vista,BS · WEB · ADM-SEG · 37 · Detalle de emergencia · V3.png
+ADM-SEG,Víctor Montaño,39,Expediente institucional,vista,BS · WEB · ADM-SEG · 39 · Expediente institucional · V3.png
+ADM-SEG,Víctor Montaño,40,Centro de moderación,vista,BS · WEB · ADM-SEG · 40 · Centro de moderación · V3.png
+ADM-SEG,Víctor Montaño,53,Aplicar sanción,vista,BS · WEB · ADM-SEG · 53 · Aplicar sanción · V3.png
+ADM-SEG,Víctor Montaño,54,Historial de sanciones,vista,BS · WEB · ADM-SEG · 54 · Historial de sanciones · V3.png
+ADM-CUID,Evelyn Valverde,08,Contactos institucionales,vista,BS · WEB · ADM-CUID · 08 · Contactos institucionales · V4.png
+ADM-CUID,Evelyn Valverde,09,Editar contacto,vista,BS · WEB · ADM-CUID · 09 · Editar contacto · V4.png
+ADM-CUID,Evelyn Valverde,20,Solicitudes de vigilancia,vista,BS · WEB · ADM-CUID · 20 · Solicitudes de vigilancia · V4.png
+ADM-CUID,Evelyn Valverde,21,Asignar y revisar vigilancia,vista,BS · WEB · ADM-CUID · 21 · Asignar y revisar vigilancia · V4.png
+ADM-CUID,Evelyn Valverde,22,Registrar inspección,vista,BS · WEB · ADM-CUID · 22 · Registrar inspección · V4.png
+ADM-CUID,Evelyn Valverde,55,Registro reservado de apoyo,vista,BS · WEB · ADM-CUID · 55 · Registro reservado de apoyo · V4.png
+ADM-CUID,Evelyn Valverde,56,Red de apoyo autorizada,vista,BS · WEB · ADM-CUID · 56 · Red de apoyo autorizada · V4.png
+ADM-TERR,Juan Campana,06,Puntos públicos,vista,BS · WEB · ADM-TERR · 06 · Puntos públicos · V3.png
+ADM-TERR,Juan Campana,07,Editar punto público,vista,BS · WEB · ADM-TERR · 07 · Editar punto público · V3.png
+ADM-TERR,Juan Campana,11,Censo familiar,vista,BS · WEB · ADM-TERR · 11 · Censo familiar · V3.png
+ADM-TERR,Juan Campana,12,Ficha familiar y residentes,vista,BS · WEB · ADM-TERR · 12 · Ficha familiar y residentes · V3.png
+ADM-TERR,Juan Campana,13,Sectores y capacidad,vista,BS · WEB · ADM-TERR · 13 · Sectores y capacidad · V3.png
+ADM-TERR,Juan Campana,31,Catálogos administrativos,vista,BS · WEB · ADM-TERR · 31 · Catálogos administrativos · V3.png
+ADM-INT,Juan Campana,41,Barrios vinculados,vista,BS · WEB · ADM-INT · 41 · Barrios vinculados · V4.png
+ADM-INT,Juan Campana,45,Mensajes entre presidencias,vista,BS · WEB · ADM-INT · 45 · Mensajes entre presidencias · V4.png
+ADM-INT,Juan Campana,46,Estadísticas interbarriales,vista,BS · WEB · ADM-INT · 46 · Estadísticas interbarriales · V4.png
+ADM-PART,Juan Fuentes,16,Eventos comunitarios,vista,BS · WEB · ADM-PART · 16 · Eventos comunitarios · V2.png
+ADM-PART,Juan Fuentes,17,Crear evento,vista,BS · WEB · ADM-PART · 17 · Crear evento · V2.png
+ADM-PART,Juan Fuentes,19,Administrar evento,vista,BS · WEB · ADM-PART · 19 · Administrar evento · V2.png
+ADM-PART,Juan Fuentes,GR,Gestión de grupos,vista,BS · WEB · ADM-PART · GR · Gestión de grupos · V2.png
+ADM-PART,Juan Fuentes,INF,Expediente de infraestructura,vista,BS · WEB · ADM-PART · INF · Expediente de infraestructura · V2.png
+ADM-PART,Juan Fuentes,INF,Solicitudes de infraestructura,vista,BS · WEB · ADM-PART · INF · Solicitudes de infraestructura · V2.png
+ADM-PART,Juan Fuentes,VOT,Crear votación,vista,BS · WEB · ADM-PART · VOT · Crear votación · V2.png
+ADM-PART,Juan Fuentes,VOT,Resultados de votación,vista,BS · WEB · ADM-PART · VOT · Resultados de votación · V2.png
+ADM-DAT,Juan Campana,10,Estadísticas,vista,BS · WEB · ADM-DAT · 10 · Estadísticas · V2.png
+ADM-DAT,Juan Campana,23,Resumen de Superadmin,vista,BS · WEB · ADM-DAT · 23 · Resumen de Superadmin · V2.png
+ADM-DAT,Juan Campana,24,Centro operativo policial,vista,BS · WEB · ADM-DAT · 24 · Centro operativo policial · V2.png
