@@ -1,0 +1,656 @@
+/* MOR-REP: estilos encapsulados con tokens globales */
+
+.mor-rep-page {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 960px;
+}
+
+.mor-rep-header h1 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.mor-rep-header p {
+  margin: 0;
+}
+
+.mor-rep-dev-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.mor-rep-form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.mor-rep-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.mor-rep-card-head h2 {
+  margin-bottom: var(--space-1);
+}
+
+.mor-rep-card-head p {
+  margin: 0;
+}
+
+/* Fieldsets y ayudas */
+
+.mor-rep-fieldset {
+  border: 0;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mor-rep-legend {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.mor-rep-hint {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.mor-rep-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid #75859b;
+  border-radius: 8px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  resize: vertical;
+}
+
+.mor-rep-textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+/* Selector de categorías */
+
+.mor-rep-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.mor-rep-choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 76px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mor-rep-choice-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.mor-rep-choice-card--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.mor-rep-choice-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mor-rep-choice-card--selected .mor-rep-choice-icon {
+  background: var(--color-surface);
+}
+
+.mor-rep-choice-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mor-rep-choice-body small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* Selector de urgencia */
+
+.mor-rep-urgency-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.mor-rep-urgency-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-height: 96px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mor-rep-urgency-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.mor-rep-urgency-card--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.mor-rep-urgency-card--critical.mor-rep-urgency-card--selected {
+  border-color: var(--color-danger);
+  background: #fce8e6;
+}
+
+.mor-rep-urgency-card--important.mor-rep-urgency-card--selected {
+  border-color: var(--color-warning);
+  background: #fff2d6;
+}
+
+.mor-rep-urgency-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mor-rep-urgency-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mor-rep-inline-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: 10px;
+  background: #fce8e6;
+  color: var(--color-text);
+}
+
+.mor-rep-inline-alert svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-danger);
+}
+
+.mor-rep-inline-alert p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Carga de evidencias (11B) */
+
+.mor-rep-uploader {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.mor-rep-uploader-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mor-rep-uploader-header h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.mor-rep-counter {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mor-rep-dropzone {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 2px dashed #75859b;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.mor-rep-dropzone > svg {
+  color: var(--color-primary);
+}
+
+.mor-rep-dropzone p {
+  margin: 0;
+}
+
+.mor-rep-dropzone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.mor-rep-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.mor-rep-upload-error {
+  margin: 0;
+  font-size: 14px;
+}
+
+.mor-rep-empty-files {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.mor-rep-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mor-rep-file-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.mor-rep-file-thumb {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mor-rep-file-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mor-rep-file-meta {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.mor-rep-file-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mor-rep-file-remove {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-danger);
+  cursor: pointer;
+}
+
+.mor-rep-file-remove:hover {
+  background: #fce8e6;
+}
+
+/* Visibilidad (11A) */
+
+.mor-rep-visibility-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+  margin-bottom: var(--space-4);
+}
+
+.mor-rep-visibility-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 220px;
+}
+
+.mor-rep-visibility-summary p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.mor-rep-visibility-badge-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.mor-rep-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  cursor: pointer;
+}
+
+.mor-rep-checkbox input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+}
+
+/* Botonera del formulario */
+
+.mor-rep-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.mor-rep-success-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius);
+  background: #e4f3e9;
+  color: var(--color-text);
+}
+
+.mor-rep-success-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-success);
+}
+
+.mor-rep-success-banner p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+/* Modales nativos <dialog> (11A, 12, 13) */
+
+.mor-rep-dialog {
+  width: min(600px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(21, 36, 64, 0.22);
+}
+
+.mor-rep-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.mor-rep-dialog-content {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.mor-rep-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mor-rep-dialog-header h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+}
+
+.mor-rep-dialog-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.mor-rep-dialog-close:hover {
+  background: var(--color-bg);
+}
+
+.mor-rep-visibility-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.mor-rep-visibility-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 76px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mor-rep-visibility-option:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.mor-rep-visibility-option--selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.mor-rep-visibility-icon,
+.mor-rep-visibility-check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--color-primary);
+}
+
+.mor-rep-visibility-copy {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mor-rep-visibility-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mor-rep-review-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mor-rep-summary-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+}
+
+.mor-rep-summary-list div {
+  display: grid;
+  gap: 2px;
+}
+
+.mor-rep-summary-list dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.mor-rep-summary-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mor-rep-submitted {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mor-rep-submitted-badge {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #e4f3e9;
+  color: var(--color-success);
+}
+
+.mor-rep-dialog-footer,
+.mor-rep-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Foco y accesibilidad */
+
+.mor-rep-page :is(button, input, textarea):focus-visible,
+.mor-rep-dialog :is(button):focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .mor-rep-urgency-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .mor-rep-category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mor-rep-form-actions,
+  .mor-rep-dialog-actions,
+  .mor-rep-dialog-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mor-rep-choice-card,
+  .mor-rep-urgency-card {
+    transition: none;
+  }
+}
