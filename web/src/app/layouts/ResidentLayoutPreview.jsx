@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 
 import {
@@ -24,6 +23,12 @@ import ResidentHomePage from
 
 import ResidentMapPage from
   '../../features/mor-map/pages/ResidentMapPage.jsx';
+
+import EventsPage from
+  '../../features/mor-part/pages/EventsPage.jsx';
+
+import CommunityHomePage from
+  '../../features/mor-part/pages/CommunityHomePage.jsx';
 
 export default function ResidentLayoutPreview() {
   const navigate = useNavigate();
@@ -91,6 +96,14 @@ export default function ResidentLayoutPreview() {
         ) : section === 'mapa' ? (
 
           <ResidentMapPage />
+
+        ) : section === 'eventos' ? (
+
+          <EventsPage />
+
+        ) : section === 'comunidad' ? (
+
+          <CommunityHomePage />
 
         ) : (
 
