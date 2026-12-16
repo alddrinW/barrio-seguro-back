@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+/*
+  Tokens del diseño. Cada variable genera sus utilidades:
+  --color-primary  →  bg-primary, text-primary, border-primary…
+*/
+@theme {
+  --font-sans: Inter, Arial, sans-serif;
+
+  /* El diseño original hereda interlineado 1.5; Tailwind trae uno propio por tamaño. */
+  --text-xs--line-height: 1.5;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.5;
+  --text-lg--line-height: 1.5;
+  --text-xl--line-height: 1.5;
+  --text-2xl--line-height: 1.5;
+  --text-4xl--line-height: 1.5;
+
+  /* Marca */
+  --color-primary: #2d59a7;
+  --color-primary-hover: #234786;
+  --color-primary-soft: #e5edf9;
+
+  /* Estados */
+  --color-danger: #b72e25;
+  --color-danger-soft: #fce8e6;
+  --color-success: #26734b;
+  --color-success-soft: #e7f3eb;
+  --color-warning: #865d0c;
+  --color-warning-soft: #fff2d6;
+  --color-warning-soft-hover: #fdecc4;
+  --color-warning-accent: #f6e3b4;
+  --color-warning-border: #e1a524;
+  --color-warning-text: #795309;
+  --color-important: #95620b;
+
+  /* Neutros */
+  --color-ink: #152440;
+  --color-muted: #526277;
+  --color-canvas: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-line: #dce3ed;
+  --color-field: #8998ad;
+  --color-neutral-soft: #e8edf2;
+  --color-action-hover: #fafcff;
+  --color-map: #e5ece7;
+
+  /* Sombras */
+  --shadow-dialog: 0 24px 64px rgb(21 36 64 / 0.22);
+  --shadow-card-hover: 0 4px 12px rgb(21 36 64 / 0.06);
+}
+
+/* Estilos base globales (equivalen al antiguo global.css). */
+@layer base {
+  body {
+    @apply bg-canvas text-ink;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0 0 1rem;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  small {
+    color: var(--color-muted);
+  }
+}
