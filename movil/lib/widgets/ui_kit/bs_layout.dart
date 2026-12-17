@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
@@ -162,29 +163,27 @@ class BsFormScaffold extends StatelessWidget {
           children: [
             ?topBar,
             Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                      child: Column(
+              child: LayoutBuilder(
+                builder: (context, viewport) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                  child: _ActionsAtBottom(
+                    // Alto mínimo = pantalla visible (menos el padding).
+                    minHeight: viewport.maxHeight - 40,
+                    gap: 24,
+                    children: [
+                      body,
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          body,
-                          if (actions.isNotEmpty) ...[
-                            const Spacer(),
-                            const SizedBox(height: 24),
-                            for (var i = 0; i < actions.length; i++) ...[
-                              if (i > 0) const SizedBox(height: 8),
-                              actions[i],
-                            ],
+                          for (var i = 0; i < actions.length; i++) ...[
+                            if (i > 0) const SizedBox(height: 8),
+                            actions[i],
                           ],
                         ],
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
             ?bottomNavigation,
@@ -193,6 +192,117 @@ class BsFormScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Coloca el cuerpo arriba y las acciones al pie de la pantalla; si no
+/// caben, las acciones siguen al cuerpo y todo se desplaza.
+///
+/// Mide a sus hijos directamente en vez de usar alturas intrínsecas (como
+/// haría un `Spacer` dentro de `SliverFillRemaining`), porque un campo
+/// multilínea con texto puede informar una altura intrínseca menor a la real.
+class _ActionsAtBottom extends MultiChildRenderObjectWidget {
+  final double minHeight;
+  final double gap;
+
+  const _ActionsAtBottom({
+    required this.minHeight,
+    required this.gap,
+    required super.children,
+  });
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderActionsAtBottom(minHeight: minHeight, gap: gap);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderActionsAtBottom renderObject,
+  ) {
+    renderObject
+      ..minHeight = minHeight
+      ..gap = gap;
+  }
+}
+
+class _BottomParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderActionsAtBottom extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _BottomParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _BottomParentData> {
+  _RenderActionsAtBottom({required double minHeight, required double gap}) {
+    _minHeight = minHeight;
+    _gap = gap;
+  }
+
+  late double _minHeight;
+  set minHeight(double value) {
+    if (value == _minHeight) return;
+    _minHeight = value;
+    markNeedsLayout();
+  }
+
+  late double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _BottomParentData) {
+      child.parentData = _BottomParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final body = firstChild!;
+    final actions = childAfter(body)!;
+    final width = constraints.maxWidth;
+    final childConstraints = BoxConstraints.tightFor(width: width);
+    body.layout(childConstraints, parentUsesSize: true);
+    actions.layout(childConstraints, parentUsesSize: true);
+    final gap = actions.size.height == 0 ? 0.0 : _gap;
+    final natural = body.size.height + gap + actions.size.height;
+    final height = constraints.constrainHeight(
+      natural < _minHeight ? _minHeight : natural,
+    );
+    size = Size(width, height);
+    (body.parentData! as _BottomParentData).offset = Offset.zero;
+    (actions.parentData! as _BottomParentData).offset = Offset(
+      0,
+      height - actions.size.height,
+    );
+  }
+
+  double _sumHeights(double Function(RenderBox) measure) {
+    final body = firstChild;
+    final actions = body == null ? null : childAfter(body);
+    final natural =
+        (body == null ? 0 : measure(body)) +
+        _gap +
+        (actions == null ? 0 : measure(actions));
+    return natural < _minHeight ? _minHeight : natural;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _sumHeights((c) => c.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _sumHeights((c) => c.getMaxIntrinsicHeight(width));
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// Fila de ajustes con chevron ("Editar perfil ›").
