@@ -27,10 +27,18 @@ import '../screens/interbarrial/review_link_request_screen.dart';
 import '../screens/interbarrial/share_alert_screen.dart';
 import '../screens/interbarrial/presidency_messages_screen.dart';
 import '../screens/interbarrial/inter_stats_screen.dart';
+import '../models/account_models.dart';
 import '../models/aviso_models.dart';
+import '../screens/acceso/account_status_screen.dart';
+import '../screens/acceso/community_invitation_screen.dart';
+import '../screens/acceso/external_collaborator_screen.dart';
+import '../screens/acceso/membership_status_screen.dart';
+import '../screens/acceso/presidency_transfer_screen.dart';
+import '../screens/acceso/restricted_access_screen.dart';
 import '../screens/directiva/directiva_summary_screen.dart';
 import '../screens/directiva/avisos_management_screen.dart';
 import '../screens/directiva/aviso_detail_screen.dart';
+import '../screens/perfil/family_unit_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -47,6 +55,14 @@ abstract final class AppRoutes {
   static const String profile = '/perfil';
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/cambiar-contrasena';
+  static const String familyUnit = '/perfil/unidad-familiar';
+  static const String membershipStatus = '/acceso/solicitud';
+  static const String inactiveAccount = '/acceso/cuenta-inactiva';
+  static const String suspendedAccount = '/acceso/cuenta-suspendida';
+  static const String restrictedAccess = '/acceso/acceso-restringido';
+  static const String communityInvitation = '/acceso/invitacion';
+  static const String externalCollaborator = '/acceso/colaborador-externo';
+  static const String presidencyTransfer = '/directiva/traspasar-presidencia';
   static const String demo = '/demo';
 
   // ADM-INT · Red interbarrial
@@ -119,6 +135,36 @@ abstract final class AppRoutes {
         return _page(settings, const EditProfileScreen());
       case changePassword:
         return _page(settings, const ChangePasswordScreen());
+      case familyUnit:
+        return _page(settings, const FamilyUnitScreen());
+      case membershipStatus:
+        return _page(
+          settings,
+          MembershipStatusScreen(
+            initialInfo: settings.arguments as MembershipStatusInfo?,
+          ),
+        );
+      case inactiveAccount:
+        return _page(settings, const InactiveAccountScreen());
+      case suspendedAccount:
+        final args = settings.arguments as ({String reason, String validUntil})?;
+        return _page(
+          settings,
+          args == null
+              ? const SuspendedAccountScreen()
+              : SuspendedAccountScreen(
+                  reason: args.reason,
+                  validUntil: args.validUntil,
+                ),
+        );
+      case restrictedAccess:
+        return _page(settings, const RestrictedAccessScreen());
+      case communityInvitation:
+        return _page(settings, const CommunityInvitationScreen());
+      case externalCollaborator:
+        return _page(settings, const ExternalCollaboratorScreen());
+      case presidencyTransfer:
+        return _page(settings, const PresidencyTransferScreen());
       case demo:
         return _page(settings, const DemoScreen());
       case interbarrial:
@@ -259,6 +305,40 @@ abstract final class AppNavigator {
 
   static void toChangePassword(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.changePassword);
+
+  static void toFamilyUnit(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.familyUnit);
+
+  static void toMembershipStatus(
+    BuildContext context, [
+    MembershipStatusInfo? info,
+  ]) => Navigator.of(
+    context,
+  ).pushNamed(AppRoutes.membershipStatus, arguments: info);
+
+  static void toInactiveAccount(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.inactiveAccount);
+
+  static void toSuspendedAccount(
+    BuildContext context, {
+    required String reason,
+    required String validUntil,
+  }) => Navigator.of(context).pushNamed(
+    AppRoutes.suspendedAccount,
+    arguments: (reason: reason, validUntil: validUntil),
+  );
+
+  static void toRestrictedAccess(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.restrictedAccess);
+
+  static void toCommunityInvitation(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.communityInvitation);
+
+  static void toExternalCollaborator(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.externalCollaborator);
+
+  static void toPresidencyTransfer(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.presidencyTransfer);
 
   static void toDemo(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.demo);

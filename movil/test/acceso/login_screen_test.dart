@@ -161,4 +161,74 @@ void main() {
     await tapVisible(tester, find.widgetWithText(TextButton, 'Iniciar sesión'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('ACC 19 solicitud pendiente y actualización a rechazada (ACC 30)', (
+    tester,
+  ) async {
+    final deps = TestDeps()..demo.accountState = DemoAccountState.pending;
+    await pumpRoute(tester, AppRoutes.login, deps: deps);
+
+    await _login(tester, DemoAccount.nationalId, DemoAccount.password);
+
+    expect(find.text('Solicitud pendiente'), findsOneWidget);
+    expect(find.text('En revisión'), findsOneWidget);
+    expect(find.text('Revisión de la directiva'), findsOneWidget);
+
+    deps.demo.accountState = DemoAccountState.rejected;
+    await tapVisible(
+      tester,
+      find.widgetWithText(TextButton, 'Actualizar estado'),
+    );
+
+    expect(find.text('No se aprobó tu solicitud'), findsOneWidget);
+    expect(find.text('Rechazada'), findsOneWidget);
+    expect(find.text('Pedir revisión'), findsOneWidget);
+  });
+
+  testWidgets('ACC 20 cuenta inactiva abre pantalla y permite pedir revisión', (
+    tester,
+  ) async {
+    final deps = TestDeps()..demo.accountState = DemoAccountState.inactive;
+    await pumpRoute(tester, AppRoutes.login, deps: deps);
+
+    await _login(tester, DemoAccount.nationalId, DemoAccount.password);
+
+    expect(find.text('Tu cuenta está inactiva'), findsOneWidget);
+    await tapVisible(
+      tester,
+      find.widgetWithText(TextButton, 'Contactar a la directiva'),
+    );
+
+    // Valida motivo obligatorio en la hoja.
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Enviar solicitud'));
+    expect(find.text('Escribe el motivo de tu solicitud.'), findsOneWidget);
+
+    await enter(
+      tester,
+      find.byKey(const Key('account-review-note')),
+      'Regresé al barrio y necesito reactivar mi cuenta.',
+    );
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Enviar solicitud'));
+    expect(
+      find.text('Solicitud de revisión enviada a la directiva.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('ACC 35 cuenta suspendida muestra motivo, vigencia y revisión', (
+    tester,
+  ) async {
+    final deps = TestDeps()..demo.accountState = DemoAccountState.suspended;
+    await pumpRoute(tester, AppRoutes.login, deps: deps);
+
+    await _login(tester, DemoAccount.nationalId, DemoAccount.password);
+
+    expect(find.text('Tu cuenta está suspendida'), findsOneWidget);
+    expect(find.text('Suspensión temporal'), findsOneWidget);
+    expect(
+      find.text('Incumplimiento de las normas de convivencia.'),
+      findsOneWidget,
+    );
+    expect(find.text('Hasta el 20 dic 2026'), findsOneWidget);
+  });
 }

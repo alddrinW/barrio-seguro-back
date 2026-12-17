@@ -44,8 +44,11 @@ class AppScope extends InheritedWidget {
     );
   }
 
+  static AppScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>();
+
   static AppScope of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
+    final scope = maybeOf(context);
     assert(scope != null, 'Falta AppScope sobre MaterialApp.');
     return scope!;
   }

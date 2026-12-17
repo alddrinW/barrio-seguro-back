@@ -43,10 +43,31 @@ extension DemoScenarioLabel on DemoScenario {
   }
 }
 
+/// Escenarios de estado de cuenta al iniciar sesión (ACC 19 / 20 / 35).
+enum DemoAccountState { active, pending, rejected, inactive, suspended }
+
+extension DemoAccountStateLabel on DemoAccountState {
+  String get label {
+    switch (this) {
+      case DemoAccountState.active:
+        return 'Activa (acceso normal)';
+      case DemoAccountState.pending:
+        return 'Solicitud pendiente (ACC 19)';
+      case DemoAccountState.rejected:
+        return 'Solicitud rechazada (ACC 30)';
+      case DemoAccountState.inactive:
+        return 'Cuenta inactiva (ACC 20)';
+      case DemoAccountState.suspended:
+        return 'Cuenta suspendida (ACC 35)';
+    }
+  }
+}
+
 /// Ajustes del "Modo demo": permite provocar cada estado sin backend.
 class DemoSettings extends ChangeNotifier {
   DemoScenario _scenario = DemoScenario.normal;
   bool _expiredResetLink = false;
+  DemoAccountState _accountState = DemoAccountState.active;
 
   /// Latencia normal de las respuestas simuladas.
   final Duration baseLatency;
@@ -65,6 +86,14 @@ class DemoSettings extends ChangeNotifier {
   set expiredResetLink(bool value) {
     if (value == _expiredResetLink) return;
     _expiredResetLink = value;
+    notifyListeners();
+  }
+
+  /// Estado simulado de la cuenta al iniciar sesión o consultar solicitud.
+  DemoAccountState get accountState => _accountState;
+  set accountState(DemoAccountState value) {
+    if (value == _accountState) return;
+    _accountState = value;
     notifyListeners();
   }
 

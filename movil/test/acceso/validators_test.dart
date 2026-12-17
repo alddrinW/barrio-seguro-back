@@ -70,6 +70,23 @@ void main() {
     });
   });
 
+  group('Validators.invitationCode y collaboratorCode', () {
+    test('invitationCode permite códigos alfanuméricos como JIP-VENC', () {
+      expect(Validators.invitationCode('JIP-2026'), isNull);
+      expect(Validators.invitationCode('jip-venc'), isNull);
+      expect(Validators.invitationCode('JIP-AGOT'), isNull);
+      expect(Validators.invitationCode('INVALIDO'), isNotNull);
+      expect(Validators.invitationCode(''), isNotNull);
+    });
+
+    test('collaboratorCode acepta formato de colaborador', () {
+      expect(Validators.collaboratorCode('JIP-COL-2026'), isNull);
+      expect(Validators.collaboratorCode('JIP-2026'), isNull);
+      expect(Validators.collaboratorCode('ABC'), isNotNull);
+      expect(Validators.collaboratorCode(''), isNotNull);
+    });
+  });
+
   group('LoginAttemptLimiter (5 intentos → 15 minutos)', () {
     test('bloquea en el quinto fallo y libera a los 15 minutos', () {
       var now = DateTime(2026, 12, 16, 10);

@@ -222,6 +222,64 @@ void main() {
     await _shot(t, 'acceso/ACC-16-revisa-tu-contrasena');
   });
 
+  testWidgets('ACC 19 / 20 / 24 / 26 / 27 / 28 / 29 / 30 / 31 / 32 / 33 / 34 / 35', (t) async {
+    final pending = TestDeps()..demo.accountState = DemoAccountState.pending;
+    await pumpRoute(t, AppRoutes.membershipStatus, deps: pending);
+    await _shot(t, 'acceso/ACC-19-solicitud-pendiente');
+
+    pending.demo.accountState = DemoAccountState.rejected;
+    await tapVisible(t, find.widgetWithText(TextButton, 'Actualizar estado'));
+    await _shot(t, 'acceso/ACC-30-solicitud-rechazada');
+
+    await pumpRoute(t, AppRoutes.inactiveAccount);
+    await _shot(t, 'acceso/ACC-20-cuenta-inactiva');
+
+    await pumpRoute(t, AppRoutes.suspendedAccount);
+    await _shot(t, 'acceso/ACC-35-cuenta-suspendida');
+
+    await pumpRoute(t, AppRoutes.familyUnit, signedIn: true);
+    await _shot(t, 'acceso/ACC-24-unidad-familiar-vacia');
+    await tapVisible(t, find.widgetWithText(TextButton, 'Agregar familiar'));
+    await _shot(t, 'acceso/ACC-26-agregar-familiar');
+
+    await pumpRoute(t, AppRoutes.communityInvitation);
+    await enter(t, find.byKey(const Key('invitation-code')), DemoAccount.validCode);
+    await _shot(t, 'acceso/ACC-27-invitacion-comunitaria');
+    await tapVisible(
+      t,
+      find.widgetWithText(TextButton, 'Aceptar y enviar solicitud'),
+    );
+    await _shot(t, 'acceso/ACC-28-invitacion-aceptada');
+
+    await pumpRoute(t, AppRoutes.communityInvitation);
+    await enter(t, find.byKey(const Key('invitation-code')), DemoAccount.expiredCode);
+    await tapVisible(
+      t,
+      find.widgetWithText(TextButton, 'Aceptar y enviar solicitud'),
+    );
+    await _shot(t, 'acceso/ACC-29-invitacion-no-disponible');
+
+    await pumpRoute(t, AppRoutes.restrictedAccess, signedIn: true);
+    await _shot(t, 'acceso/ACC-31-acceso-restringido');
+
+    await pumpRoute(t, AppRoutes.externalCollaborator);
+    await _shot(t, 'acceso/ACC-32-colaborador-externo');
+
+    await pumpRoute(t, AppRoutes.presidencyTransfer, signedIn: true);
+    await _shot(t, 'acceso/ACC-33-traspaso-presidencia');
+    await enter(
+      t,
+      find.byKey(const Key('presidency-password')),
+      DemoAccount.password,
+    );
+    await tapVisible(
+      t,
+      find.textContaining('Revisé a la persona destinataria'),
+    );
+    await tapVisible(t, find.widgetWithText(TextButton, 'Confirmar traspaso'));
+    await _shot(t, 'acceso/ACC-34-traspaso-confirmado');
+  });
+
   testWidgets('Texto al 200 % y modo demo', (t) async {
     await pumpRoute(t, AppRoutes.login, textScale: 2);
     await _shot(t, 'acceso/A11Y-iniciar-sesion-texto-200');

@@ -165,4 +165,66 @@ void main() {
     expect(find.text('Juntos por un barrio más seguro'), findsOneWidget);
     expect(deps.session.isSignedIn, isFalse);
   });
+
+  testWidgets('ACC 24 / ACC 26 unidad familiar vacía y agregar familiar', (
+    tester,
+  ) async {
+    await pumpRoute(tester, AppRoutes.profile, signedIn: true);
+
+    await tapVisible(tester, find.text('Unidad familiar · Familia Torres'));
+
+    expect(find.text('Aún no hay otros familiares'), findsOneWidget);
+    expect(find.text('Titular · 1 integrante'), findsOneWidget);
+
+    await tapVisible(
+      tester,
+      find.widgetWithText(TextButton, 'Agregar familiar'),
+    );
+
+    // Valida campos requeridos.
+    await tapVisible(
+      tester,
+      find.widgetWithText(TextButton, 'Guardar familiar'),
+    );
+    expect(find.text('Ingresa los nombres del familiar.'), findsOneWidget);
+    expect(find.text('Ingresa los apellidos del familiar.'), findsOneWidget);
+    expect(find.text('Selecciona un parentesco o vínculo.'), findsOneWidget);
+
+    await enter(tester, find.byKey(const Key('family-first-name')), 'Carlos');
+    await enter(tester, find.byKey(const Key('family-last-name')), 'Torres');
+    await tapVisible(
+      tester,
+      find.descendant(
+        of: find.byKey(const Key('family-relation')),
+        matching: find.byType(DropdownButtonFormField<String>),
+      ),
+    );
+    await tester.tap(find.text('Cónyuge').last);
+    await tester.pumpAndSettle();
+
+    await tapVisible(
+      tester,
+      find.widgetWithText(TextButton, 'Guardar familiar'),
+    );
+
+    expect(find.text('Carlos Torres'), findsOneWidget);
+    expect(find.text('Cónyuge'), findsOneWidget);
+    expect(
+      find.text('Familia Torres · 2 integrantes. Ana Torres es la titular.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('ACC 24 escenario empty y error de red en unidad familiar', (
+    tester,
+  ) async {
+    final deps = TestDeps()..demo.scenario = DemoScenario.networkError;
+    await pumpRoute(tester, AppRoutes.familyUnit, deps: deps, signedIn: true);
+
+    expect(find.text('No pudimos cargar la unidad familiar'), findsOneWidget);
+
+    deps.demo.scenario = DemoScenario.empty;
+    await tapVisible(tester, find.widgetWithText(TextButton, 'Reintentar'));
+    expect(find.text('Aún no hay otros familiares'), findsOneWidget);
+  });
 }

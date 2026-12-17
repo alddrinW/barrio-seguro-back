@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
+import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/ui_feedback.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
@@ -35,7 +36,7 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 28),
                     _buildAvisosSection(),
                     const SizedBox(height: 28),
-                    _buildComunidadSection(),
+                    _buildComunidadSection(context),
                     const SizedBox(height: 28),
                     _buildConfianzaSection(),
                   ],
@@ -281,7 +282,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildComunidadSection() {
+  Widget _buildComunidadSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -289,17 +290,27 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 12),
         SurfaceCard(
           child: Column(
-            children: const [
-              _CommunityRow(
+            children: [
+              const _CommunityRow(
                 icon: Icons.directions_car_outlined,
                 label: 'Placa ABC-123',
               ),
-              _DividerLine(),
-              _CommunityRow(icon: Icons.build_outlined, label: 'Taller'),
-              _DividerLine(),
+              const _DividerLine(),
+              const _CommunityRow(icon: Icons.build_outlined, label: 'Taller'),
+              const _DividerLine(),
               _CommunityRow(
                 icon: Icons.groups_outlined,
                 label: 'Comité de barrio',
+                onTap: () {
+                  final role = AppScope.maybeOf(
+                    context,
+                  )?.session.profile?.roleLabel;
+                  if (role == 'Directiva' || role == 'Presidencia') {
+                    AppNavigator.toDirectiva(context);
+                  } else {
+                    AppNavigator.toRestrictedAccess(context);
+                  }
+                },
               ),
             ],
           ),
@@ -479,12 +490,17 @@ class _NeedCard extends StatelessWidget {
 class _CommunityRow extends StatelessWidget {
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
 
-  const _CommunityRow({required this.icon, required this.label});
+  const _CommunityRow({
+    required this.icon,
+    required this.label,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
@@ -510,6 +526,8 @@ class _CommunityRow extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return row;
+    return InkWell(onTap: onTap, child: row);
   }
 }
 

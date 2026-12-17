@@ -71,4 +71,25 @@ abstract final class Validators {
     }
     return null;
   }
+
+  /// Código de invitación comunitaria: permite códigos como `JIP-2026`,
+  /// `JIP-VENC` o `JIP-AGOT` para que el servidor informe su estado real.
+  static String? invitationCode(String value) {
+    final v = value.trim().toUpperCase();
+    if (v.isEmpty) return 'Ingresa el código que te entregó la directiva.';
+    if (!RegExp(r'^[A-Z]{3}-[A-Z0-9]{4}$').hasMatch(v)) {
+      return 'El código tiene 3 letras, un guion y 4 caracteres (ejemplo: JIP-2026).';
+    }
+    return null;
+  }
+
+  /// Código de colaborador externo: formato `JIP-COL-2026` o `JIP-2026`.
+  static String? collaboratorCode(String value) {
+    final v = value.trim().toUpperCase();
+    if (v.isEmpty) return 'Ingresa el código de colaborador.';
+    if (!RegExp(r'^[A-Z]{3}(?:-[A-Z0-9]{3,4})+$').hasMatch(v)) {
+      return 'Revisa el formato del código (ejemplo: JIP-COL-2026).';
+    }
+    return null;
+  }
 }

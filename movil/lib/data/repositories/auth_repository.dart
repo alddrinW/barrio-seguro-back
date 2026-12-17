@@ -33,6 +33,35 @@ abstract interface class AuthRepository {
 
   /// `PATCH /auth/password`. Cierra las demás sesiones.
   Future<void> changePassword({required String current, required String next});
+
+  /// Consulta el estado de la solicitud de pertenencia (ACC 19 / ACC 30).
+  Future<MembershipStatusInfo> checkMembershipStatus();
+
+  /// Lista los integrantes agregados a la unidad familiar (ACC 24 / ACC 26).
+  Future<List<FamilyMember>> familyMembers();
+
+  /// Registra un nuevo integrante en la unidad familiar (ACC 26).
+  Future<FamilyMember> addFamilyMember({
+    required String firstName,
+    required String lastName,
+    required String relation,
+  });
+
+  /// Acepta una invitación comunitaria y envía la solicitud de revisión (ACC 27 / 28).
+  Future<CommunityCodeResult> acceptCommunityInvitation(String code);
+
+  /// Registra un colaborador externo con código e institución (ACC 32).
+  Future<UserProfile> registerExternalCollaborator(CollaboratorDraft draft);
+
+  /// Traspasa la presidencia vigente a otra persona verificada (ACC 33 / 34).
+  Future<PresidencyTransferResult> transferPresidency({
+    required String currentPresident,
+    required String newPresidentCandidate,
+    required String password,
+  });
+
+  /// Envía una solicitud de revisión para cuentas inactivas o suspendidas (ACC 20 / 35).
+  Future<void> requestAccountReview(String note);
 }
 
 /// Error base de los repositorios.
@@ -75,4 +104,34 @@ class WrongCurrentPasswordException extends RepositoryException {
 /// La contraseña nueva es igual a la anterior.
 class SamePasswordException extends RepositoryException {
   const SamePasswordException();
+}
+
+/// La solicitud de registro sigue en revisión por la directiva (ACC 19).
+class PendingAccountException extends RepositoryException {
+  final MembershipStatusInfo info;
+
+  const PendingAccountException(this.info);
+}
+
+/// La cuenta está inactiva y requiere revisión de la directiva (ACC 20).
+class InactiveAccountException extends RepositoryException {
+  const InactiveAccountException();
+}
+
+/// La cuenta tiene una suspensión temporal vigente (ACC 35).
+class SuspendedAccountException extends RepositoryException {
+  final String reason;
+  final String validUntil;
+
+  const SuspendedAccountException({
+    required this.reason,
+    required this.validUntil,
+  });
+}
+
+/// La invitación comunitaria está vencida, inválida o agotada (ACC 29).
+class UnavailableInvitationException extends RepositoryException {
+  final InvitationUnavailableReason reason;
+
+  const UnavailableInvitationException(this.reason);
 }

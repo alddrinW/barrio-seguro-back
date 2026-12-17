@@ -79,7 +79,33 @@ class DemoScreen extends StatelessWidget {
             Semantics(
               header: true,
               child: const Text(
-                'Pantallas por rol',
+                'Estado de cuenta al iniciar sesión',
+                style: AppTextStyles.strong,
+              ),
+            ),
+            const SizedBox(height: 8),
+            RadioGroup<DemoAccountState>(
+              groupValue: demo.accountState,
+              onChanged: (v) {
+                if (v != null) demo.accountState = v;
+              },
+              child: Column(
+                children: [
+                  for (final state in DemoAccountState.values)
+                    RadioListTile<DemoAccountState>(
+                      value: state,
+                      title: Text(state.label, style: AppTextStyles.body),
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: AppColors.primary,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: const Text(
+                'Pantallas por rol y acceso',
                 style: AppTextStyles.strong,
               ),
             ),
@@ -93,6 +119,26 @@ class DemoScreen extends StatelessWidget {
               label: 'Resumen de la directiva',
               onPressed: () => AppNavigator.toDirectiva(context),
             ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Traspasar presidencia (ACC 33)',
+              onPressed: () => AppNavigator.toPresidencyTransfer(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Acceso restringido (ACC 31)',
+              onPressed: () => AppNavigator.toRestrictedAccess(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Invitación comunitaria (ACC 27)',
+              onPressed: () => AppNavigator.toCommunityInvitation(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Colaborador externo (ACC 32)',
+              onPressed: () => AppNavigator.toExternalCollaborator(context),
+            ),
             const SizedBox(height: 16),
             const BsNoteCard(
               title: 'Datos de prueba',
@@ -101,6 +147,8 @@ class DemoScreen extends StatelessWidget {
                   'Correo: ${DemoAccount.email}\n'
                   'Contrasena: ${DemoAccount.password}\n'
                   'Codigo valido: ${DemoAccount.validCode} / invalido: ${DemoAccount.invalidCode}\n'
+                  'Invitacion vencida: ${DemoAccount.expiredCode} / agotada: ${DemoAccount.exhaustedCode}\n'
+                  'Colaborador: ${DemoAccount.collaboratorCode}\n'
                   'Bloqueo: 5 intentos fallidos -> 15 minutos.',
             ),
           ],

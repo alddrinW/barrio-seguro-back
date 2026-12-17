@@ -118,6 +118,22 @@ class _LoginScreenState extends State<LoginScreen> {
         secondaryLabel: 'Recuperar contraseña',
       );
       if (recover && mounted) AppNavigator.toRecoverPassword(context);
+    } on PendingAccountException catch (e) {
+      if (!mounted) return;
+      setState(() => _status = _LoginStatus.idle);
+      AppNavigator.toMembershipStatus(context, e.info);
+    } on InactiveAccountException {
+      if (!mounted) return;
+      setState(() => _status = _LoginStatus.idle);
+      AppNavigator.toInactiveAccount(context);
+    } on SuspendedAccountException catch (e) {
+      if (!mounted) return;
+      setState(() => _status = _LoginStatus.idle);
+      AppNavigator.toSuspendedAccount(
+        context,
+        reason: e.reason,
+        validUntil: e.validUntil,
+      );
     } on NetworkException {
       if (!mounted) return;
       setState(() => _status = _LoginStatus.network);

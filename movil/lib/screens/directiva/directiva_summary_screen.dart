@@ -177,6 +177,13 @@ class _SummaryBody extends StatelessWidget {
           onAction: () => UiFeedback.showInDevelopment(context, 'Vigilancia'),
         ),
         const SizedBox(height: 16),
+        _SummaryCard(
+          title: 'Presidencia del barrio',
+          detail: 'Solo la presidencia vigente puede iniciar el traspaso.',
+          action: 'Traspasar presidencia',
+          onAction: () => AppNavigator.toPresidencyTransfer(context),
+        ),
+        const SizedBox(height: 16),
         SurfaceCard(
           padding: const EdgeInsets.all(16),
           child: Column(

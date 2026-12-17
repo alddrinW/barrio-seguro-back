@@ -5,7 +5,6 @@ import '../../navigation/app_routes.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/layout/app_header.dart';
 import '../../widgets/ui_kit/bs_button.dart';
@@ -158,8 +157,7 @@ class _ProfileBody extends StatelessWidget {
               BsSettingsRow(label: 'Editar perfil', onTap: onEdit),
               BsSettingsRow(
                 label: 'Unidad familiar · Familia ${profile.lastName}',
-                onTap: () =>
-                    UiFeedback.showInDevelopment(context, 'Unidad familiar'),
+                onTap: () => AppNavigator.toFamilyUnit(context),
               ),
               BsSettingsRow(
                 label: 'Cambiar contraseña',

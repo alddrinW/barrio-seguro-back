@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
 import '../../widgets/ui_kit/bs_button.dart';
 
 /// ACC 01 · Bienvenida.
@@ -67,17 +66,13 @@ class WelcomeScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     BsButton.text(
                       label: 'Tengo una invitación comunitaria',
-                      onPressed: () => UiFeedback.showInDevelopment(
-                        context,
-                        'Invitación comunitaria',
-                      ),
+                      onPressed: () =>
+                          AppNavigator.toCommunityInvitation(context),
                     ),
                     BsButton.text(
                       label: 'Soy colaborador externo',
-                      onPressed: () => UiFeedback.showInDevelopment(
-                        context,
-                        'Colaborador externo',
-                      ),
+                      onPressed: () =>
+                          AppNavigator.toExternalCollaborator(context),
                     ),
                     const SizedBox(height: 12),
                     Text(
