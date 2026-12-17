@@ -8,29 +8,6 @@ import '../screens/map/incident_filters_screen.dart';
 import '../screens/map/highlighted_report_screen.dart';
 import '../screens/map/empty_reports_screen.dart';
 import '../screens/map/place_detail_screen.dart';
-import '../screens/acceso/welcome_screen.dart';
-import '../screens/acceso/login_screen.dart';
-import '../screens/acceso/register_screen.dart';
-import '../screens/acceso/account_created_screen.dart';
-import '../screens/acceso/recover_password_screen.dart';
-import '../screens/acceso/check_email_screen.dart';
-import '../screens/acceso/new_password_screen.dart';
-import '../screens/acceso/link_expired_screen.dart';
-import '../screens/acceso/password_updated_screen.dart';
-import '../screens/perfil/profile_screen.dart';
-import '../screens/perfil/edit_profile_screen.dart';
-import '../screens/perfil/change_password_screen.dart';
-import '../screens/demo/demo_screen.dart';
-import '../screens/interbarrial/linked_neighborhoods_screen.dart';
-import '../screens/interbarrial/connect_neighborhood_screen.dart';
-import '../screens/interbarrial/review_link_request_screen.dart';
-import '../screens/interbarrial/share_alert_screen.dart';
-import '../screens/interbarrial/presidency_messages_screen.dart';
-import '../screens/interbarrial/inter_stats_screen.dart';
-import '../models/aviso_models.dart';
-import '../screens/directiva/directiva_summary_screen.dart';
-import '../screens/directiva/avisos_management_screen.dart';
-import '../screens/directiva/aviso_detail_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -70,6 +47,12 @@ abstract final class AppRoutes {
   static const String highlightedReport = '/map/reports/highlighted';
   static const String emptyState = '/map/reports/empty';
 
+  // ADM-SEG · Roles, accesos y reportes por validar
+  static const String securityHub = '/seguridad';
+  static const String rolesPermissions = '/seguridad/roles';
+  static const String editUserAccess = '/seguridad/usuario';
+  static const String pendingReports = '/seguridad/reportes-por-validar';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case home:
@@ -88,75 +71,7 @@ abstract final class AppRoutes {
       case highlightedReport:
         return _page(settings, const HighlightedReportScreen());
       case emptyState:
-        return _page(settings, const EmptyReportsScreen());
-      case welcome:
-        return _page(settings, const WelcomeScreen());
-      case login:
-        return _page(settings, const LoginScreen());
-      case register:
-        return _page(settings, const RegisterScreen());
-      case accountCreated:
-        return _page(settings, const AccountCreatedScreen());
-      case recoverPassword:
-        return _page(settings, const RecoverPasswordScreen());
-      case checkEmail:
-        return _page(
-          settings,
-          CheckEmailScreen(email: settings.arguments as String? ?? ''),
-        );
-      case newPassword:
-        return _page(
-          settings,
-          NewPasswordScreen(token: settings.arguments as String? ?? ''),
-        );
-      case linkExpired:
-        return _page(settings, const LinkExpiredScreen());
-      case passwordUpdated:
-        return _page(settings, const PasswordUpdatedScreen());
-      case profile:
-        return _page(settings, const ProfileScreen());
-      case editProfile:
-        return _page(settings, const EditProfileScreen());
-      case changePassword:
-        return _page(settings, const ChangePasswordScreen());
-      case demo:
-        return _page(settings, const DemoScreen());
-      case interbarrial:
-        return _page(settings, const LinkedNeighborhoodsScreen());
-      case interConnect:
-        return _page(settings, const ConnectNeighborhoodScreen());
-      case interReview:
-        return _page(
-          settings,
-          ReviewLinkRequestScreen(
-            linkId: settings.arguments as String? ?? 'el-valle',
-          ),
-        );
-      case interShare:
-        return _page(settings, const ShareAlertScreen());
-      case interMessages:
-        return _page(
-          settings,
-          PresidencyMessagesScreen(
-            linkId: settings.arguments as String? ?? 'la-paz',
-          ),
-        );
-      case interStats:
-        return _page(settings, const InterStatsScreen());
-      case directiva:
-        return _page(settings, const DirectivaSummaryScreen());
-      case avisos:
-        return _page(
-          settings,
-          AvisosManagementScreen(
-            initialStatus: settings.arguments as AvisoStatus?,
-          ),
-        );
-      case avisoDetail:
-        return _page(
-          settings,
-          AvisoDetailScreen(code: settings.arguments as String? ?? 'AV-024'),
-        );
+        return _page(const EmptyReportsScreen());
       default:
         return _page(settings, const HomeScreen());
     }
@@ -199,6 +114,19 @@ abstract final class AppNavigator {
 
   static void toEmptyState(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.emptyState);
+
+  // ADM-SEG · Roles, accesos y reportes por validar
+  static void toSecurityHub(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.securityHub);
+
+  static void toRolesPermissions(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.rolesPermissions);
+
+  static void toEditUserAccess(BuildContext context, {String? userId}) =>
+      Navigator.of(context).pushNamed(AppRoutes.editUserAccess, arguments: userId);
+
+  static void toPendingReports(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.pendingReports);
 
   static void back(BuildContext context) => Navigator.of(context).pop();
 

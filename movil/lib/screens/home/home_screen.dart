@@ -38,6 +38,8 @@ class HomeScreen extends StatelessWidget {
                     _buildComunidadSection(),
                     const SizedBox(height: 28),
                     _buildConfianzaSection(),
+                    const SizedBox(height: 28),
+                    _buildSeguridadSection(context),
                   ],
                 ),
               ),
@@ -323,6 +325,30 @@ class HomeScreen extends StatelessWidget {
               ),
               _DividerLine(),
               _CommunityRow(icon: Icons.info_outline, label: 'Mis denuncias'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSeguridadSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Seguridad y gestión'),
+        const SizedBox(height: 12),
+        SurfaceCard(
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: () => AppNavigator.toSecurityHub(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.admin_panel_settings_outlined,
+                  label: 'Accesos, roles y reportes por validar',
+                ),
+              ),
             ],
           ),
         ),
