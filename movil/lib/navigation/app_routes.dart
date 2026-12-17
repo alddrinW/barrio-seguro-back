@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../screens/home/home_screen.dart';
 import '../screens/map/places_map_screen.dart';
@@ -8,6 +8,7 @@ import '../screens/map/incident_filters_screen.dart';
 import '../screens/map/highlighted_report_screen.dart';
 import '../screens/map/empty_reports_screen.dart';
 import '../screens/map/place_detail_screen.dart';
+import '../screens/adm_eventos/admin_events_list_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -19,6 +20,9 @@ abstract final class AppRoutes {
   static const String reports = '/map/reports';
   static const String highlightedReport = '/map/reports/highlighted';
   static const String emptyState = '/map/reports/empty';
+
+  // ADM-PART · Eventos administrativos
+  static const String adminEvents = '/administracion/eventos';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -39,6 +43,8 @@ abstract final class AppRoutes {
         return _page(const HighlightedReportScreen());
       case emptyState:
         return _page(const EmptyReportsScreen());
+      case adminEvents:
+        return _page(const AdminEventsListScreen());
       default:
         return _page(const HomeScreen());
     }
@@ -74,6 +80,10 @@ abstract final class AppNavigator {
 
   static void toEmptyState(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.emptyState);
+
+  // ADM-PART · Eventos administrativos
+  static void toAdminEvents(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.adminEvents);
 
   static void back(BuildContext context) => Navigator.of(context).pop();
 }
