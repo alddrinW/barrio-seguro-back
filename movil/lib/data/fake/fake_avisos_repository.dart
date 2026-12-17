@@ -31,7 +31,15 @@ class FakeAvisosRepository implements AvisosRepository {
     await _respond();
     return DirectivaSummary(
       period: 'Noviembre 2026',
-      avisos: _counts,
+      // "Sin resultados" vacía también los totales, como la lista.
+      avisos: settings.scenario == DemoScenario.empty
+          ? const AvisoCounts(
+              total: 0,
+              porValidar: 0,
+              enGestion: 0,
+              atendidos: 0,
+            )
+          : _counts,
       residentsToVerify: 12,
       pendingResidentNames: const ['Luis Andrade', 'María Vega'],
       activeWatchHouses: 6,

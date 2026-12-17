@@ -136,6 +136,19 @@ void main() {
       final deps = TestDeps()..demo.scenario = DemoScenario.empty;
       await pumpRoute(tester, AppRoutes.avisos, deps: deps);
       expect(find.text('No hay avisos con estos filtros'), findsOneWidget);
+      expect(
+        find.text('0 avisos · 0 por validar · 0 en gestión · 0 atendidos'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('"Sin resultados": el resumen muestra 0 avisos', (
+      tester,
+    ) async {
+      final deps = TestDeps()..demo.scenario = DemoScenario.empty;
+      await pumpRoute(tester, AppRoutes.directiva, deps: deps);
+      expect(find.text('Avisos · 0 por validar'), findsOneWidget);
+      expect(find.text('Avisos · 8 por validar'), findsNothing);
     });
 
     testWidgets('estado de error permite reintentar', (tester) async {
