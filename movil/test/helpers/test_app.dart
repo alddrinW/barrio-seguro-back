@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:movil/data/fake/demo_settings.dart';
 import 'package:movil/data/fake/fake_auth_repository.dart';
 import 'package:movil/data/fake/fake_avisos_repository.dart';
+import 'package:movil/data/fake/fake_emergencias_repository.dart';
 import 'package:movil/data/fake/fake_interbarrial_repository.dart';
 import 'package:movil/models/account_models.dart';
 import 'package:movil/navigation/app_routes.dart';
@@ -18,9 +19,17 @@ class TestDeps {
   final FakeAuthRepository auth;
   final FakeInterbarrialRepository interbarrial;
   final FakeAvisosRepository avisos;
+  final FakeEmergenciasRepository emergencias;
   final SessionController session;
 
-  TestDeps._(this.demo, this.auth, this.interbarrial, this.avisos, this.session);
+  TestDeps._(
+    this.demo,
+    this.auth,
+    this.interbarrial,
+    this.avisos,
+    this.emergencias,
+    this.session,
+  );
 
   factory TestDeps() {
     final demo = DemoSettings(baseLatency: Duration.zero);
@@ -29,6 +38,7 @@ class TestDeps {
       FakeAuthRepository(settings: demo),
       FakeInterbarrialRepository(settings: demo),
       FakeAvisosRepository(settings: demo),
+      FakeEmergenciasRepository(settings: demo),
       SessionController(),
     );
   }
@@ -73,6 +83,7 @@ Future<TestDeps> pumpRoute(
       auth: d.auth,
       interbarrial: d.interbarrial,
       avisos: d.avisos,
+      emergencias: d.emergencias,
       session: d.session,
       demo: d.demo,
       child: MaterialApp(
