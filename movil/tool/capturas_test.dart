@@ -382,6 +382,57 @@ void main() {
     await _shot(t, 'directiva/SEG-03-modal-derivar');
   });
 
+  testWidgets('ADM-SEG reglas y emergencias', (t) async {
+    const dir = 'reglas_emergencias';
+    Finder button(String label) => find.widgetWithText(TextButton, label);
+
+    await pumpRoute(t, AppRoutes.directiva);
+    await Scrollable.ensureVisible(
+      t.element(find.text('2 activas')),
+      alignment: 0.3,
+    );
+    await t.pumpAndSettle();
+    await _shot(t, '$dir/SEG-01-resumen-con-emergencias');
+
+    await pumpRoute(t, AppRoutes.emergencias);
+    await _shot(t, '$dir/SEG-36-emergencias-activas');
+    final empty = TestDeps()..demo.scenario = DemoScenario.empty;
+    await pumpRoute(t, AppRoutes.emergencias, deps: empty);
+    await _shot(t, '$dir/SEG-36-sin-resultados');
+
+    await pumpRoute(t, AppRoutes.emergenciaDetail, arguments: 'EM-012');
+    await _shot(t, '$dir/SEG-37-detalle-emergencia');
+    await enter(
+      t,
+      find.byKey(const Key('emergencia-nota')),
+      'Vamos en camino con la directiva.',
+    );
+    await tapVisible(t, button('Confirmar recepción'));
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Actividad de la emergencia'));
+    await t.pumpAndSettle();
+    await _shot(t, '$dir/SEG-37-recepcion-confirmada');
+
+    await pumpRoute(t, AppRoutes.validationRules);
+    await _shot(t, '$dir/SEG-35-reglas-validacion');
+    await t.ensureVisible(find.text('Después de 24 horas'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Después de 24 horas'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Después de 12 horas').last);
+    await t.pumpAndSettle();
+    await tapVisible(t, button('Descartar cambios'));
+    await _shot(t, '$dir/SEG-35-descartar-cambios');
+    await tapVisible(t, button('Seguir editando'));
+    await tapVisible(t, button('Guardar cambios'));
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Historial de configuración'));
+    await t.pumpAndSettle();
+    await _shot(t, '$dir/SEG-35-cambio-guardado');
+  });
+
   testWidgets('ADM-SEG texto al 200 %', (t) async {
     await pumpRoute(t, AppRoutes.avisos, textScale: 2);
     await _shot(t, 'directiva/A11Y-gestion-texto-200');

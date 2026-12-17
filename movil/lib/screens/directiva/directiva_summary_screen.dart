@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/aviso_models.dart';
+import '../../models/emergencia_models.dart';
 import '../../navigation/app_routes.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
@@ -8,6 +9,7 @@ import '../../theme/app_text_styles.dart';
 import '../../utils/ui_feedback.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/layout/app_header.dart';
+import '../../widgets/reglas_emergencias/emergencia_widgets.dart';
 import '../../widgets/ui_kit/bs_button.dart';
 import '../../widgets/ui_kit/bs_feedback.dart';
 import '../../widgets/ui_kit/bs_layout.dart';
@@ -20,17 +22,28 @@ class DirectivaSummaryScreen extends StatefulWidget {
   State<DirectivaSummaryScreen> createState() => _DirectivaSummaryScreenState();
 }
 
+/// Totales de avisos y emergencias activas, cada uno desde su repositorio.
+typedef _SummaryData = (DirectivaSummary, EmergenciaList);
+
 class _DirectivaSummaryScreenState extends State<DirectivaSummaryScreen> {
-  Future<DirectivaSummary>? _future;
+  Future<_SummaryData>? _future;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _future ??= AppScope.of(context).avisos.summary();
+    _future ??= _fetch();
+  }
+
+  Future<_SummaryData> _fetch() {
+    final scope = AppScope.of(context);
+    return (
+      scope.avisos.summary(),
+      scope.emergencias.list(const EmergenciaFilter()),
+    ).wait;
   }
 
   void _reload() {
-    final next = AppScope.of(context).avisos.summary();
+    final next = _fetch();
     setState(() {
       _future = next;
     });
@@ -45,7 +58,7 @@ class _DirectivaSummaryScreenState extends State<DirectivaSummaryScreen> {
           children: [
             const AppHeader(),
             Expanded(
-              child: FutureBuilder<DirectivaSummary>(
+              child: FutureBuilder<_SummaryData>(
                 future: _future,
                 builder: (context, snap) {
                   return SingleChildScrollView(
@@ -64,7 +77,7 @@ class _DirectivaSummaryScreenState extends State<DirectivaSummaryScreen> {
                         BsPageHeading(
                           title: 'Resumen de la directiva',
                           subtitle: snap.hasData
-                              ? '${snap.data!.period} · Acceso autorizado'
+                              ? '${snap.data!.$1.period} · Acceso autorizado'
                               : null,
                         ),
                         const SizedBox(height: 16),
@@ -82,8 +95,9 @@ class _DirectivaSummaryScreenState extends State<DirectivaSummaryScreen> {
                           )
                         else
                           _SummaryBody(
-                            summary: snap.data!,
-                            onAvisosChanged: _reload,
+                            summary: snap.data!.$1,
+                            emergencias: snap.data!.$2,
+                            onChanged: _reload,
                           ),
                       ],
                     ),
@@ -100,9 +114,16 @@ class _DirectivaSummaryScreenState extends State<DirectivaSummaryScreen> {
 
 class _SummaryBody extends StatelessWidget {
   final DirectivaSummary summary;
-  final VoidCallback onAvisosChanged;
+  final EmergenciaList emergencias;
 
-  const _SummaryBody({required this.summary, required this.onAvisosChanged});
+  /// Recarga el resumen al volver de una pantalla que pudo cambiar totales.
+  final VoidCallback onChanged;
+
+  const _SummaryBody({
+    required this.summary,
+    required this.emergencias,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -110,43 +131,12 @@ class _SummaryBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SurfaceCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: const Text('Emergencias', style: AppTextStyles.section),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${summary.activeEmergencies} activas',
-                style: AppTextStyles.section.copyWith(color: AppColors.primary),
-              ),
-              const SizedBox(height: 6),
-              Text(summary.emergencyBreakdown, style: AppTextStyles.secondary),
-              const SizedBox(height: 8),
-              const Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  BsStatusChip(label: 'Crítica', tone: BsTone.error),
-                  BsStatusChip(label: 'Sin acuse', tone: BsTone.warning),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(summary.latestEmergency, style: AppTextStyles.secondary),
-              const SizedBox(height: 12),
-              BsButton(
-                label: 'Atender emergencias',
-                onPressed: () => UiFeedback.showInDevelopment(
-                  context,
-                  'Emergencias activas',
-                ),
-              ),
-            ],
-          ),
+        _EmergenciasCard(
+          emergencias: emergencias,
+          onOpen: () async {
+            await AppNavigator.toEmergencias(context);
+            onChanged();
+          },
         ),
         const SizedBox(height: 16),
         _SummaryCard(
@@ -156,7 +146,7 @@ class _SummaryBody extends StatelessWidget {
           action: 'Ver todos los avisos',
           onAction: () async {
             await AppNavigator.toAvisos(context);
-            onAvisosChanged();
+            onChanged();
           },
         ),
         const SizedBox(height: 16),
@@ -208,6 +198,83 @@ class _SummaryBody extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Tarjeta "Emergencias" con los totales de [EmergenciaList] (solo activas).
+class _EmergenciasCard extends StatelessWidget {
+  final EmergenciaList emergencias;
+  final VoidCallback onOpen;
+
+  const _EmergenciasCard({required this.emergencias, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = emergencias.counts;
+    final items = emergencias.items;
+    final breakdown = [
+      for (final u in EmergenciaUrgency.values)
+        if (items.any((e) => e.urgency == u))
+          '${items.where((e) => e.urgency == u).length} '
+              '${u.label.toLowerCase()}',
+    ].join(' · ');
+    final latest = items.isEmpty
+        ? null
+        : items.reduce((a, b) => a.createdAt.isAfter(b.createdAt) ? a : b);
+    final hasCritical = items.any(
+      (e) => e.urgency == EmergenciaUrgency.critica,
+    );
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: const Text('Emergencias', style: AppTextStyles.section),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${counts.activas} ${counts.activas == 1 ? 'activa' : 'activas'}',
+            style: AppTextStyles.section.copyWith(color: AppColors.primary),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            breakdown.isEmpty ? 'Sin emergencias activas' : breakdown,
+            style: AppTextStyles.secondary,
+          ),
+          if (hasCritical || counts.sinAcuse > 0) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (hasCritical)
+                  BsStatusChip(
+                    label: EmergenciaUrgency.critica.label,
+                    tone: emergenciaUrgencyTone(EmergenciaUrgency.critica),
+                  ),
+                if (counts.sinAcuse > 0)
+                  BsStatusChip(
+                    label: EmergenciaStatus.sinAcuse.label,
+                    tone: emergenciaStatusTone(EmergenciaStatus.sinAcuse),
+                  ),
+              ],
+            ),
+          ],
+          if (latest != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${latest.code} · ${latest.sector}',
+              style: AppTextStyles.secondary,
+            ),
+          ],
+          const SizedBox(height: 12),
+          BsButton(label: 'Atender emergencias', onPressed: onOpen),
+        ],
+      ),
     );
   }
 }
