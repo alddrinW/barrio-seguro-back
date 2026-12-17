@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/layout/app_header.dart';
 import '../../widgets/map/category_chips.dart';
@@ -61,7 +62,8 @@ class _EmptyReportsScreenState extends State<EmptyReportsScreen> {
                     const SizedBox(height: 12),
                     SearchFilterBar(
                       hint: 'Buscar por lugar o incidente',
-                      onFiltersTap: () => AppNavigator.toIncidentFilters(context),
+                      onFiltersTap: () =>
+                          AppNavigator.toIncidentFilters(context),
                     ),
                     const SizedBox(height: 12),
                     FilterChips(
@@ -104,15 +106,6 @@ class _EmptyReportsScreenState extends State<EmptyReportsScreen> {
   }
 
   Widget _buildTitle() {
-    return const Text(
-      'Mapa de Jipiro',
-      style: TextStyle(
-        fontFamily: AppFonts.heading,
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.text,
-        height: 1.15,
-      ),
-    );
+    return const Text('Mapa de Jipiro', style: AppTextStyles.title);
   }
 }

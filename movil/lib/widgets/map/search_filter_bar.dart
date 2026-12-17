@@ -2,16 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_colors.dart';
 
-/// Buscador + botÃ³n "Filtros". Sin callback el botÃ³n queda estÃ¡tico.
+/// Buscador + botón "Filtros". Sin callback el botón queda estático.
 class SearchFilterBar extends StatelessWidget {
   final String hint;
   final VoidCallback? onFiltersTap;
 
-  const SearchFilterBar({
-    super.key,
-    required this.hint,
-    this.onFiltersTap,
-  });
+  const SearchFilterBar({super.key, required this.hint, this.onFiltersTap});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +24,11 @@ class SearchFilterBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.search,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(

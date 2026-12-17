@@ -65,11 +65,13 @@ abstract final class PlaceDetails {
       ),
     ],
     noticeStyle: PlaceNoticeStyle.warning,
-    notice:
-        'Usa este punto como referencia de encuentro seguro para el barrio. Verifica la información antes de acudir.',
+    notice: 'Usa este punto como referencia de encuentro seguro para el barrio. Verifica la información antes de acudir.',
     info: [
       PlaceInfoValue('Tipo', 'Punto seguro'),
-      PlaceInfoValue('Dirección / referencia', 'Sector Jipiro, Loja (referencia)'),
+      PlaceInfoValue(
+        'Dirección / referencia',
+        'Sector Jipiro, Loja (referencia)',
+      ),
       PlaceInfoValue('Horario', 'No disponible'),
       PlaceInfoValue('Estado', 'Pendiente de verificación'),
     ],
@@ -96,13 +98,15 @@ abstract final class PlaceDetails {
       ),
     ],
     noticeStyle: PlaceNoticeStyle.info,
-    notice:
-        'Espacio público para paseo y descanso en el sector Jipiro. Consulta la información antes de tu visita.',
+    notice: 'Espacio público para paseo y descanso en el sector Jipiro. Consulta la información antes de tu visita.',
     info: [
       PlaceInfoValue('Descripción', 'Parque para paseo y descanso'),
       PlaceInfoValue('Tipo', 'Área verde'),
       PlaceInfoValue('Horario', 'No disponible'),
-      PlaceInfoValue('Dirección / referencia', 'Sector Jipiro, Loja (referencia)'),
+      PlaceInfoValue(
+        'Dirección / referencia',
+        'Sector Jipiro, Loja (referencia)',
+      ),
       PlaceInfoValue('Contacto', 'No disponible'),
       PlaceInfoValue('Disponibilidad', 'Por confirmar'),
       PlaceInfoValue('Estado', 'Pendiente de verificación'),
@@ -151,10 +155,12 @@ abstract final class PlaceDetails {
       ),
     ],
     noticeStyle: PlaceNoticeStyle.info,
-    notice:
-        'Recorrido cultural por puntos representativos del sector Jipiro. Verifica la información antes de acudir.',
+    notice: 'Recorrido cultural por puntos representativos del sector Jipiro. Verifica la información antes de acudir.',
     info: [
-      PlaceInfoValue('Descripción', 'Paseos y recorridos culturales del sector Jipiro'),
+      PlaceInfoValue(
+        'Descripción',
+        'Paseos y recorridos culturales del sector Jipiro',
+      ),
       PlaceInfoValue('Tipo', 'Sitio turístico'),
       PlaceInfoValue('Horario', 'No disponible'),
       PlaceInfoValue('Dirección / referencia', 'No disponible'),
@@ -206,8 +212,7 @@ abstract final class PlaceDetails {
       ),
     ],
     noticeStyle: PlaceNoticeStyle.info,
-    notice:
-        'Espacio de apoyo a conectividad y capacitación para la comunidad. Verifica la información antes de acudir.',
+    notice: 'Espacio de apoyo a conectividad y capacitación para la comunidad. Verifica la información antes de acudir.',
     info: [
       PlaceInfoValue('Descripción', 'Apoyo a conectividad y capacitación'),
       PlaceInfoValue('Tipo', 'Infocentro'),

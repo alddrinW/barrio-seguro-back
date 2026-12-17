@@ -7,11 +7,7 @@ class SurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
-  const SurfaceCard({
-    super.key,
-    required this.child,
-    this.padding,
-  });
+  const SurfaceCard({super.key, required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +98,7 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Fila con icono circular, tÃ­tulo, subtÃ­tulo y flecha (lugares y accesos).
+/// Fila con icono circular, título, subtítulo y flecha (lugares y accesos).
 class IconListTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -163,7 +159,11 @@ class IconListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary),
+              const Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
             ],
           ),
         ),
@@ -258,7 +258,7 @@ class ReportListTile extends StatelessWidget {
   }
 }
 
-/// Fila "etiqueta / valor" del bloque InformaciÃ³n.
+/// Fila "etiqueta / valor" del bloque Información.
 class InfoRow extends StatelessWidget {
   final String label;
   final String value;
@@ -324,7 +324,7 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-/// Bloque "InformaciÃ³n" compartido por los detalles de lugar.
+/// Bloque "Información" compartido por los detalles de lugar.
 class InfoSection extends StatelessWidget {
   final List<InfoRow> rows;
 
@@ -339,7 +339,7 @@ class InfoSection extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              'InformaciÃ³n',
+              'Información',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 16,
@@ -356,7 +356,7 @@ class InfoSection extends StatelessWidget {
   }
 }
 
-/// BotÃ³n outline inferior.
+/// Botón outline inferior.
 /// - primary=true (default): texto/borde azul (UI Kit, acciones de detalle/reporte).
 /// - primary=false: texto oscuro/borde gris (variante secundaria).
 class OutlinedActionButton extends StatelessWidget {
@@ -384,7 +384,9 @@ class OutlinedActionButton extends StatelessWidget {
             color: primary ? AppColors.primary : AppColors.border,
             width: primary ? 1.5 : 1,
           ),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           textStyle: const TextStyle(
             fontFamily: AppFonts.body,
             fontSize: 14,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/layout/app_header.dart';
 import '../../widgets/map/category_chips.dart';
@@ -19,7 +20,8 @@ class IncidentFiltersScreen extends StatefulWidget {
 
 class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
   final Set<int> _selectedTypes = {0, 1};
-  int _selectedDate = 1; // 0 Hoy, 1 ÃƒÆ’Ã…Â¡ltimos 7 dÃƒÆ’Ã‚Â­as, 2 ÃƒÆ’Ã…Â¡ltimos 30 dÃƒÆ’Ã‚Â­as, 3 Personalizado
+  int _selectedDate =
+      1; // 0 Hoy, 1 Últimos 7 días, 2 Últimos 30 días, 3 Personalizado
   final Set<int> _selectedStatuses = {0, 1};
 
   static const List<String> _typeOptions = [
@@ -33,8 +35,8 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
 
   static const List<String> _dateOptions = [
     'Hoy',
-    'ÃƒÆ’Ã…Â¡ltimos 7 dÃƒÆ’Ã‚Â­as',
-    'ÃƒÆ’Ã…Â¡ltimos 30 dÃƒÆ’Ã‚Â­as',
+    'Últimos 7 días',
+    'Últimos 30 días',
     'Personalizado',
   ];
 
@@ -46,7 +48,11 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
     'Cerrado',
   ];
 
-  static const List<String> _backgroundChips = ['Seguridad', 'Vialidad', 'Servicios'];
+  static const List<String> _backgroundChips = [
+    'Seguridad',
+    'Vialidad',
+    'Servicios',
+  ];
   static const Set<int> _selectedBackgroundChips = {0, 1, 2};
 
   static const List<JipiroMarker> _markers = [
@@ -74,10 +80,7 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
               child: Container(color: const Color(0x7314213D)),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _buildSheet(context),
-          ),
+          Align(alignment: Alignment.bottomCenter, child: _buildSheet(context)),
         ],
       ),
     );
@@ -121,16 +124,7 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
   }
 
   Widget _buildTitle() {
-    return const Text(
-      'Mapa de Jipiro',
-      style: TextStyle(
-        fontFamily: AppFonts.heading,
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.text,
-        height: 1.15,
-      ),
-    );
+    return const Text('Mapa de Jipiro', style: AppTextStyles.title);
   }
 
   Widget _buildSheet(BuildContext context) {
@@ -165,13 +159,7 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
                   const Expanded(
                     child: Text(
                       'Filtros de incidentes',
-                      style: TextStyle(
-                        fontFamily: AppFonts.heading,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.text,
-                        height: 1.2,
-                      ),
+                      style: AppTextStyles.section,
                     ),
                   ),
                   GestureDetector(
@@ -241,12 +229,10 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
                     foregroundColor: AppColors.white,
                     elevation: 0,
                     shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    textStyle: const TextStyle(
-                      fontFamily: AppFonts.body,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
+                    textStyle: AppTextStyles.button,
                   ),
                   child: const Text('Ver 8 resultados'),
                 ),
@@ -260,9 +246,7 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     foregroundColor: AppColors.textSecondary,
-                    textStyle: const TextStyle(
-                      fontFamily: AppFonts.body,
-                      fontSize: 13,
+                    textStyle: AppTextStyles.label.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -300,16 +284,14 @@ class _IncidentFiltersScreenState extends State<IncidentFiltersScreen> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontFamily: AppFonts.body,
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: AppColors.text,
-                height: 1.2,
-              ),
+              style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w400),
             ),
           ),
-          const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.textSecondary),
+          const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
         ],
       ),
     );

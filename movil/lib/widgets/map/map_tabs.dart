@@ -4,8 +4,8 @@ import '../../theme/app_colors.dart';
 
 enum MapTab { places, incidents }
 
-/// PestaÃ±as "Lugares pÃºblicos" / "Reportes de incidentes".
-/// Sin [onChanged] se renderizan estÃ¡ticas (fondo de las hojas de filtros).
+/// Pestañas "Lugares públicos" / "Reportes de incidentes".
+/// Sin [onChanged] se renderizan estáticas (fondo de las hojas de filtros).
 class MapTabs extends StatelessWidget {
   final MapTab active;
   final ValueChanged<MapTab>? onChanged;
@@ -23,7 +23,7 @@ class MapTabs extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(child: _tab('Lugares pÃºblicos', MapTab.places)),
+          Expanded(child: _tab('Lugares públicos', MapTab.places)),
           Expanded(child: _tab('Reportes de incidentes', MapTab.incidents)),
         ],
       ),

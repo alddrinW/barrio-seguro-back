@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/layout/app_header.dart';
 import '../../widgets/map/category_chips.dart';
@@ -23,7 +24,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
 
   static const List<String> _typeOptions = [
     'Puntos seguros',
-    'Ãreas verdes',
+    'Áreas verdes',
     'Comercios',
     'Servicios',
     'Cultura',
@@ -32,7 +33,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
 
   static const List<String> _placeChips = [
     'Puntos seguros',
-    'Ãreas verdes',
+    'Áreas verdes',
     'Comercios',
     'Servicios',
   ];
@@ -59,10 +60,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
               child: Container(color: const Color(0x7314213D)),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: _buildSheet(context),
-          ),
+          Align(alignment: Alignment.bottomCenter, child: _buildSheet(context)),
         ],
       ),
     );
@@ -85,7 +83,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
                   const SizedBox(height: 16),
                   const MapTabs(active: MapTab.places),
                   const SizedBox(height: 12),
-                  const SearchFilterBar(hint: 'Buscar por lugar o direcciÃ³n'),
+                  const SearchFilterBar(hint: 'Buscar por lugar o dirección'),
                   const SizedBox(height: 12),
                   const FilterChips(
                     labels: _placeChips,
@@ -106,16 +104,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
   }
 
   Widget _buildTitle() {
-    return const Text(
-      'Mapa de Jipiro',
-      style: TextStyle(
-        fontFamily: AppFonts.heading,
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.text,
-        height: 1.15,
-      ),
-    );
+    return const Text('Mapa de Jipiro', style: AppTextStyles.title);
   }
 
   Widget _buildListHeader() {
@@ -123,7 +112,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
       children: [
         Expanded(
           child: Text(
-            '8 lugares pÃºblicos',
+            '8 lugares públicos',
             style: TextStyle(
               fontFamily: AppFonts.heading,
               fontSize: 16,
@@ -177,16 +166,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
               Row(
                 children: [
                   const Expanded(
-                    child: Text(
-                      'Filtros',
-                      style: TextStyle(
-                        fontFamily: AppFonts.heading,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.text,
-                        height: 1.2,
-                      ),
-                    ),
+                    child: Text('Filtros', style: AppTextStyles.section),
                   ),
                   GestureDetector(
                     onTap: _clear,
@@ -233,7 +213,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
                       const SizedBox(height: 12),
                       _buildDropdownField('Jipiro'),
                       const SizedBox(height: 20),
-                      const FilterSectionLabel('VerificaciÃ³n'),
+                      const FilterSectionLabel('Verificación'),
                       const SizedBox(height: 12),
                       FilterChips(
                         labels: const ['Verificados', 'Todos'],
@@ -255,12 +235,10 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
                     foregroundColor: AppColors.white,
                     elevation: 0,
                     shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    textStyle: const TextStyle(
-                      fontFamily: AppFonts.body,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
+                    textStyle: AppTextStyles.button,
                   ),
                   child: const Text('Ver 8 resultados'),
                 ),
@@ -274,9 +252,7 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     foregroundColor: AppColors.textSecondary,
-                    textStyle: const TextStyle(
-                      fontFamily: AppFonts.body,
-                      fontSize: 13,
+                    textStyle: AppTextStyles.label.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -304,16 +280,14 @@ class _PlaceFiltersScreenState extends State<PlaceFiltersScreen> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontFamily: AppFonts.body,
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: AppColors.text,
-                height: 1.2,
-              ),
+              style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w400),
             ),
           ),
-          const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.textSecondary),
+          const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
         ],
       ),
     );

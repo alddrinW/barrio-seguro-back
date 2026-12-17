@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/place_details.dart';
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../utils/ui_feedback.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/map/jipiro_map.dart';
 
 /// Pantalla de detalle compartida por MOR-MAP-06 a MOR-MAP-11.
-/// El SVG decide los datos; la estructura es idÃ©ntica en los seis casos.
+/// El SVG decide los datos; la estructura es idéntica en los seis casos.
 class PlaceDetailScreen extends StatelessWidget {
   final String placeId;
 
@@ -55,7 +56,10 @@ class PlaceDetailScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     OutlinedActionButton(
                       label: place.actionLabel,
-                      onPressed: () => UiFeedback.showInDevelopment(context, place.actionLabel),
+                      onPressed: () => UiFeedback.showInDevelopment(
+                        context,
+                        place.actionLabel,
+                      ),
                     ),
                   ],
                 ),
@@ -88,12 +92,9 @@ class PlaceDetailScreen extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                fontFamily: AppFonts.heading,
+              style: AppTextStyles.strong.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.text,
-                height: 1.2,
               ),
             ),
           ),
@@ -109,18 +110,7 @@ class PlaceDetailScreen extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                place.title,
-                style: const TextStyle(
-                  fontFamily: AppFonts.heading,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.text,
-                  height: 1.2,
-                ),
-              ),
-            ),
+            Expanded(child: Text(place.title, style: AppTextStyles.section)),
             for (final badge in place.badges) ...[
               SizedBox(width: badge.gapBefore),
               StatusPill(
@@ -134,12 +124,9 @@ class PlaceDetailScreen extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           place.subtitle,
-          style: const TextStyle(
-            fontFamily: AppFonts.body,
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
+          style: AppTextStyles.label.copyWith(
             color: AppColors.textSecondary,
-            height: 1.3,
+            fontWeight: FontWeight.w400,
           ),
         ),
       ],
@@ -184,12 +171,9 @@ class PlaceDetailScreen extends StatelessWidget {
           Expanded(
             child: Text(
               place.notice,
-              style: TextStyle(
-                fontFamily: AppFonts.body,
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
-                color: warning ? AppColors.warningText : AppColors.text,
+              style: AppTextStyles.helper.copyWith(
                 height: 1.4,
+                color: warning ? AppColors.warningText : AppColors.text,
               ),
             ),
           ),

@@ -4,7 +4,7 @@ import '../../widgets/map/map_tabs.dart';
 import 'places_map_screen.dart';
 
 /// Compatibilidad: la ruta de reportes reutiliza la misma pantalla de mapa.
-/// Solo cambia la pestaÃ±a/contenido, no la pantalla completa.
+/// Solo cambia la pestaña/contenido, no la pantalla completa.
 class ReportsMapScreen extends StatelessWidget {
   const ReportsMapScreen({super.key});
 

@@ -16,29 +16,27 @@ class JipiroMarker {
     required this.left,
     required this.top,
     required this.label,
-  })  : kind = JipiroMarkerKind.letter,
-        size = 30,
-        centered = false;
+  }) : kind = JipiroMarkerKind.letter,
+       size = 30,
+       centered = false;
 
   const JipiroMarker.incident({
     required this.left,
     required this.top,
     this.size = 30,
-  })  : kind = JipiroMarkerKind.incident,
-        label = '!',
-        centered = false;
+  }) : kind = JipiroMarkerKind.incident,
+       label = '!',
+       centered = false;
 
-  const JipiroMarker.place({
-    this.left = 0,
-    required this.top,
-  })  : kind = JipiroMarkerKind.place,
-        label = null,
-        size = 30,
-        centered = true;
+  const JipiroMarker.place({this.left = 0, required this.top})
+    : kind = JipiroMarkerKind.place,
+      label = null,
+      size = 30,
+      centered = true;
 }
 
-/// Mapa de Jipiro: fondo, cuadrÃ­cula, franja azul, etiqueta y marcadores.
-/// La altura y la posiciÃ³n del Ã¡rea verde varian segÃºn el SVG de cada pantalla.
+/// Mapa de Jipiro: fondo, cuadrícula, franja azul, etiqueta y marcadores.
+/// La altura y la posición del área verde varían según el SVG de cada pantalla.
 class JipiroMap extends StatelessWidget {
   final double height;
   final double greenTop;
@@ -88,7 +86,10 @@ class JipiroMap extends StatelessWidget {
               left: 8,
               top: 8,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(6),

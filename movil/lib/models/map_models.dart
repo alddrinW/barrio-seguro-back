@@ -2,7 +2,14 @@
 /// Backend ref: /api/pois, /api/incidents (ver backend/src/modules/* y prisma/schema.prisma).
 library;
 
-enum PoiType { areaVerde, puntoSeguro, negocio, puntoTuristico, municipio, infocentro }
+enum PoiType {
+  areaVerde,
+  puntoSeguro,
+  negocio,
+  puntoTuristico,
+  municipio,
+  infocentro,
+}
 
 extension PoiTypeBackend on PoiType {
   String get backendValue {
@@ -44,13 +51,13 @@ extension PoiTypeBackend on PoiType {
   String get label {
     switch (this) {
       case PoiType.areaVerde:
-        return 'Ãrea verde';
+        return 'Área verde';
       case PoiType.puntoSeguro:
         return 'Punto seguro';
       case PoiType.negocio:
         return 'Comercio';
       case PoiType.puntoTuristico:
-        return 'Punto turÃ­stico';
+        return 'Punto turístico';
       case PoiType.municipio:
         return 'Municipio';
       case PoiType.infocentro:
@@ -67,7 +74,8 @@ class PlaceModel {
   final String? address;
   final String? contactPhone;
   final String? openingHours;
-  final String? availability; // UI; backend no tiene campo directo (usar attributes)
+  final String?
+  availability; // UI; backend no tiene campo directo (usar attributes)
   final bool isVerified;
   final String sectorName;
 
@@ -127,12 +135,12 @@ extension IncidentStatusBackend on IncidentStatus {
     }
   }
 
-  /// Etiqueta UI actual (pantallas). Mantiene diseÃ±o/texto existente.
+  /// Etiqueta UI actual (pantallas). Mantiene diseño/texto existente.
   String get uiLabel {
     switch (this) {
       case IncidentStatus.enRevision:
       case IncidentStatus.enVerificacion:
-        return 'En revisiÃ³n';
+        return 'En revisión';
       case IncidentStatus.emitida:
       case IncidentStatus.recibido:
       case IncidentStatus.patrullaDespachada:
@@ -155,7 +163,15 @@ extension IncidentStatusBackend on IncidentStatus {
   }
 }
 
-enum IncidentCategory { seguridad, vialidad, servicios, comercio, comunitario, emergencia, otros }
+enum IncidentCategory {
+  seguridad,
+  vialidad,
+  servicios,
+  comercio,
+  comunitario,
+  emergencia,
+  otros,
+}
 
 extension IncidentCategoryBackend on IncidentCategory {
   /// Valor backend cuando existe equivalencia directa.

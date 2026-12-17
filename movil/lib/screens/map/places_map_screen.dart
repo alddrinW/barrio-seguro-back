@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/layout/app_header.dart';
 import '../../widgets/map/category_chips.dart';
@@ -26,7 +27,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
 
   static const List<String> _placeChips = [
     'Puntos seguros',
-    'Ãreas verdes',
+    'Áreas verdes',
     'Comercios',
     'Servicios',
   ];
@@ -85,7 +86,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                     const SizedBox(height: 12),
                     SearchFilterBar(
                       hint: isPlaces
-                          ? 'Buscar por lugar o direcciÃ³n'
+                          ? 'Buscar por lugar o dirección'
                           : 'Buscar por lugar o incidente',
                       onFiltersTap: () => isPlaces
                           ? AppNavigator.toPlaceFilters(context)
@@ -94,7 +95,9 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                     const SizedBox(height: 12),
                     FilterChips(
                       labels: isPlaces ? _placeChips : _incidentChips,
-                      selected: isPlaces ? _selectedPlaceChips : _selectedIncidentChips,
+                      selected: isPlaces
+                          ? _selectedPlaceChips
+                          : _selectedIncidentChips,
                       onChanged: (index) => _toggleChip(isPlaces, index),
                     ),
                     const SizedBox(height: 12),
@@ -103,7 +106,10 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
                       markers: isPlaces ? _placeMarkers : _incidentMarkers,
                     ),
                     const SizedBox(height: 12),
-                    if (isPlaces) _buildPlacesHeader() else const SectionTitle('8 reportes'),
+                    if (isPlaces)
+                      _buildPlacesHeader()
+                    else
+                      const SectionTitle('8 reportes'),
                     const SizedBox(height: 12),
                     if (isPlaces) _buildPlacesList() else _buildReportsList(),
                   ],
@@ -129,16 +135,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
   }
 
   Widget _buildTitle() {
-    return const Text(
-      'Mapa de Jipiro',
-      style: TextStyle(
-        fontFamily: AppFonts.heading,
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        color: AppColors.text,
-        height: 1.15,
-      ),
-    );
+    return const Text('Mapa de Jipiro', style: AppTextStyles.title);
   }
 
   Widget _buildPlacesHeader() {
@@ -177,42 +174,42 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
           _placeItem(
             icon: Icons.park_outlined,
             title: 'Punto de encuentro seguro',
-            subtitle: 'Punto seguro Â· Jipiro',
+            subtitle: 'Punto seguro · Jipiro',
             placeId: 'map-06',
             showDivider: true,
           ),
           _placeItem(
             icon: Icons.park,
             title: 'Parque Jipiro',
-            subtitle: 'Ãrea verde Â· Av. 8 de Diciembre',
+            subtitle: 'Área verde · Av. 8 de Diciembre',
             placeId: 'map-07',
             showDivider: true,
           ),
           _placeItem(
             icon: Icons.storefront_outlined,
             title: 'Negocios del barrio',
-            subtitle: 'Comercio Â· Sector norte',
+            subtitle: 'Comercio · Sector norte',
             placeId: 'map-08',
             showDivider: true,
           ),
           _placeItem(
             icon: Icons.route_outlined,
             title: 'Recorrido cultural',
-            subtitle: 'Servicio Â· Ruta sugerida',
+            subtitle: 'Servicio · Ruta sugerida',
             placeId: 'map-09',
             showDivider: true,
           ),
           _placeItem(
             icon: Icons.account_balance_outlined,
-            title: 'AtenciÃ³n municipal',
-            subtitle: 'Municipio Â· Jipiro',
+            title: 'Atención municipal',
+            subtitle: 'Municipio · Jipiro',
             placeId: 'map-10',
             showDivider: true,
           ),
           _placeItem(
             icon: Icons.computer_outlined,
             title: 'Infocentro comunitario',
-            subtitle: 'Servicio Â· Calle principal',
+            subtitle: 'Servicio · Calle principal',
             placeId: 'map-11',
             showDivider: false,
           ),
@@ -246,31 +243,31 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
         children: [
           _reportItem(
             title: 'Reporte de vialidad',
-            subtitle: 'Vialidad Â· Zona seleccionada Â· hace 2 h',
-            statusLabel: 'En revisiÃ³n',
+            subtitle: 'Vialidad · Zona seleccionada · hace 2 h',
+            statusLabel: 'En revisión',
             statusBg: AppColors.primarySoft,
             statusFg: AppColors.primary,
             showDivider: true,
           ),
           _reportItem(
-            title: 'Riesgo en espacio pÃºblico',
-            subtitle: 'Seguridad Â· Zona norte Â· hace 3 h',
-            statusLabel: 'En revisiÃ³n',
+            title: 'Riesgo en espacio público',
+            subtitle: 'Seguridad · Zona norte · hace 3 h',
+            statusLabel: 'En revisión',
             statusBg: AppColors.primarySoft,
             statusFg: AppColors.primary,
             showDivider: true,
           ),
           _reportItem(
             title: 'Luminaria apagada',
-            subtitle: 'Servicios Â· Parque central Â· hace 1 dÃ­a',
+            subtitle: 'Servicios · Parque central · hace 1 día',
             statusLabel: 'Activo',
             statusBg: AppColors.warningSoft,
             statusFg: AppColors.warningText,
             showDivider: true,
           ),
           _reportItem(
-            title: 'Ruido en espacio pÃºblico',
-            subtitle: 'Comunitario Â· Sector sur Â· hace 2 dÃ­as',
+            title: 'Ruido en espacio público',
+            subtitle: 'Comunitario · Sector sur · hace 2 días',
             statusLabel: 'Pendiente',
             statusBg: AppColors.background,
             statusFg: AppColors.textSecondary,
@@ -278,7 +275,7 @@ class _PlacesMapScreenState extends State<PlacesMapScreen> {
           ),
           _reportItem(
             title: 'Solicitud de apoyo',
-            subtitle: 'Seguridad Â· Calle principal Â· hace 3 dÃ­as',
+            subtitle: 'Seguridad · Calle principal · hace 3 días',
             statusLabel: 'Resuelto',
             statusBg: AppColors.successSoft,
             statusFg: AppColors.success,

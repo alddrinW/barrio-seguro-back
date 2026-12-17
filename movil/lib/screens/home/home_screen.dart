@@ -99,7 +99,11 @@ class HomeScreen extends StatelessWidget {
                   color: Color(0xFFF9DADA),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.danger),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 18,
+                  color: AppColors.danger,
+                ),
               ),
               const SizedBox(width: 12),
               const Expanded(
@@ -118,7 +122,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 6),
                     Text(
-                      'Si estÃƒÂ¡s en peligro inmediato, usa el botÃƒÂ³n de emergencia o llama al 911.',
+                      'Si estás en peligro inmediato, usa el botón de emergencia o llama al 911.',
                       style: TextStyle(
                         fontFamily: AppFonts.body,
                         fontSize: 12,
@@ -137,14 +141,21 @@ class HomeScreen extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: () => UiFeedback.showInDevelopment(context, 'Registrar emergencia'),
+              onPressed: () =>
+                  UiFeedback.showInDevelopment(context, 'Registrar emergencia'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
                 foregroundColor: AppColors.warningText,
                 elevation: 0,
                 shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                textStyle: const TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w600),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                textStyle: const TextStyle(
+                  fontFamily: AppFonts.body,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               child: const Text('Registrar emergencia'),
             ),
@@ -152,7 +163,8 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 12),
           OutlinedActionButton(
             label: 'Llamar al 911',
-            onPressed: () => UiFeedback.showInDevelopment(context, 'Llamar al 911'),
+            onPressed: () =>
+                UiFeedback.showInDevelopment(context, 'Llamar al 911'),
           ),
         ],
       ),
@@ -182,7 +194,8 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.warning,
                 title: 'Crear alerta',
                 subtitle: 'Avisar al barrio',
-                onTap: () => UiFeedback.showInDevelopment(context, 'Crear alerta'),
+                onTap: () =>
+                    UiFeedback.showInDevelopment(context, 'Crear alerta'),
               ),
             ),
           ],
@@ -229,7 +242,11 @@ class HomeScreen extends StatelessWidget {
           iconColor: AppColors.primary,
           title: 'Avisos abiertos',
           subtitle: '3 pendientes',
-          trailing: StatusPill(label: 'Urgente', background: AppColors.warningSoft, foreground: AppColors.warningText),
+          trailing: StatusPill(
+            label: 'Urgente',
+            background: AppColors.warningSoft,
+            foreground: AppColors.warningText,
+          ),
         ),
         const SizedBox(height: 10),
         const _NeedCard(
@@ -238,7 +255,11 @@ class HomeScreen extends StatelessWidget {
           iconColor: AppColors.success,
           title: 'Reporte de evento',
           subtitle: 'Esta semana',
-          trailing: StatusPill(label: 'Nuevo', background: AppColors.primarySoft, foreground: AppColors.primary),
+          trailing: StatusPill(
+            label: 'Nuevo',
+            background: AppColors.primarySoft,
+            foreground: AppColors.primary,
+          ),
         ),
         const SizedBox(height: 10),
         const _NeedCard(
@@ -246,7 +267,7 @@ class HomeScreen extends StatelessWidget {
           iconBg: AppColors.primarySoft,
           iconColor: AppColors.primary,
           title: 'Solicitar vigilancia',
-          subtitle: 'CÃƒÂ¡maras y rondas',
+          subtitle: 'Cámaras y rondas',
         ),
         const SizedBox(height: 10),
         const _NeedCard(
@@ -269,11 +290,17 @@ class HomeScreen extends StatelessWidget {
         SurfaceCard(
           child: Column(
             children: const [
-              _CommunityRow(icon: Icons.directions_car_outlined, label: 'Placa ABC-123'),
+              _CommunityRow(
+                icon: Icons.directions_car_outlined,
+                label: 'Placa ABC-123',
+              ),
               _DividerLine(),
               _CommunityRow(icon: Icons.build_outlined, label: 'Taller'),
               _DividerLine(),
-              _CommunityRow(icon: Icons.groups_outlined, label: 'ComitÃƒÂ© de barrio'),
+              _CommunityRow(
+                icon: Icons.groups_outlined,
+                label: 'Comité de barrio',
+              ),
             ],
           ),
         ),
@@ -290,7 +317,10 @@ class HomeScreen extends StatelessWidget {
         SurfaceCard(
           child: Column(
             children: const [
-              _CommunityRow(icon: Icons.phone_outlined, label: 'Contactos oficiales'),
+              _CommunityRow(
+                icon: Icons.phone_outlined,
+                label: 'Contactos oficiales',
+              ),
               _DividerLine(),
               _CommunityRow(icon: Icons.info_outline, label: 'Mis denuncias'),
             ],
@@ -362,7 +392,11 @@ class _QuickActionCard extends StatelessWidget {
       ),
     );
     if (onTap == null) return card;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: card);
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: card,
+    );
   }
 }
 
@@ -429,12 +463,13 @@ class _NeedCard extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 8),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           const SizedBox(width: 8),
-          const Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary),
+          const Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
         ],
       ),
     );
@@ -467,7 +502,11 @@ class _CommunityRow extends StatelessWidget {
               ),
             ),
           ),
-          const Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary),
+          const Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: AppColors.textSecondary,
+          ),
         ],
       ),
     );
@@ -479,6 +518,12 @@ class _DividerLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: AppColors.divider);
+    return const Divider(
+      height: 1,
+      thickness: 1,
+      indent: 16,
+      endIndent: 16,
+      color: AppColors.divider,
+    );
   }
 }
