@@ -198,24 +198,27 @@ class BsFieldMessage extends StatelessWidget {
     return ExcludeSemantics(
       child: Padding(
         padding: const EdgeInsets.only(top: 6),
+        // Stack en vez de Row+Expanded: su altura intrínseca es exacta y
+        // BsFormScaffold no recorta errores de varias líneas.
         child: hasError
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            ? Stack(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 1, right: 4),
-                    child: Icon(
-                      Icons.error_outline_rounded,
-                      size: 14,
-                      color: AppColors.danger,
-                    ),
-                  ),
-                  Expanded(
+                  Padding(
+                    padding: const EdgeInsets.only(left: 18),
                     child: Text(
                       error!,
                       style: AppTextStyles.helper.copyWith(
                         color: AppColors.danger,
                       ),
+                    ),
+                  ),
+                  const Positioned(
+                    left: 0,
+                    top: 1,
+                    child: Icon(
+                      Icons.error_outline_rounded,
+                      size: 14,
+                      color: AppColors.danger,
                     ),
                   ),
                 ],
