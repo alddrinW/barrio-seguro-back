@@ -214,11 +214,9 @@ class AvisoCounts {
 }
 
 /// Datos de "Resumen de la directiva". Solo totales donde aplica.
+/// Las emergencias se leen de `EmergenciasRepository`.
 class DirectivaSummary {
   final String period;
-  final int activeEmergencies;
-  final String emergencyBreakdown;
-  final String latestEmergency;
   final AvisoCounts avisos;
   final int residentsToVerify;
   final List<String> pendingResidentNames;
@@ -228,9 +226,6 @@ class DirectivaSummary {
 
   const DirectivaSummary({
     required this.period,
-    required this.activeEmergencies,
-    required this.emergencyBreakdown,
-    required this.latestEmergency,
     required this.avisos,
     required this.residentsToVerify,
     required this.pendingResidentNames,

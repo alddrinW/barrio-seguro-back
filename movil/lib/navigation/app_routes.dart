@@ -31,6 +31,7 @@ import '../models/aviso_models.dart';
 import '../screens/directiva/directiva_summary_screen.dart';
 import '../screens/directiva/avisos_management_screen.dart';
 import '../screens/directiva/aviso_detail_screen.dart';
+import '../screens/reglas_emergencias/emergencias_activas_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -60,6 +61,8 @@ abstract final class AppRoutes {
   static const String directiva = '/directiva';
   static const String avisos = '/directiva/avisos';
   static const String avisoDetail = '/directiva/avisos/detalle';
+  // ADM-SEG · Reglas y emergencias
+  static const String emergencias = '/emergencias';
 
   static const String home = '/';
   static const String map = '/map';
@@ -157,6 +160,8 @@ abstract final class AppRoutes {
           settings,
           AvisoDetailScreen(code: settings.arguments as String? ?? 'AV-024'),
         );
+      case emergencias:
+        return _page(settings, const EmergenciasActivasScreen());
       default:
         return _page(settings, const HomeScreen());
     }
@@ -300,4 +305,8 @@ abstract final class AppNavigator {
   static Future<bool?> toAvisoDetail(BuildContext context, String code) =>
       Navigator.of(context)
           .pushNamed<bool>(AppRoutes.avisoDetail, arguments: code);
+  // ADM-SEG · Reglas y emergencias
+
+  static Future<Object?> toEmergencias(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.emergencias);
 }

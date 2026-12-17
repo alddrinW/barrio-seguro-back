@@ -31,9 +31,6 @@ class FakeAvisosRepository implements AvisosRepository {
     await _respond();
     return DirectivaSummary(
       period: 'Noviembre 2026',
-      activeEmergencies: 2,
-      emergencyBreakdown: '1 crítica · 1 alta',
-      latestEmergency: 'EM-012 · Norte',
       avisos: _counts,
       residentsToVerify: 12,
       pendingResidentNames: const ['Luis Andrade', 'María Vega'],
