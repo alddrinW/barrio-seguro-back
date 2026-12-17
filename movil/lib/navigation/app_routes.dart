@@ -8,6 +8,19 @@ import '../screens/map/incident_filters_screen.dart';
 import '../screens/map/highlighted_report_screen.dart';
 import '../screens/map/empty_reports_screen.dart';
 import '../screens/map/place_detail_screen.dart';
+import '../screens/cuidado_participacion/participa_cuida_hub_screen.dart';
+import '../screens/cuidado_participacion/my_absences_screen.dart';
+import '../screens/cuidado_participacion/register_absence_screen.dart';
+import '../screens/cuidado_participacion/watch_tracking_screen.dart';
+import '../screens/cuidado_participacion/official_contacts_screen.dart';
+import '../screens/cuidado_participacion/ecu_911_screen.dart';
+import '../screens/cuidado_participacion/private_help_screen.dart';
+import '../screens/cuidado_participacion/community_events_screen.dart';
+import '../screens/cuidado_participacion/event_detail_screen.dart';
+import '../screens/seguridad/security_hub_screen.dart';
+import '../screens/seguridad/roles_permissions_screen.dart';
+import '../screens/seguridad/edit_user_access_screen.dart';
+import '../screens/seguridad/pending_reports_screen.dart';
 import '../screens/acceso/welcome_screen.dart';
 import '../screens/acceso/login_screen.dart';
 import '../screens/acceso/register_screen.dart';
@@ -77,6 +90,23 @@ abstract final class AppRoutes {
   static const String highlightedReport = '/map/reports/highlighted';
   static const String emptyState = '/map/reports/empty';
 
+  // MOR-CUID y MOR-PART · Cuidado y participación
+  static const String participaCuida = '/cuidado-participacion';
+  static const String myAbsences = '/cuidado/mis-ausencias';
+  static const String registerAbsence = '/cuidado/registrar-ausencia';
+  static const String watchTracking = '/cuidado/seguimiento';
+  static const String officialContacts = '/cuidado/contactos-oficiales';
+  static const String ecu911 = '/cuidado/ecu-911';
+  static const String privateHelp = '/cuidado/ayuda-reservada';
+  static const String communityEvents = '/participacion/eventos';
+  static const String eventDetail = '/participacion/eventos/detalle';
+
+  // ADM-SEG · Roles, accesos y reportes por validar
+  static const String securityHub = '/seguridad';
+  static const String rolesPermissions = '/seguridad/roles';
+  static const String editUserAccess = '/seguridad/usuario';
+  static const String pendingReports = '/seguridad/reportes-por-validar';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case home:
@@ -96,6 +126,52 @@ abstract final class AppRoutes {
         return _page(settings, const HighlightedReportScreen());
       case emptyState:
         return _page(settings, const EmptyReportsScreen());
+      case participaCuida:
+        return _page(settings, const ParticipaCuidaHubScreen());
+      case myAbsences:
+        return _page(settings, const MyAbsencesScreen());
+      case registerAbsence:
+        return _page(settings, const RegisterAbsenceScreen());
+      case watchTracking:
+        final args = settings.arguments as Map<String, Object?>?;
+        return _page(
+          settings,
+          WatchTrackingScreen(
+            requestId: args?['requestId'] as String?,
+            justCreated: args?['justCreated'] as bool? ?? false,
+          ),
+        );
+      case officialContacts:
+        return _page(settings, const OfficialContactsScreen());
+      case ecu911:
+        return _page(settings, const Ecu911Screen());
+      case privateHelp:
+        return _page(settings, const PrivateHelpScreen());
+      case communityEvents:
+        return _page(
+          settings,
+          CommunityEventsScreen(
+            initialOnlyMine: settings.arguments as bool? ?? false,
+          ),
+        );
+      case eventDetail:
+        return _page(
+          settings,
+          EventDetailScreen(
+            eventId: settings.arguments as String? ?? 'novena-navidena',
+          ),
+        );
+      case securityHub:
+        return _page(settings, const SecurityHubScreen());
+      case rolesPermissions:
+        return _page(settings, const RolesPermissionsScreen());
+      case editUserAccess:
+        return _page(
+          settings,
+          EditUserAccessScreen(initialUserId: settings.arguments as String?),
+        );
+      case pendingReports:
+        return _page(settings, const PendingReportsScreen());
       case welcome:
         return _page(settings, const WelcomeScreen());
       case login:
@@ -217,6 +293,68 @@ abstract final class AppNavigator {
 
   static void toEmptyState(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.emptyState);
+
+  // ADM-SEG · Roles, accesos y reportes por validar
+  static void toSecurityHub(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.securityHub);
+
+  static void toRolesPermissions(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.rolesPermissions);
+
+  static void toEditUserAccess(BuildContext context, {String? userId}) =>
+      Navigator.of(context)
+          .pushNamed(AppRoutes.editUserAccess, arguments: userId);
+
+  static void toPendingReports(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.pendingReports);
+
+  // MOR-CUID y MOR-PART · Cuidado y participación
+  static void toParticipaCuida(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.participaCuida);
+
+  static void toMyAbsences(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.myAbsences);
+
+  static void toRegisterAbsence(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.registerAbsence);
+
+  static void toWatchTracking(BuildContext context, {String? requestId}) =>
+      Navigator.of(context).pushNamed(
+        AppRoutes.watchTracking,
+        arguments: <String, Object?>{'requestId': requestId},
+      );
+
+  static void toWatchTrackingReplacement(
+    BuildContext context, {
+    required String requestId,
+    bool justCreated = false,
+  }) => Navigator.of(context).pushReplacementNamed(
+    AppRoutes.watchTracking,
+    arguments: <String, Object?>{
+      'requestId': requestId,
+      'justCreated': justCreated,
+    },
+  );
+
+  static void toOfficialContacts(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.officialContacts);
+
+  static void toEcu911(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.ecu911);
+
+  static void toPrivateHelp(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.privateHelp);
+
+  static void toCommunityEvents(
+    BuildContext context, {
+    bool onlyMine = false,
+  }) =>
+      Navigator.of(context)
+          .pushNamed(AppRoutes.communityEvents, arguments: onlyMine);
+
+  static void toEventDetail(BuildContext context, String eventId) =>
+      Navigator.of(context)
+          .pushNamed(AppRoutes.eventDetail, arguments: eventId);
 
   static void back(BuildContext context) => Navigator.of(context).pop();
 

@@ -33,11 +33,13 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     _buildQuickGrid(context),
                     const SizedBox(height: 28),
-                    _buildAvisosSection(),
+                    _buildAvisosSection(context),
                     const SizedBox(height: 28),
-                    _buildComunidadSection(),
+                    _buildComunidadSection(context),
                     const SizedBox(height: 28),
-                    _buildConfianzaSection(),
+                    _buildConfianzaSection(context),
+                    const SizedBox(height: 28),
+                    _buildSeguridadSection(context),
                   ],
                 ),
               ),
@@ -163,8 +165,7 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 12),
           OutlinedActionButton(
             label: 'Llamar al 911',
-            onPressed: () =>
-                UiFeedback.showInDevelopment(context, 'Llamar al 911'),
+            onPressed: () => AppNavigator.toEcu911(context),
           ),
         ],
       ),
@@ -230,7 +231,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAvisosSection() {
+  Widget _buildAvisosSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -249,39 +250,51 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        const _NeedCard(
-          icon: Icons.calendar_today_outlined,
-          iconBg: AppColors.successSoft,
-          iconColor: AppColors.success,
-          title: 'Reporte de evento',
-          subtitle: 'Esta semana',
-          trailing: StatusPill(
-            label: 'Nuevo',
-            background: AppColors.primarySoft,
-            foreground: AppColors.primary,
+        GestureDetector(
+          onTap: () => AppNavigator.toCommunityEvents(context),
+          behavior: HitTestBehavior.opaque,
+          child: const _NeedCard(
+            icon: Icons.calendar_today_outlined,
+            iconBg: AppColors.successSoft,
+            iconColor: AppColors.success,
+            title: 'Reporte de evento',
+            subtitle: 'Esta semana',
+            trailing: StatusPill(
+              label: 'Nuevo',
+              background: AppColors.primarySoft,
+              foreground: AppColors.primary,
+            ),
           ),
         ),
         const SizedBox(height: 10),
-        const _NeedCard(
-          icon: Icons.videocam_outlined,
-          iconBg: AppColors.primarySoft,
-          iconColor: AppColors.primary,
-          title: 'Solicitar vigilancia',
-          subtitle: 'Cámaras y rondas',
+        GestureDetector(
+          onTap: () => AppNavigator.toMyAbsences(context),
+          behavior: HitTestBehavior.opaque,
+          child: const _NeedCard(
+            icon: Icons.videocam_outlined,
+            iconBg: AppColors.primarySoft,
+            iconColor: AppColors.primary,
+            title: 'Solicitar vigilancia',
+            subtitle: 'Cámaras y rondas',
+          ),
         ),
         const SizedBox(height: 10),
-        const _NeedCard(
-          icon: Icons.phone_outlined,
-          iconBg: AppColors.warningSoft,
-          iconColor: AppColors.warning,
-          title: 'Contactos',
-          subtitle: 'Emergencia y ayuda',
+        GestureDetector(
+          onTap: () => AppNavigator.toOfficialContacts(context),
+          behavior: HitTestBehavior.opaque,
+          child: const _NeedCard(
+            icon: Icons.phone_outlined,
+            iconBg: AppColors.warningSoft,
+            iconColor: AppColors.warning,
+            title: 'Contactos',
+            subtitle: 'Emergencia y ayuda',
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildComunidadSection() {
+  Widget _buildComunidadSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -289,15 +302,33 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 12),
         SurfaceCard(
           child: Column(
-            children: const [
-              _CommunityRow(
+            children: [
+              GestureDetector(
+                onTap: () => AppNavigator.toParticipaCuida(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.volunteer_activism_outlined,
+                  label: 'Participa y cuida tu barrio',
+                ),
+              ),
+              const _DividerLine(),
+              GestureDetector(
+                onTap: () => AppNavigator.toCommunityEvents(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.event_available_outlined,
+                  label: 'Eventos comunitarios',
+                ),
+              ),
+              const _DividerLine(),
+              const _CommunityRow(
                 icon: Icons.directions_car_outlined,
                 label: 'Placa ABC-123',
               ),
-              _DividerLine(),
-              _CommunityRow(icon: Icons.build_outlined, label: 'Taller'),
-              _DividerLine(),
-              _CommunityRow(
+              const _DividerLine(),
+              const _CommunityRow(icon: Icons.build_outlined, label: 'Taller'),
+              const _DividerLine(),
+              const _CommunityRow(
                 icon: Icons.groups_outlined,
                 label: 'Comité de barrio',
               ),
@@ -308,7 +339,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildConfianzaSection() {
+  Widget _buildConfianzaSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -316,13 +347,53 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 12),
         SurfaceCard(
           child: Column(
-            children: const [
-              _CommunityRow(
-                icon: Icons.phone_outlined,
-                label: 'Contactos oficiales',
+            children: [
+              GestureDetector(
+                onTap: () => AppNavigator.toOfficialContacts(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.phone_outlined,
+                  label: 'Contactos oficiales',
+                ),
               ),
-              _DividerLine(),
-              _CommunityRow(icon: Icons.info_outline, label: 'Mis denuncias'),
+              const _DividerLine(),
+              GestureDetector(
+                onTap: () => AppNavigator.toPrivateHelp(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.lock_outline_rounded,
+                  label: 'Ayuda reservada',
+                ),
+              ),
+              const _DividerLine(),
+              const _CommunityRow(
+                icon: Icons.info_outline,
+                label: 'Mis denuncias',
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSeguridadSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Seguridad y gestión'),
+        const SizedBox(height: 12),
+        SurfaceCard(
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: () => AppNavigator.toSecurityHub(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.admin_panel_settings_outlined,
+                  label: 'Accesos, roles y reportes por validar',
+                ),
+              ),
             ],
           ),
         ),
