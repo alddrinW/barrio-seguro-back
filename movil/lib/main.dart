@@ -1,32 +1,51 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'data/fake/demo_settings.dart';
+import 'data/fake/fake_auth_repository.dart';
 import 'navigation/app_routes.dart';
-import 'theme/app_colors.dart';
+import 'state/app_scope.dart';
+import 'state/session_controller.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const BarrioSeguroApp());
 }
 
-class BarrioSeguroApp extends StatelessWidget {
-  const BarrioSeguroApp({super.key});
+class BarrioSeguroApp extends StatefulWidget {
+  final String initialRoute;
+
+  const BarrioSeguroApp({super.key, this.initialRoute = AppRoutes.welcome});
+
+  @override
+  State<BarrioSeguroApp> createState() => _BarrioSeguroAppState();
+}
+
+class _BarrioSeguroAppState extends State<BarrioSeguroApp> {
+  // Repositorios simulados: se reemplazan por los de API sin tocar pantallas.
+  late final DemoSettings _demo = DemoSettings();
+  late final FakeAuthRepository _auth = FakeAuthRepository(settings: _demo);
+  late final SessionController _session = SessionController();
+
+  @override
+  void dispose() {
+    _demo.dispose();
+    _session.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Barrio Seguro',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: AppColors.background,
-        fontFamily: AppFonts.body,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          primary: AppColors.primary,
-          surface: AppColors.white,
-        ),
+    return AppScope(
+      auth: _auth,
+      session: _session,
+      demo: _demo,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Barrio Seguro',
+        theme: AppTheme.light,
+        initialRoute: widget.initialRoute,
+        onGenerateRoute: AppRoutes.onGenerateRoute,
       ),
-      initialRoute: AppRoutes.home,
-      onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }
 }

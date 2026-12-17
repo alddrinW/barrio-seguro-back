@@ -5,7 +5,12 @@ class AppColors {
   static const Color primarySoft = Color(0xFFEAF0FB);
   static const Color text = Color(0xFF14213D);
   static const Color textSecondary = Color(0xFF6B7A93);
+
+  /// Texto de apoyo menor de 18 px. `textSecondary` da 4,3:1 sobre blanco y
+  /// no llega a WCAG AA; este tono da 5,6:1 (blanco) y 5,3:1 (`background`).
+  static const Color textMuted = Color(0xFF5A6880);
   static const Color border = Color(0xFFE6EAF1);
+  static const Color disabled = Color(0xFFCBD2DE);
   static const Color background = Color(0xFFF6F8FB);
   static const Color white = Color(0xFFFFFFFF);
 

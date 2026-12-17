@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../screens/home/home_screen.dart';
 import '../screens/map/places_map_screen.dart';
@@ -8,9 +8,37 @@ import '../screens/map/incident_filters_screen.dart';
 import '../screens/map/highlighted_report_screen.dart';
 import '../screens/map/empty_reports_screen.dart';
 import '../screens/map/place_detail_screen.dart';
+import '../screens/acceso/welcome_screen.dart';
+import '../screens/acceso/login_screen.dart';
+import '../screens/acceso/register_screen.dart';
+import '../screens/acceso/account_created_screen.dart';
+import '../screens/acceso/recover_password_screen.dart';
+import '../screens/acceso/check_email_screen.dart';
+import '../screens/acceso/new_password_screen.dart';
+import '../screens/acceso/link_expired_screen.dart';
+import '../screens/acceso/password_updated_screen.dart';
+import '../screens/perfil/profile_screen.dart';
+import '../screens/perfil/edit_profile_screen.dart';
+import '../screens/perfil/change_password_screen.dart';
+import '../screens/demo/demo_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
+  // ACC · Acceso y perfil
+  static const String welcome = '/acceso';
+  static const String login = '/acceso/iniciar-sesion';
+  static const String register = '/acceso/crear-cuenta';
+  static const String accountCreated = '/acceso/cuenta-registrada';
+  static const String recoverPassword = '/acceso/recuperar';
+  static const String checkEmail = '/acceso/revisa-tu-correo';
+  static const String newPassword = '/acceso/nueva-contrasena';
+  static const String linkExpired = '/acceso/enlace-no-valido';
+  static const String passwordUpdated = '/acceso/contrasena-actualizada';
+  static const String profile = '/perfil';
+  static const String editProfile = '/perfil/editar';
+  static const String changePassword = '/perfil/cambiar-contrasena';
+  static const String demo = '/demo';
+
   static const String home = '/';
   static const String map = '/map';
   static const String placeFilters = '/map/filters/places';
@@ -23,29 +51,67 @@ abstract final class AppRoutes {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case home:
-        return _page(const HomeScreen());
+        return _page(settings, const HomeScreen());
       case map:
-        return _page(const PlacesMapScreen());
+        return _page(settings, const PlacesMapScreen());
       case placeFilters:
-        return _page(const PlaceFiltersScreen());
+        return _page(settings, const PlaceFiltersScreen());
       case incidentFilters:
-        return _page(const IncidentFiltersScreen());
+        return _page(settings, const IncidentFiltersScreen());
       case placeDetail:
         final placeId = settings.arguments as String? ?? 'map-06';
-        return _page(PlaceDetailScreen(placeId: placeId));
+        return _page(settings, PlaceDetailScreen(placeId: placeId));
       case reports:
-        return _page(const ReportsMapScreen());
+        return _page(settings, const ReportsMapScreen());
       case highlightedReport:
-        return _page(const HighlightedReportScreen());
+        return _page(settings, const HighlightedReportScreen());
       case emptyState:
-        return _page(const EmptyReportsScreen());
+        return _page(settings, const EmptyReportsScreen());
+      case welcome:
+        return _page(settings, const WelcomeScreen());
+      case login:
+        return _page(settings, const LoginScreen());
+      case register:
+        return _page(settings, const RegisterScreen());
+      case accountCreated:
+        return _page(settings, const AccountCreatedScreen());
+      case recoverPassword:
+        return _page(settings, const RecoverPasswordScreen());
+      case checkEmail:
+        return _page(
+          settings,
+          CheckEmailScreen(email: settings.arguments as String? ?? ''),
+        );
+      case newPassword:
+        return _page(
+          settings,
+          NewPasswordScreen(token: settings.arguments as String? ?? ''),
+        );
+      case linkExpired:
+        return _page(settings, const LinkExpiredScreen());
+      case passwordUpdated:
+        return _page(settings, const PasswordUpdatedScreen());
+      case profile:
+        return _page(settings, const ProfileScreen());
+      case editProfile:
+        return _page(settings, const EditProfileScreen());
+      case changePassword:
+        return _page(settings, const ChangePasswordScreen());
+      case demo:
+        return _page(settings, const DemoScreen());
       default:
-        return _page(const HomeScreen());
+        return _page(settings, const HomeScreen());
     }
   }
 
-  static MaterialPageRoute<dynamic> _page(Widget child) {
-    return MaterialPageRoute<dynamic>(builder: (_) => child);
+  static MaterialPageRoute<dynamic> _page(
+    RouteSettings settings,
+    Widget child,
+  ) {
+    return MaterialPageRoute<dynamic>(
+      settings: settings,
+      builder: (_) => child,
+    );
   }
 }
 
@@ -64,7 +130,8 @@ abstract final class AppNavigator {
       Navigator.of(context).pushNamed(AppRoutes.incidentFilters);
 
   static void toPlaceDetail(BuildContext context, String placeId) =>
-      Navigator.of(context).pushNamed(AppRoutes.placeDetail, arguments: placeId);
+      Navigator.of(context)
+          .pushNamed(AppRoutes.placeDetail, arguments: placeId);
 
   static void toReports(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.reports);
@@ -76,4 +143,65 @@ abstract final class AppNavigator {
       Navigator.of(context).pushNamed(AppRoutes.emptyState);
 
   static void back(BuildContext context) => Navigator.of(context).pop();
+
+  // ACC · Acceso y perfil
+
+  /// Deja Inicio como primera ruta (tras iniciar sesión o registrarse).
+  static void toHomeAfterSignIn(BuildContext context) =>
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+
+  /// Cierra la sesión visual y vuelve a Bienvenida sin historial.
+  static void toWelcome(BuildContext context) =>
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
+
+  /// Vuelve al inicio de sesión dejando Bienvenida debajo.
+  static void toLoginFresh(BuildContext context) => Navigator.of(context)
+      .pushNamedAndRemoveUntil(
+        AppRoutes.login,
+        (route) => route.settings.name == AppRoutes.welcome,
+      );
+
+  static void toLogin(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.login);
+
+  static void toRegister(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.register);
+
+  static void toAccountCreated(BuildContext context) => Navigator.of(context)
+      .pushNamedAndRemoveUntil(
+        AppRoutes.accountCreated,
+        (route) => route.settings.name == AppRoutes.welcome,
+      );
+
+  static void toRecoverPassword(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.recoverPassword);
+
+  static void toCheckEmail(BuildContext context, String email) =>
+      Navigator.of(context).pushNamed(AppRoutes.checkEmail, arguments: email);
+
+  static void toNewPassword(BuildContext context, String token) =>
+      Navigator.of(context).pushNamed(AppRoutes.newPassword, arguments: token);
+
+  static void toLinkExpired(BuildContext context) =>
+      Navigator.of(context).pushReplacementNamed(AppRoutes.linkExpired);
+
+  static void toPasswordUpdated(BuildContext context) => Navigator.of(context)
+      .pushNamedAndRemoveUntil(
+        AppRoutes.passwordUpdated,
+        (route) => route.settings.name == AppRoutes.welcome,
+      );
+
+  static void toProfile(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.profile);
+
+  static void toEditProfile(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.editProfile);
+
+  static void toChangePassword(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.changePassword);
+
+  static void toDemo(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.demo);
 }

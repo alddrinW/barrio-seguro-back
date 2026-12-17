@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/fake/demo_settings.dart';
+import '../../data/fake/fake_auth_repository.dart';
+import '../../state/app_scope.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../widgets/ui_kit/bs_feedback.dart';
+import '../../widgets/ui_kit/bs_layout.dart';
+
+/// Modo demo (solo desarrollo): elige cómo responden los repositorios
+/// simulados para revisar cada estado sin backend.
+class DemoScreen extends StatelessWidget {
+  const DemoScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final demo = AppScope.of(context).demo;
+    return ListenableBuilder(
+      listenable: demo,
+      builder: (context, _) => BsFormScaffold(
+        topBar: const BsTopBar(title: 'Modo demo'),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BsAlert(
+              tone: BsTone.info,
+              title: 'Datos ficticios',
+              message: 'Nada se envía a un servidor. Los cambios aplican a la siguiente acción.',
+            ),
+            const SizedBox(height: 20),
+            Semantics(
+              header: true,
+              child: const Text(
+                'Respuesta del servidor',
+                style: AppTextStyles.strong,
+              ),
+            ),
+            const SizedBox(height: 8),
+            RadioGroup<DemoScenario>(
+              groupValue: demo.scenario,
+              onChanged: (v) {
+                if (v != null) demo.scenario = v;
+              },
+              child: Column(
+                children: [
+                  for (final s in DemoScenario.values)
+                    RadioListTile<DemoScenario>(
+                      value: s,
+                      title: Text(s.label, style: AppTextStyles.body),
+                      subtitle: Text(
+                        s.description,
+                        style: AppTextStyles.helper,
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: AppColors.primary,
+                    ),
+                ],
+              ),
+            ),
+            SwitchListTile(
+              value: demo.expiredResetLink,
+              onChanged: (v) => demo.expiredResetLink = v,
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: AppColors.primary,
+              title: const Text(
+                'Enlace de recuperación vencido',
+                style: AppTextStyles.body,
+              ),
+              subtitle: const Text(
+                'Al abrir el enlace del correo se muestra "Solicita un enlace nuevo".',
+                style: AppTextStyles.helper,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const BsNoteCard(
+              title: 'Datos de prueba',
+              message:
+                  'Cédula: ${DemoAccount.nationalId}\n'
+                  'Correo: ${DemoAccount.email}\n'
+                  'Contraseña: ${DemoAccount.password}\n'
+                  'Código válido: ${DemoAccount.validCode} · inválido: ${DemoAccount.invalidCode}\n'
+                  'Bloqueo: 5 intentos fallidos → 15 minutos.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

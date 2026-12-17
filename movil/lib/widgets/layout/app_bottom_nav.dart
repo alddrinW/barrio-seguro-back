@@ -52,7 +52,7 @@ class AppBottomNav extends StatelessWidget {
       onProfileTap!();
       return;
     }
-    UiFeedback.showInDevelopment(context, 'Perfil');
+    if (active != AppNavItem.profile) AppNavigator.toProfile(context);
   }
 
   @override
@@ -64,47 +64,55 @@ class AppBottomNav extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              Expanded(
-                child: _BottomNavItem(
-                  icon: active == AppNavItem.home ? Icons.home_filled : Icons.home_outlined,
-                  label: 'Inicio',
-                  selected: active == AppNavItem.home,
-                  onTap: () => _handleHome(context),
+        // Altura mínima 64; crece si el texto del sistema es grande.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: active == AppNavItem.home
+                        ? Icons.home_filled
+                        : Icons.home_outlined,
+                    label: 'Inicio',
+                    selected: active == AppNavItem.home,
+                    onTap: () => _handleHome(context),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _BottomNavItem(
-                  icon: active == AppNavItem.map ? Icons.map : Icons.map_outlined,
-                  label: 'Mapa',
-                  selected: active == AppNavItem.map,
-                  onTap: () => _handleMap(context),
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: active == AppNavItem.map
+                        ? Icons.map
+                        : Icons.map_outlined,
+                    label: 'Mapa',
+                    selected: active == AppNavItem.map,
+                    onTap: () => _handleMap(context),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _BottomNavItem(
-                  icon: active == AppNavItem.alerts
-                      ? Icons.notifications_rounded
-                      : Icons.notifications_none_rounded,
-                  label: 'Avisos',
-                  selected: active == AppNavItem.alerts,
-                  onTap: () => _handleAlerts(context),
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: active == AppNavItem.alerts
+                        ? Icons.notifications_rounded
+                        : Icons.notifications_none_rounded,
+                    label: 'Avisos',
+                    selected: active == AppNavItem.alerts,
+                    onTap: () => _handleAlerts(context),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: _BottomNavItem(
-                  icon: active == AppNavItem.profile
-                      ? Icons.person
-                      : Icons.person_outline_rounded,
-                  label: 'Perfil',
-                  selected: active == AppNavItem.profile,
-                  onTap: () => _handleProfile(context),
+                Expanded(
+                  child: _BottomNavItem(
+                    icon: active == AppNavItem.profile
+                        ? Icons.person
+                        : Icons.person_outline_rounded,
+                    label: 'Perfil',
+                    selected: active == AppNavItem.profile,
+                    onTap: () => _handleProfile(context),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -127,25 +135,37 @@ class _BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.textSecondary;
-    final content = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 22, color: color),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: AppFonts.body,
-            fontSize: 10,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: color,
-            height: 1.2,
+    final color = selected ? AppColors.primary : AppColors.textMuted;
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: AppFonts.body,
+              fontSize: 12,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              color: color,
+              height: 1.2,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
-    if (onTap == null) return content;
-    return GestureDetector(onTap: onTap, child: content);
+    // Botón con estado "seleccionado" para lectores de pantalla.
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(onTap: onTap, child: content),
+    );
   }
 }
