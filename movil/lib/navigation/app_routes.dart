@@ -33,6 +33,7 @@ import '../screens/directiva/avisos_management_screen.dart';
 import '../screens/directiva/aviso_detail_screen.dart';
 import '../screens/reglas_emergencias/emergencias_activas_screen.dart';
 import '../screens/reglas_emergencias/emergencia_detail_screen.dart';
+import '../screens/reglas_emergencias/validation_rules_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -65,6 +66,7 @@ abstract final class AppRoutes {
   // ADM-SEG · Reglas y emergencias
   static const String emergencias = '/emergencias';
   static const String emergenciaDetail = '/emergencias/detalle';
+  static const String validationRules = '/directiva/reglas';
 
   static const String home = '/';
   static const String map = '/map';
@@ -171,6 +173,8 @@ abstract final class AppRoutes {
             code: settings.arguments as String? ?? 'EM-012',
           ),
         );
+      case validationRules:
+        return _page(settings, const ValidationRulesScreen());
       default:
         return _page(settings, const HomeScreen());
     }
@@ -323,4 +327,7 @@ abstract final class AppNavigator {
   static Future<bool?> toEmergenciaDetail(BuildContext context, String code) =>
       Navigator.of(context)
           .pushNamed<bool>(AppRoutes.emergenciaDetail, arguments: code);
+
+  static Future<Object?> toValidationRules(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.validationRules);
 }

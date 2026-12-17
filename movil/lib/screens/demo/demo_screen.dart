@@ -93,6 +93,11 @@ class DemoScreen extends StatelessWidget {
               label: 'Resumen de la directiva',
               onPressed: () => AppNavigator.toDirectiva(context),
             ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Reglas de validación (presidencia)',
+              onPressed: () => AppNavigator.toValidationRules(context),
+            ),
             const SizedBox(height: 16),
             const BsNoteCard(
               title: 'Datos de prueba',
