@@ -165,8 +165,7 @@ class _SummaryBody extends StatelessWidget {
           detail:
               'Solicitudes pendientes: ${summary.pendingResidentNames.join(' · ')}',
           action: 'Revisar moradores',
-          onAction: () =>
-              UiFeedback.showInDevelopment(context, 'Validación de moradores'),
+          onAction: () => AppNavigator.toValidarMoradores(context),
         ),
         const SizedBox(height: 16),
         _SummaryCard(

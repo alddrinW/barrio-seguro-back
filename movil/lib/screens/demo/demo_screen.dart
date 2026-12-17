@@ -93,6 +93,16 @@ class DemoScreen extends StatelessWidget {
               label: 'Resumen de la directiva',
               onPressed: () => AppNavigator.toDirectiva(context),
             ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Validar moradores (directiva)',
+              onPressed: () => AppNavigator.toValidarMoradores(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Gestión de usuarios (superadmin)',
+              onPressed: () => AppNavigator.toGestionUsuarios(context),
+            ),
             const SizedBox(height: 16),
             const BsNoteCard(
               title: 'Datos de prueba',

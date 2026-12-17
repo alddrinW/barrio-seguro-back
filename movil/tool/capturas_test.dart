@@ -386,5 +386,42 @@ void main() {
     await pumpRoute(t, AppRoutes.avisos, textScale: 2);
     await _shot(t, 'directiva/A11Y-gestion-texto-200');
   });
+
+  testWidgets('ADM-SEG moradores y usuarios', (t) async {
+    await pumpRoute(t, AppRoutes.validarMoradores);
+    await _shot(t, 'seguridad_gestion/SEG-04-validar-moradores');
+
+    await tapVisible(
+      t,
+      find.bySemanticsLabel('Revisar solicitud de Luis Andrade'),
+    );
+    await _shot(t, 'seguridad_gestion/SEG-05-revisar-solicitud');
+
+    await pumpRoute(t, AppRoutes.gestionUsuarios);
+    await _shot(t, 'seguridad_gestion/SEG-06-gestion-usuarios');
+
+    await tapVisible(
+      t,
+      find.bySemanticsLabel('Editar usuario DIR-001 · Directiva'),
+    );
+    await tapVisible(t, find.widgetWithText(TextButton, 'Cambiar rol y alcance'));
+    await enter(
+      t,
+      find.byKey(const Key('role-change-reason')),
+      'Designación aprobada por la directiva comunitaria.',
+    );
+    await _shot(t, 'seguridad_gestion/SEG-06-modal-cambio-rol');
+
+    await pumpRoute(t, AppRoutes.gestionUsuarios);
+    await tapVisible(
+      t,
+      find.bySemanticsLabel('Editar usuario DIR-001 · Directiva'),
+    );
+    await tapVisible(
+      t,
+      find.widgetWithText(TextButton, 'Suspender o bloquear cuenta'),
+    );
+    await _shot(t, 'seguridad_gestion/SEG-06-modal-suspension-bloqueo');
+  });
 }
 

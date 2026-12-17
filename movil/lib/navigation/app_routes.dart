@@ -31,6 +31,9 @@ import '../models/aviso_models.dart';
 import '../screens/directiva/directiva_summary_screen.dart';
 import '../screens/directiva/avisos_management_screen.dart';
 import '../screens/directiva/aviso_detail_screen.dart';
+import '../screens/seguridad_gestion/validar_moradores_screen.dart';
+import '../screens/seguridad_gestion/revisar_solicitud_screen.dart';
+import '../screens/seguridad_gestion/gestion_usuarios_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -60,6 +63,10 @@ abstract final class AppRoutes {
   static const String directiva = '/directiva';
   static const String avisos = '/directiva/avisos';
   static const String avisoDetail = '/directiva/avisos/detalle';
+  // ADM-SEG · Moradores y usuarios
+  static const String validarMoradores = '/directiva/moradores';
+  static const String revisarSolicitud = '/directiva/moradores/revisar';
+  static const String gestionUsuarios = '/directiva/usuarios';
 
   static const String home = '/';
   static const String map = '/map';
@@ -157,6 +164,17 @@ abstract final class AppRoutes {
           settings,
           AvisoDetailScreen(code: settings.arguments as String? ?? 'AV-024'),
         );
+      case validarMoradores:
+        return _page(settings, const ValidarMoradoresScreen());
+      case revisarSolicitud:
+        return _page(
+          settings,
+          RevisarSolicitudScreen(
+            requestId: settings.arguments as String? ?? 'SOL-001',
+          ),
+        );
+      case gestionUsuarios:
+        return _page(settings, const GestionUsuariosScreen());
       default:
         return _page(settings, const HomeScreen());
     }
@@ -300,4 +318,20 @@ abstract final class AppNavigator {
   static Future<bool?> toAvisoDetail(BuildContext context, String code) =>
       Navigator.of(context)
           .pushNamed<bool>(AppRoutes.avisoDetail, arguments: code);
+
+  // ADM-SEG · Moradores y usuarios
+
+  static Future<Object?> toValidarMoradores(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.validarMoradores);
+
+  /// Devuelve `true` si la solicitud cambió (para recargar la lista).
+  static Future<bool?> toRevisarSolicitud(
+    BuildContext context,
+    String requestId,
+  ) => Navigator.of(
+    context,
+  ).pushNamed<bool>(AppRoutes.revisarSolicitud, arguments: requestId);
+
+  static Future<Object?> toGestionUsuarios(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.gestionUsuarios);
 }
