@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../screens/home/home_screen.dart';
 import '../screens/map/places_map_screen.dart';
