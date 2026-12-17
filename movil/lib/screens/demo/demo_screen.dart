@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/fake/demo_settings.dart';
 import '../../data/fake/fake_auth_repository.dart';
+import '../../navigation/app_routes.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../widgets/ui_kit/bs_button.dart';
 import '../../widgets/ui_kit/bs_feedback.dart';
 import '../../widgets/ui_kit/bs_layout.dart';
 
@@ -71,6 +73,19 @@ class DemoScreen extends StatelessWidget {
                 'Al abrir el enlace del correo se muestra "Solicita un enlace nuevo".',
                 style: AppTextStyles.helper,
               ),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: const Text(
+                'Pantallas por rol',
+                style: AppTextStyles.strong,
+              ),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Red interbarrial (presidencia)',
+              onPressed: () => AppNavigator.toInterbarrial(context),
             ),
             const SizedBox(height: 16),
             const BsNoteCard(

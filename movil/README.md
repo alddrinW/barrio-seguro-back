@@ -49,6 +49,8 @@ Datos de prueba:
 
 En "Revisa tu correo" (ACC 09), el botón **Abrir enlace del correo (demo)** simula el enlace de recuperación.
 
+Desde **Modo demo → Pantallas por rol** se abre la **Red interbarrial** (ADM-INT 41–46). En esta sección nunca se muestran nombres de personas, ausencias, datos de cuidado, teléfonos ni direcciones exactas. `test/interbarrial/privacy_test.dart` comprueba los modelos y los datos, y `PrivacyGuard` bloquea teléfonos en los textos que salen del barrio.
+
 ## Estructura
 
 ```

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:movil/data/fake/demo_settings.dart';
 import 'package:movil/data/fake/fake_auth_repository.dart';
+import 'package:movil/data/fake/fake_interbarrial_repository.dart';
 import 'package:movil/models/account_models.dart';
 import 'package:movil/navigation/app_routes.dart';
 import 'package:movil/state/app_scope.dart';
@@ -14,15 +15,17 @@ import 'package:movil/widgets/ui_kit/bs_text_field.dart';
 class TestDeps {
   final DemoSettings demo;
   final FakeAuthRepository auth;
+  final FakeInterbarrialRepository interbarrial;
   final SessionController session;
 
-  TestDeps._(this.demo, this.auth, this.session);
+  TestDeps._(this.demo, this.auth, this.interbarrial, this.session);
 
   factory TestDeps() {
     final demo = DemoSettings(baseLatency: Duration.zero);
     return TestDeps._(
       demo,
       FakeAuthRepository(settings: demo),
+      FakeInterbarrialRepository(settings: demo),
       SessionController(),
     );
   }
@@ -65,6 +68,7 @@ Future<TestDeps> pumpRoute(
   await tester.pumpWidget(
     AppScope(
       auth: d.auth,
+      interbarrial: d.interbarrial,
       session: d.session,
       demo: d.demo,
       child: MaterialApp(

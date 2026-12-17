@@ -21,6 +21,12 @@ import '../screens/perfil/profile_screen.dart';
 import '../screens/perfil/edit_profile_screen.dart';
 import '../screens/perfil/change_password_screen.dart';
 import '../screens/demo/demo_screen.dart';
+import '../screens/interbarrial/linked_neighborhoods_screen.dart';
+import '../screens/interbarrial/connect_neighborhood_screen.dart';
+import '../screens/interbarrial/review_link_request_screen.dart';
+import '../screens/interbarrial/share_alert_screen.dart';
+import '../screens/interbarrial/presidency_messages_screen.dart';
+import '../screens/interbarrial/inter_stats_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -38,6 +44,14 @@ abstract final class AppRoutes {
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/cambiar-contrasena';
   static const String demo = '/demo';
+
+  // ADM-INT · Red interbarrial
+  static const String interbarrial = '/interbarrial';
+  static const String interConnect = '/interbarrial/conectar';
+  static const String interReview = '/interbarrial/revisar';
+  static const String interShare = '/interbarrial/compartir-alerta';
+  static const String interMessages = '/interbarrial/mensajes';
+  static const String interStats = '/interbarrial/estadisticas';
 
   static const String home = '/';
   static const String map = '/map';
@@ -99,6 +113,28 @@ abstract final class AppRoutes {
         return _page(settings, const ChangePasswordScreen());
       case demo:
         return _page(settings, const DemoScreen());
+      case interbarrial:
+        return _page(settings, const LinkedNeighborhoodsScreen());
+      case interConnect:
+        return _page(settings, const ConnectNeighborhoodScreen());
+      case interReview:
+        return _page(
+          settings,
+          ReviewLinkRequestScreen(
+            linkId: settings.arguments as String? ?? 'el-valle',
+          ),
+        );
+      case interShare:
+        return _page(settings, const ShareAlertScreen());
+      case interMessages:
+        return _page(
+          settings,
+          PresidencyMessagesScreen(
+            linkId: settings.arguments as String? ?? 'la-paz',
+          ),
+        );
+      case interStats:
+        return _page(settings, const InterStatsScreen());
       default:
         return _page(settings, const HomeScreen());
     }
@@ -204,4 +240,28 @@ abstract final class AppNavigator {
 
   static void toDemo(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.demo);
+
+  // ADM-INT · Red interbarrial
+
+  static void toInterbarrial(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.interbarrial);
+
+  /// Devuelve el nombre del barrio si se envió la solicitud.
+  static Future<String?> toInterConnect(BuildContext context) =>
+      Navigator.of(context).pushNamed<String>(AppRoutes.interConnect);
+
+  /// Devuelve `true` si se respondió la solicitud.
+  static Future<bool?> toInterReview(BuildContext context, String linkId) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.interReview, arguments: linkId);
+
+  static Future<Object?> toInterShare(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.interShare);
+
+  static Future<Object?> toInterMessages(BuildContext context, String linkId) =>
+      Navigator.of(context)
+          .pushNamed(AppRoutes.interMessages, arguments: linkId);
+
+  static Future<Object?> toInterStats(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.interStats);
 }

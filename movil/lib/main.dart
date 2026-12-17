@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/fake/demo_settings.dart';
 import 'data/fake/fake_auth_repository.dart';
+import 'data/fake/fake_interbarrial_repository.dart';
 import 'navigation/app_routes.dart';
 import 'state/app_scope.dart';
 import 'state/session_controller.dart';
@@ -24,6 +25,8 @@ class _BarrioSeguroAppState extends State<BarrioSeguroApp> {
   // Repositorios simulados: se reemplazan por los de API sin tocar pantallas.
   late final DemoSettings _demo = DemoSettings();
   late final FakeAuthRepository _auth = FakeAuthRepository(settings: _demo);
+  late final FakeInterbarrialRepository _interbarrial =
+      FakeInterbarrialRepository(settings: _demo);
   late final SessionController _session = SessionController();
 
   @override
@@ -37,6 +40,7 @@ class _BarrioSeguroAppState extends State<BarrioSeguroApp> {
   Widget build(BuildContext context) {
     return AppScope(
       auth: _auth,
+      interbarrial: _interbarrial,
       session: _session,
       demo: _demo,
       child: MaterialApp(
