@@ -8,6 +8,10 @@ import '../screens/map/incident_filters_screen.dart';
 import '../screens/map/highlighted_report_screen.dart';
 import '../screens/map/empty_reports_screen.dart';
 import '../screens/map/place_detail_screen.dart';
+import '../screens/seguridad/security_hub_screen.dart';
+import '../screens/seguridad/roles_permissions_screen.dart';
+import '../screens/seguridad/edit_user_access_screen.dart';
+import '../screens/seguridad/pending_reports_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -19,6 +23,12 @@ abstract final class AppRoutes {
   static const String reports = '/map/reports';
   static const String highlightedReport = '/map/reports/highlighted';
   static const String emptyState = '/map/reports/empty';
+
+  // ADM-SEG · Roles, accesos y reportes por validar
+  static const String securityHub = '/seguridad';
+  static const String rolesPermissions = '/seguridad/roles';
+  static const String editUserAccess = '/seguridad/usuario';
+  static const String pendingReports = '/seguridad/reportes-por-validar';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -39,6 +49,16 @@ abstract final class AppRoutes {
         return _page(const HighlightedReportScreen());
       case emptyState:
         return _page(const EmptyReportsScreen());
+      case securityHub:
+        return _page(const SecurityHubScreen());
+      case rolesPermissions:
+        return _page(const RolesPermissionsScreen());
+      case editUserAccess:
+        return _page(
+          EditUserAccessScreen(initialUserId: settings.arguments as String?),
+        );
+      case pendingReports:
+        return _page(const PendingReportsScreen());
       default:
         return _page(const HomeScreen());
     }
@@ -74,6 +94,19 @@ abstract final class AppNavigator {
 
   static void toEmptyState(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.emptyState);
+
+  // ADM-SEG · Roles, accesos y reportes por validar
+  static void toSecurityHub(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.securityHub);
+
+  static void toRolesPermissions(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.rolesPermissions);
+
+  static void toEditUserAccess(BuildContext context, {String? userId}) =>
+      Navigator.of(context).pushNamed(AppRoutes.editUserAccess, arguments: userId);
+
+  static void toPendingReports(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.pendingReports);
 
   static void back(BuildContext context) => Navigator.of(context).pop();
 }
