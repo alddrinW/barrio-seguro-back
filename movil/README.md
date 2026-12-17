@@ -49,6 +49,8 @@ Datos de prueba:
 
 En "Revisa tu correo" (ACC 09), el botón **Abrir enlace del correo (demo)** simula el enlace de recuperación.
 
+Desde **Modo demo → Pantallas por rol** se abre el **Resumen de la directiva** (ADM-SEG). Ahí hay 24 avisos ficticios: 8 por validar, 6 en gestión y 10 atendidos.
+
 ## Estructura
 
 ```

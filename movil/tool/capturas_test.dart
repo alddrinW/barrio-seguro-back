@@ -14,7 +14,7 @@ import 'package:movil/navigation/app_routes.dart';
 
 import '../test/helpers/test_app.dart';
 
-const _outDir = 'docs/capturas/acceso';
+const _outDir = 'docs/capturas';
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> paths) async {
@@ -88,19 +88,19 @@ void main() {
 
   testWidgets('ACC 01', (t) async {
     await pumpRoute(t, AppRoutes.welcome);
-    await _shot(t, 'ACC-01-bienvenida');
+    await _shot(t, 'acceso/ACC-01-bienvenida');
   });
 
   testWidgets('ACC 02 / 03 / 25', (t) async {
     await pumpRoute(t, AppRoutes.login);
-    await _shot(t, 'ACC-02-iniciar-sesion');
+    await _shot(t, 'acceso/ACC-02-iniciar-sesion');
     await _login(t, 'Incorrecta1');
     await _toTop(t);
-    await _shot(t, 'ACC-03-error-de-acceso');
+    await _shot(t, 'acceso/ACC-03-error-de-acceso');
     for (var i = 0; i < 4; i++) {
       await _login(t, 'Incorrecta$i');
     }
-    await _shot(t, 'ACC-25-demasiados-intentos');
+    await _shot(t, 'acceso/ACC-25-demasiados-intentos');
     await t.pump(const Duration(minutes: 15));
   });
 
@@ -117,7 +117,7 @@ void main() {
       );
       final image = await boundary.toImage(pixelRatio: 2);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      File('$_outDir/ACC-21-verificando.png')
+      File('$_outDir/acceso/ACC-21-verificando.png')
           .writeAsBytesSync(data!.buffer.asUint8List());
     });
     await t.pump(const Duration(seconds: 3));
@@ -126,24 +126,24 @@ void main() {
     final offline = TestDeps()..demo.scenario = DemoScenario.networkError;
     await pumpRoute(t, AppRoutes.login, deps: offline);
     await _login(t, 'Barrio2026');
-    await _shot(t, 'ACC-22-sin-conexion');
+    await _shot(t, 'acceso/ACC-22-sin-conexion');
   });
 
   testWidgets('ACC 04 / 15 / 04b / 05 / 06 / 07', (t) async {
     await pumpRoute(t, AppRoutes.register);
-    await _shot(t, 'ACC-04-crear-cuenta-paso-1');
+    await _shot(t, 'acceso/ACC-04-crear-cuenta-paso-1');
     await enter(t, bsField('Nombres'), 'Ana');
     await enter(t, find.byKey(const Key('register-national-id')), '123456789');
     await enter(t, find.byKey(const Key('register-phone')), '09');
     await tapVisible(t, find.widgetWithText(TextButton, 'Continuar'));
     await _toTop(t);
-    await _shot(t, 'ACC-15-revisa-tus-datos');
+    await _shot(t, 'acceso/ACC-15-revisa-tus-datos');
 
     await enter(t, bsField('Apellidos'), 'Torres');
     await enter(t, find.byKey(const Key('register-national-id')), '0102030405');
     await enter(t, find.byKey(const Key('register-phone')), '0991234512');
     await tapVisible(t, find.widgetWithText(TextButton, 'Continuar'));
-    await _shot(t, 'ACC-04b-crear-cuenta-paso-2');
+    await _shot(t, 'acceso/ACC-04b-crear-cuenta-paso-2');
 
     await enter(t, bsField('Dirección'), 'Calle Principal, vivienda 12');
     await tapVisible(t, find.byType(DropdownButtonFormField<String>));
@@ -153,7 +153,7 @@ void main() {
     await enter(t, find.byKey(const Key('register-confirm')), 'Barrio2026');
     await tapVisible(t, find.textContaining('Acepto el uso de mis datos'));
     await tapVisible(t, find.widgetWithText(TextButton, 'Continuar'));
-    await _shot(t, 'ACC-05-validar-pertenencia');
+    await _shot(t, 'acceso/ACC-05-validar-pertenencia');
 
     await enter(t, find.byKey(const Key('register-code')), 'JIP-0000');
     await tapVisible(
@@ -161,23 +161,23 @@ void main() {
       find.widgetWithText(TextButton, 'Validar y crear cuenta'),
     );
     await _toTop(t);
-    await _shot(t, 'ACC-06-codigo-no-valido');
+    await _shot(t, 'acceso/ACC-06-codigo-no-valido');
 
     await enter(t, find.byKey(const Key('register-code')), 'JIP-2026');
     await tapVisible(t, find.widgetWithText(TextButton, 'Corregir y validar'));
-    await _shot(t, 'ACC-07-cuenta-registrada');
+    await _shot(t, 'acceso/ACC-07-cuenta-registrada');
   });
 
   testWidgets('ACC 08 / 18 / 09 / 10 / 11 / 17', (t) async {
     await pumpRoute(t, AppRoutes.recoverPassword);
     await enter(t, find.byKey(const Key('recover-email')), 'ana@example.com');
-    await _shot(t, 'ACC-08-recuperar-contrasena');
+    await _shot(t, 'acceso/ACC-08-recuperar-contrasena');
     await tapVisible(t, find.text('No registré correo'));
-    await _shot(t, 'ACC-18-no-registraste-correo');
+    await _shot(t, 'acceso/ACC-18-no-registraste-correo');
     await t.tap(find.text('Entendido'));
     await t.pumpAndSettle();
     await tapVisible(t, find.widgetWithText(TextButton, 'Enviar enlace'));
-    await _shot(t, 'ACC-09-revisa-tu-correo');
+    await _shot(t, 'acceso/ACC-09-revisa-tu-correo');
 
     await pumpRoute(
       t,
@@ -185,13 +185,13 @@ void main() {
       arguments: DemoAccount.resetToken,
     );
     await enter(t, find.byKey(const Key('new-password')), 'Nueva2027');
-    await _shot(t, 'ACC-10-nueva-contrasena');
+    await _shot(t, 'acceso/ACC-10-nueva-contrasena');
     await enter(t, find.byKey(const Key('new-password-confirm')), 'Nueva2027');
     await tapVisible(
       t,
       find.widgetWithText(TextButton, 'Guardar nueva contraseña'),
     );
-    await _shot(t, 'ACC-11-contrasena-actualizada');
+    await _shot(t, 'acceso/ACC-11-contrasena-actualizada');
 
     final expired = TestDeps()..demo.expiredResetLink = true;
     await pumpRoute(
@@ -200,32 +200,96 @@ void main() {
       deps: expired,
       arguments: DemoAccount.resetToken,
     );
-    await _shot(t, 'ACC-17-solicita-un-enlace-nuevo');
+    await _shot(t, 'acceso/ACC-17-solicita-un-enlace-nuevo');
   });
 
   testWidgets('ACC 12 / 13 / 23 / 14 / 16', (t) async {
     await pumpRoute(t, AppRoutes.profile, signedIn: true);
-    await _shot(t, 'ACC-12-mi-perfil');
+    await _shot(t, 'acceso/ACC-12-mi-perfil');
     await tapVisible(t, find.text('Editar perfil'));
-    await _shot(t, 'ACC-13-editar-perfil');
+    await _shot(t, 'acceso/ACC-13-editar-perfil');
     await tapVisible(t, find.widgetWithText(TextButton, 'Guardar cambios'));
-    await _shot(t, 'ACC-23-cambios-guardados');
+    await _shot(t, 'acceso/ACC-23-cambios-guardados');
     await t.pump(const Duration(seconds: 5));
 
     await pumpRoute(t, AppRoutes.changePassword, signedIn: true);
-    await _shot(t, 'ACC-14-cambiar-contrasena');
+    await _shot(t, 'acceso/ACC-14-cambiar-contrasena');
     await enter(t, find.byKey(const Key('change-current')), 'Incorrecta1');
     await enter(t, find.byKey(const Key('change-next')), 'corta');
     await enter(t, find.byKey(const Key('change-confirm')), 'otra');
     await tapVisible(t, find.widgetWithText(TextButton, 'Guardar contraseña'));
     await _toTop(t);
-    await _shot(t, 'ACC-16-revisa-tu-contrasena');
+    await _shot(t, 'acceso/ACC-16-revisa-tu-contrasena');
   });
 
   testWidgets('Texto al 200 % y modo demo', (t) async {
     await pumpRoute(t, AppRoutes.login, textScale: 2);
-    await _shot(t, 'A11Y-iniciar-sesion-texto-200');
+    await _shot(t, 'acceso/A11Y-iniciar-sesion-texto-200');
     await pumpRoute(t, AppRoutes.demo);
-    await _shot(t, 'DEMO-modo-demo');
+    await _shot(t, 'acceso/DEMO-modo-demo');
+  });
+
+  testWidgets('ADM-SEG directiva y avisos', (t) async {
+    await pumpRoute(t, AppRoutes.directiva);
+    await _shot(t, 'directiva/SEG-01-resumen-directiva');
+
+    await pumpRoute(t, AppRoutes.avisos);
+    await _shot(t, 'directiva/SEG-02-gestion-avisos');
+    await tapVisible(t, find.bySemanticsLabel('Más filtros'));
+    await _shot(t, 'directiva/SEG-02-mas-filtros');
+    await t.tap(find.byTooltip('Cerrar'));
+    await t.pumpAndSettle();
+
+    final empty = TestDeps()..demo.scenario = DemoScenario.empty;
+    await pumpRoute(t, AppRoutes.avisos, deps: empty);
+    await _shot(t, 'directiva/SEG-02-sin-resultados');
+
+    final offline = TestDeps()..demo.scenario = DemoScenario.networkError;
+    await pumpRoute(t, AppRoutes.avisos, deps: offline);
+    await _shot(t, 'directiva/SEG-02-error');
+
+    final slow = TestDeps();
+    await pumpRoute(t, AppRoutes.welcome, deps: slow);
+    slow.demo.scenario = DemoScenario.slow;
+    Navigator.of(t.element(find.text('Ya tengo cuenta')))
+        .pushNamed(AppRoutes.avisos);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.runAsync(() async {
+      final boundary = t.renderObject<RenderRepaintBoundary>(
+        find.byKey(appCaptureKey),
+      );
+      final image = await boundary.toImage(pixelRatio: 2);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$_outDir/directiva/SEG-02-cargando.png')
+          .writeAsBytesSync(data!.buffer.asUint8List());
+    });
+    await t.pump(const Duration(seconds: 7));
+    await t.pumpAndSettle();
+
+    await pumpRoute(t, AppRoutes.avisoDetail, arguments: 'AV-024');
+    await _shot(t, 'directiva/SEG-03-detalle-por-validar');
+    await tapVisible(t, find.widgetWithText(TextButton, 'Aprobar'));
+    await enter(
+      t,
+      find.byKey(const Key('review-reason')),
+      'Se confirmó en sitio con el vecino.',
+    );
+    await _shot(t, 'directiva/SEG-03-modal-aprobar');
+    await tapVisible(t, find.widgetWithText(TextButton, 'Aprobar aviso'));
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Actualizar estado'));
+    await t.pumpAndSettle();
+    await _shot(t, 'directiva/SEG-03-detalle-actualizar-estado');
+
+    await pumpRoute(t, AppRoutes.avisoDetail, arguments: 'AV-024');
+    await tapVisible(t, find.widgetWithText(TextButton, 'Derivar'));
+    await _shot(t, 'directiva/SEG-03-modal-derivar');
+  });
+
+  testWidgets('ADM-SEG texto al 200 %', (t) async {
+    await pumpRoute(t, AppRoutes.avisos, textScale: 2);
+    await _shot(t, 'directiva/A11Y-gestion-texto-200');
   });
 }

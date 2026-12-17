@@ -423,3 +423,70 @@ class _SkeletonBar extends StatelessWidget {
     );
   }
 }
+
+/// Hoja inferior con formulario: título, botón "Cerrar" de 48 dp y contenido
+/// desplazable que respeta el teclado. Reemplaza a los modales del UI Kit.
+Future<T?> showBsFormSheet<T>(
+  BuildContext context, {
+  required String title,
+  String? subtitle,
+  required WidgetBuilder builder,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: false,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Semantics(
+                      header: true,
+                      child: Text(title, style: AppTextStyles.section),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Cerrar',
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+            if (subtitle != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 8, top: 2),
+                child: Text(subtitle, style: AppTextStyles.helper),
+              ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: builder(ctx),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

@@ -21,6 +21,10 @@ import '../screens/perfil/profile_screen.dart';
 import '../screens/perfil/edit_profile_screen.dart';
 import '../screens/perfil/change_password_screen.dart';
 import '../screens/demo/demo_screen.dart';
+import '../models/aviso_models.dart';
+import '../screens/directiva/directiva_summary_screen.dart';
+import '../screens/directiva/avisos_management_screen.dart';
+import '../screens/directiva/aviso_detail_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -38,6 +42,11 @@ abstract final class AppRoutes {
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/cambiar-contrasena';
   static const String demo = '/demo';
+
+  // ADM-SEG · Directiva y avisos
+  static const String directiva = '/directiva';
+  static const String avisos = '/directiva/avisos';
+  static const String avisoDetail = '/directiva/avisos/detalle';
 
   static const String home = '/';
   static const String map = '/map';
@@ -99,6 +108,20 @@ abstract final class AppRoutes {
         return _page(settings, const ChangePasswordScreen());
       case demo:
         return _page(settings, const DemoScreen());
+      case directiva:
+        return _page(settings, const DirectivaSummaryScreen());
+      case avisos:
+        return _page(
+          settings,
+          AvisosManagementScreen(
+            initialStatus: settings.arguments as AvisoStatus?,
+          ),
+        );
+      case avisoDetail:
+        return _page(
+          settings,
+          AvisoDetailScreen(code: settings.arguments as String? ?? 'AV-024'),
+        );
       default:
         return _page(settings, const HomeScreen());
     }
@@ -204,4 +227,19 @@ abstract final class AppNavigator {
 
   static void toDemo(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.demo);
+
+  // ADM-SEG · Directiva y avisos
+
+  static void toDirectiva(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.directiva);
+
+  static Future<Object?> toAvisos(
+    BuildContext context, {
+    AvisoStatus? status,
+  }) => Navigator.of(context).pushNamed(AppRoutes.avisos, arguments: status);
+
+  /// Devuelve `true` si el aviso cambió (para recargar la lista).
+  static Future<bool?> toAvisoDetail(BuildContext context, String code) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.avisoDetail, arguments: code);
 }
