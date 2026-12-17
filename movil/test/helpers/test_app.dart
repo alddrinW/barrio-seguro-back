@@ -40,7 +40,7 @@ const Key appCaptureKey = Key('app-capture');
 const UserProfile testProfile = UserProfile(
   firstName: 'Ana',
   lastName: 'Torres',
-  nationalIdMasked: '******1234',
+  nationalIdMasked: '••••••1234',
   phone: '0991234512',
   email: 'ana@example.com',
   address: 'Calle Principal, vivienda 12',
@@ -123,3 +123,4 @@ Future<void> enter(WidgetTester tester, Finder field, String text) async {
   );
   await tester.pump();
 }
+
