@@ -38,6 +38,8 @@ class HomeScreen extends StatelessWidget {
                     _buildComunidadSection(),
                     const SizedBox(height: 28),
                     _buildConfianzaSection(),
+                    const SizedBox(height: 28),
+                    _buildAdminEventosSection(context),
                   ],
                 ),
               ),
@@ -293,6 +295,30 @@ class HomeScreen extends StatelessWidget {
               _CommunityRow(icon: Icons.phone_outlined, label: 'Contactos oficiales'),
               _DividerLine(),
               _CommunityRow(icon: Icons.info_outline, label: 'Mis denuncias'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdminEventosSection(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Administración de eventos'),
+        const SizedBox(height: 12),
+        SurfaceCard(
+          child: Column(
+            children: [
+              GestureDetector(
+                onTap: () => AppNavigator.toAdminEvents(context),
+                behavior: HitTestBehavior.opaque,
+                child: const _CommunityRow(
+                  icon: Icons.event_note_outlined,
+                  label: 'Eventos administrativos',
+                ),
+              ),
             ],
           ),
         ),
