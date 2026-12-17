@@ -6,7 +6,7 @@ import '../../models/emergencia_models.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
+import '../../navigation/app_routes.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/reglas_emergencias/emergencia_widgets.dart';
 import '../../widgets/ui_kit/bs_feedback.dart';
@@ -62,9 +62,12 @@ class _EmergenciasActivasScreenState extends State<EmergenciasActivasScreen> {
 
   void _clear() => _apply(const EmergenciaFilter());
 
-  void _openDetail(Emergencia emergencia) {
-    // ADM-SEG 37 llega en la siguiente tarea.
-    UiFeedback.showInDevelopment(context, 'Detalle de emergencia');
+  Future<void> _openDetail(Emergencia emergencia) async {
+    final changed = await AppNavigator.toEmergenciaDetail(
+      context,
+      emergencia.code,
+    );
+    if (changed == true && mounted) _load();
   }
 
   @override
