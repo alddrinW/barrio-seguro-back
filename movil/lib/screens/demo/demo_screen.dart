@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import '../../data/fake/demo_settings.dart';
 import '../../data/fake/fake_auth_repository.dart';
@@ -10,7 +10,7 @@ import '../../widgets/ui_kit/bs_button.dart';
 import '../../widgets/ui_kit/bs_feedback.dart';
 import '../../widgets/ui_kit/bs_layout.dart';
 
-/// Modo demo (solo desarrollo): elige cómo responden los repositorios
+/// Modo demo (solo desarrollo): elige como responden los repositorios
 /// simulados para revisar cada estado sin backend.
 class DemoScreen extends StatelessWidget {
   const DemoScreen({super.key});
@@ -28,7 +28,8 @@ class DemoScreen extends StatelessWidget {
             const BsAlert(
               tone: BsTone.info,
               title: 'Datos ficticios',
-              message: 'Nada se envía a un servidor. Los cambios aplican a la siguiente acción.',
+              message:
+                  'Nada se envia a un servidor. Los cambios aplican a la siguiente accion.',
             ),
             const SizedBox(height: 20),
             Semantics(
@@ -66,7 +67,7 @@ class DemoScreen extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               activeThumbColor: AppColors.primary,
               title: const Text(
-                'Enlace de recuperación vencido',
+                'Enlace de recuperacion vencido',
                 style: AppTextStyles.body,
               ),
               subtitle: const Text(
@@ -87,15 +88,20 @@ class DemoScreen extends StatelessWidget {
               label: 'Red interbarrial (presidencia)',
               onPressed: () => AppNavigator.toInterbarrial(context),
             ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Resumen de la directiva',
+              onPressed: () => AppNavigator.toDirectiva(context),
+            ),
             const SizedBox(height: 16),
             const BsNoteCard(
               title: 'Datos de prueba',
               message:
-                  'Cédula: ${DemoAccount.nationalId}\n'
+                  'Cedula: ${DemoAccount.nationalId}\n'
                   'Correo: ${DemoAccount.email}\n'
-                  'Contraseña: ${DemoAccount.password}\n'
-                  'Código válido: ${DemoAccount.validCode} · inválido: ${DemoAccount.invalidCode}\n'
-                  'Bloqueo: 5 intentos fallidos → 15 minutos.',
+                  'Contrasena: ${DemoAccount.password}\n'
+                  'Codigo valido: ${DemoAccount.validCode} / invalido: ${DemoAccount.invalidCode}\n'
+                  'Bloqueo: 5 intentos fallidos -> 15 minutos.',
             ),
           ],
         ),

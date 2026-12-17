@@ -27,6 +27,10 @@ import '../screens/interbarrial/review_link_request_screen.dart';
 import '../screens/interbarrial/share_alert_screen.dart';
 import '../screens/interbarrial/presidency_messages_screen.dart';
 import '../screens/interbarrial/inter_stats_screen.dart';
+import '../models/aviso_models.dart';
+import '../screens/directiva/directiva_summary_screen.dart';
+import '../screens/directiva/avisos_management_screen.dart';
+import '../screens/directiva/aviso_detail_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -52,6 +56,10 @@ abstract final class AppRoutes {
   static const String interShare = '/interbarrial/compartir-alerta';
   static const String interMessages = '/interbarrial/mensajes';
   static const String interStats = '/interbarrial/estadisticas';
+  // ADM-SEG · Directiva y avisos
+  static const String directiva = '/directiva';
+  static const String avisos = '/directiva/avisos';
+  static const String avisoDetail = '/directiva/avisos/detalle';
 
   static const String home = '/';
   static const String map = '/map';
@@ -135,6 +143,20 @@ abstract final class AppRoutes {
         );
       case interStats:
         return _page(settings, const InterStatsScreen());
+      case directiva:
+        return _page(settings, const DirectivaSummaryScreen());
+      case avisos:
+        return _page(
+          settings,
+          AvisosManagementScreen(
+            initialStatus: settings.arguments as AvisoStatus?,
+          ),
+        );
+      case avisoDetail:
+        return _page(
+          settings,
+          AvisoDetailScreen(code: settings.arguments as String? ?? 'AV-024'),
+        );
       default:
         return _page(settings, const HomeScreen());
     }
@@ -264,4 +286,18 @@ abstract final class AppNavigator {
 
   static Future<Object?> toInterStats(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.interStats);
+  // ADM-SEG · Directiva y avisos
+
+  static void toDirectiva(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.directiva);
+
+  static Future<Object?> toAvisos(
+    BuildContext context, {
+    AvisoStatus? status,
+  }) => Navigator.of(context).pushNamed(AppRoutes.avisos, arguments: status);
+
+  /// Devuelve `true` si el aviso cambió (para recargar la lista).
+  static Future<bool?> toAvisoDetail(BuildContext context, String code) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.avisoDetail, arguments: code);
 }

@@ -1,8 +1,9 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:movil/data/fake/demo_settings.dart';
 import 'package:movil/data/fake/fake_auth_repository.dart';
+import 'package:movil/data/fake/fake_avisos_repository.dart';
 import 'package:movil/data/fake/fake_interbarrial_repository.dart';
 import 'package:movil/models/account_models.dart';
 import 'package:movil/navigation/app_routes.dart';
@@ -16,9 +17,10 @@ class TestDeps {
   final DemoSettings demo;
   final FakeAuthRepository auth;
   final FakeInterbarrialRepository interbarrial;
+  final FakeAvisosRepository avisos;
   final SessionController session;
 
-  TestDeps._(this.demo, this.auth, this.interbarrial, this.session);
+  TestDeps._(this.demo, this.auth, this.interbarrial, this.avisos, this.session);
 
   factory TestDeps() {
     final demo = DemoSettings(baseLatency: Duration.zero);
@@ -26,6 +28,7 @@ class TestDeps {
       demo,
       FakeAuthRepository(settings: demo),
       FakeInterbarrialRepository(settings: demo),
+      FakeAvisosRepository(settings: demo),
       SessionController(),
     );
   }
@@ -37,7 +40,7 @@ const Key appCaptureKey = Key('app-capture');
 const UserProfile testProfile = UserProfile(
   firstName: 'Ana',
   lastName: 'Torres',
-  nationalIdMasked: '••••••1234',
+  nationalIdMasked: '******1234',
   phone: '0991234512',
   email: 'ana@example.com',
   address: 'Calle Principal, vivienda 12',
@@ -47,7 +50,7 @@ const UserProfile testProfile = UserProfile(
   verified: true,
 );
 
-/// Monta la app en tamaño de teléfono (390 × 844) desde [route].
+/// Monta la app en tamano de telefono (390 x 844) desde [route].
 Future<TestDeps> pumpRoute(
   WidgetTester tester,
   String route, {
@@ -69,6 +72,7 @@ Future<TestDeps> pumpRoute(
     AppScope(
       auth: d.auth,
       interbarrial: d.interbarrial,
+      avisos: d.avisos,
       session: d.session,
       demo: d.demo,
       child: MaterialApp(
@@ -99,7 +103,7 @@ Future<TestDeps> pumpRoute(
   return d;
 }
 
-/// Toca un widget asegurando que esté visible (los formularios se desplazan).
+/// Toca un widget asegurando que este visible (los formularios se desplazan).
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();

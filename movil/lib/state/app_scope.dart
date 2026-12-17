@@ -1,19 +1,22 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import '../data/fake/demo_settings.dart';
 import '../data/fake/fake_auth_repository.dart';
+import '../data/fake/fake_avisos_repository.dart';
 import '../data/fake/fake_interbarrial_repository.dart';
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/avisos_repository.dart';
 import '../data/repositories/interbarrial_repository.dart';
 import 'session_controller.dart';
 
-/// Dependencias compartidas por las pantallas (repositorios y sesión).
+/// Dependencias compartidas por las pantallas (repositorios y sesion).
 ///
-/// Para conectar la API basta con pasar otra implementación de cada
+/// Para conectar la API basta con pasar otra implementacion de cada
 /// repositorio al crear el scope.
 class AppScope extends InheritedWidget {
   final AuthRepository auth;
   final InterbarrialRepository interbarrial;
+  final AvisosRepository avisos;
   final SessionController session;
   final DemoSettings demo;
 
@@ -21,6 +24,7 @@ class AppScope extends InheritedWidget {
     super.key,
     required this.auth,
     required this.interbarrial,
+    required this.avisos,
     required this.session,
     required this.demo,
     required super.child,
@@ -33,6 +37,7 @@ class AppScope extends InheritedWidget {
       key: key,
       auth: FakeAuthRepository(settings: settings),
       interbarrial: FakeInterbarrialRepository(settings: settings),
+      avisos: FakeAvisosRepository(settings: settings),
       session: SessionController(),
       demo: settings,
       child: child,
@@ -49,6 +54,7 @@ class AppScope extends InheritedWidget {
   bool updateShouldNotify(AppScope oldWidget) =>
       auth != oldWidget.auth ||
       interbarrial != oldWidget.interbarrial ||
+      avisos != oldWidget.avisos ||
       session != oldWidget.session ||
       demo != oldWidget.demo;
 }
