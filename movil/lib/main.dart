@@ -4,6 +4,7 @@ import 'data/fake/demo_settings.dart';
 import 'data/fake/fake_auth_repository.dart';
 import 'data/fake/fake_interbarrial_repository.dart';
 import 'data/fake/fake_avisos_repository.dart';
+import 'data/fake/fake_cuidado_apoyo_repository.dart';
 import 'navigation/app_routes.dart';
 import 'state/app_scope.dart';
 import 'state/session_controller.dart';
@@ -31,6 +32,8 @@ class _BarrioSeguroAppState extends State<BarrioSeguroApp> {
   late final FakeAvisosRepository _avisos = FakeAvisosRepository(
     settings: _demo,
   );
+  late final FakeCuidadoApoyoRepository _cuidadoApoyo =
+      FakeCuidadoApoyoRepository(settings: _demo);
   late final SessionController _session = SessionController();
 
   @override
@@ -46,6 +49,7 @@ class _BarrioSeguroAppState extends State<BarrioSeguroApp> {
       auth: _auth,
       interbarrial: _interbarrial,
       avisos: _avisos,
+      cuidadoApoyo: _cuidadoApoyo,
       session: _session,
       demo: _demo,
       child: MaterialApp(

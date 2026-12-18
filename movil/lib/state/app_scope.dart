@@ -3,9 +3,11 @@
 import '../data/fake/demo_settings.dart';
 import '../data/fake/fake_auth_repository.dart';
 import '../data/fake/fake_avisos_repository.dart';
+import '../data/fake/fake_cuidado_apoyo_repository.dart';
 import '../data/fake/fake_interbarrial_repository.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/avisos_repository.dart';
+import '../data/repositories/cuidado_apoyo_repository.dart';
 import '../data/repositories/interbarrial_repository.dart';
 import 'session_controller.dart';
 
@@ -17,6 +19,7 @@ class AppScope extends InheritedWidget {
   final AuthRepository auth;
   final InterbarrialRepository interbarrial;
   final AvisosRepository avisos;
+  final CuidadoApoyoRepository cuidadoApoyo;
   final SessionController session;
   final DemoSettings demo;
 
@@ -25,6 +28,7 @@ class AppScope extends InheritedWidget {
     required this.auth,
     required this.interbarrial,
     required this.avisos,
+    required this.cuidadoApoyo,
     required this.session,
     required this.demo,
     required super.child,
@@ -38,6 +42,7 @@ class AppScope extends InheritedWidget {
       auth: FakeAuthRepository(settings: settings),
       interbarrial: FakeInterbarrialRepository(settings: settings),
       avisos: FakeAvisosRepository(settings: settings),
+      cuidadoApoyo: FakeCuidadoApoyoRepository(settings: settings),
       session: SessionController(),
       demo: settings,
       child: child,
@@ -55,6 +60,7 @@ class AppScope extends InheritedWidget {
       auth != oldWidget.auth ||
       interbarrial != oldWidget.interbarrial ||
       avisos != oldWidget.avisos ||
+      cuidadoApoyo != oldWidget.cuidadoApoyo ||
       session != oldWidget.session ||
       demo != oldWidget.demo;
 }

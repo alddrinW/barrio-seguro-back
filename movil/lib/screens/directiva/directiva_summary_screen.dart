@@ -174,7 +174,7 @@ class _SummaryBody extends StatelessWidget {
           detail:
               '${summary.watchToAssign} por asignar · Solo totales para la directiva',
           action: 'Ir a vigilancia',
-          onAction: () => UiFeedback.showInDevelopment(context, 'Vigilancia'),
+          onAction: () => AppNavigator.toWatchRequests(context),
         ),
         const SizedBox(height: 16),
         SurfaceCard(

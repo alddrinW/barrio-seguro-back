@@ -31,6 +31,13 @@ import '../models/aviso_models.dart';
 import '../screens/directiva/directiva_summary_screen.dart';
 import '../screens/directiva/avisos_management_screen.dart';
 import '../screens/directiva/aviso_detail_screen.dart';
+import '../screens/cuidado_apoyo/contacts_screen.dart';
+import '../screens/cuidado_apoyo/edit_contact_screen.dart';
+import '../screens/cuidado_apoyo/watch_requests_screen.dart';
+import '../screens/cuidado_apoyo/watch_detail_screen.dart';
+import '../screens/cuidado_apoyo/register_inspection_screen.dart';
+import '../screens/cuidado_apoyo/support_records_screen.dart';
+import '../screens/cuidado_apoyo/support_network_screen.dart';
 
 /// Nombres de ruta centralizados. La navegación de la app usa solo estas constantes.
 abstract final class AppRoutes {
@@ -60,6 +67,15 @@ abstract final class AppRoutes {
   static const String directiva = '/directiva';
   static const String avisos = '/directiva/avisos';
   static const String avisoDetail = '/directiva/avisos/detalle';
+
+  // ADM-CUID · Cuidado y apoyo
+  static const String contacts = '/cuidado/contactos';
+  static const String contactEdit = '/cuidado/contactos/editar';
+  static const String watchRequests = '/cuidado/vigilancia';
+  static const String watchDetail = '/cuidado/vigilancia/asignar';
+  static const String watchInspection = '/cuidado/vigilancia/inspeccion';
+  static const String supportRecords = '/cuidado/apoyo';
+  static const String supportNetwork = '/cuidado/apoyo/red';
 
   static const String home = '/';
   static const String map = '/map';
@@ -156,6 +172,34 @@ abstract final class AppRoutes {
         return _page(
           settings,
           AvisoDetailScreen(code: settings.arguments as String? ?? 'AV-024'),
+        );
+      case contacts:
+        return _page(settings, const ContactsScreen());
+      case contactEdit:
+        return _page(
+          settings,
+          EditContactScreen(code: settings.arguments as String?),
+        );
+      case watchRequests:
+        return _page(settings, const WatchRequestsScreen());
+      case watchDetail:
+        return _page(
+          settings,
+          WatchDetailScreen(code: settings.arguments as String? ?? 'VG-008'),
+        );
+      case watchInspection:
+        return _page(
+          settings,
+          RegisterInspectionScreen(
+            watchCode: settings.arguments as String? ?? 'VG-007',
+          ),
+        );
+      case supportRecords:
+        return _page(settings, const SupportRecordsScreen());
+      case supportNetwork:
+        return _page(
+          settings,
+          SupportNetworkScreen(code: settings.arguments as String? ?? 'R-014'),
         );
       default:
         return _page(settings, const HomeScreen());
@@ -300,4 +344,38 @@ abstract final class AppNavigator {
   static Future<bool?> toAvisoDetail(BuildContext context, String code) =>
       Navigator.of(context)
           .pushNamed<bool>(AppRoutes.avisoDetail, arguments: code);
+
+  // ADM-CUID · Cuidado y apoyo
+
+  static Future<Object?> toContacts(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.contacts);
+
+  /// Devuelve `true` si se guardó, publicó u ocultó un contacto.
+  static Future<bool?> toContactEdit(BuildContext context, {String? code}) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.contactEdit, arguments: code);
+
+  static Future<Object?> toWatchRequests(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.watchRequests);
+
+  /// Devuelve `true` si la solicitud cambió.
+  static Future<bool?> toWatchDetail(BuildContext context, String code) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.watchDetail, arguments: code);
+
+  /// Devuelve `true` si se registró una inspección.
+  static Future<bool?> toWatchInspection(
+    BuildContext context,
+    String watchCode,
+  ) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.watchInspection, arguments: watchCode);
+
+  static Future<Object?> toSupportRecords(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.supportRecords);
+
+  /// Devuelve `true` si se modificó la red de apoyo.
+  static Future<bool?> toSupportNetwork(BuildContext context, String code) =>
+      Navigator.of(context)
+          .pushNamed<bool>(AppRoutes.supportNetwork, arguments: code);
 }

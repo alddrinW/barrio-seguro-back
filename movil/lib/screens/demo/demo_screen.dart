@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/fake/demo_settings.dart';
 import '../../data/fake/fake_auth_repository.dart';
@@ -28,8 +28,7 @@ class DemoScreen extends StatelessWidget {
             const BsAlert(
               tone: BsTone.info,
               title: 'Datos ficticios',
-              message:
-                  'Nada se envia a un servidor. Los cambios aplican a la siguiente accion.',
+              message: 'Nada se envia a un servidor. Los cambios aplican a la siguiente accion.',
             ),
             const SizedBox(height: 20),
             Semantics(
@@ -92,6 +91,27 @@ class DemoScreen extends StatelessWidget {
             BsButton.outline(
               label: 'Resumen de la directiva',
               onPressed: () => AppNavigator.toDirectiva(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Contactos institucionales',
+              onPressed: () => AppNavigator.toContacts(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Solicitudes de vigilancia',
+              onPressed: () => AppNavigator.toWatchRequests(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Registrar inspección (VG-007)',
+              onPressed: () =>
+                  AppNavigator.toWatchInspection(context, 'VG-007'),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
+              label: 'Registro reservado de apoyo',
+              onPressed: () => AppNavigator.toSupportRecords(context),
             ),
             const SizedBox(height: 16),
             const BsNoteCard(

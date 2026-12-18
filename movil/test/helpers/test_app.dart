@@ -1,9 +1,10 @@
-﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:movil/data/fake/demo_settings.dart';
 import 'package:movil/data/fake/fake_auth_repository.dart';
 import 'package:movil/data/fake/fake_avisos_repository.dart';
+import 'package:movil/data/fake/fake_cuidado_apoyo_repository.dart';
 import 'package:movil/data/fake/fake_interbarrial_repository.dart';
 import 'package:movil/models/account_models.dart';
 import 'package:movil/navigation/app_routes.dart';
@@ -18,9 +19,17 @@ class TestDeps {
   final FakeAuthRepository auth;
   final FakeInterbarrialRepository interbarrial;
   final FakeAvisosRepository avisos;
+  final FakeCuidadoApoyoRepository cuidadoApoyo;
   final SessionController session;
 
-  TestDeps._(this.demo, this.auth, this.interbarrial, this.avisos, this.session);
+  TestDeps._(
+    this.demo,
+    this.auth,
+    this.interbarrial,
+    this.avisos,
+    this.cuidadoApoyo,
+    this.session,
+  );
 
   factory TestDeps() {
     final demo = DemoSettings(baseLatency: Duration.zero);
@@ -29,6 +38,7 @@ class TestDeps {
       FakeAuthRepository(settings: demo),
       FakeInterbarrialRepository(settings: demo),
       FakeAvisosRepository(settings: demo),
+      FakeCuidadoApoyoRepository(settings: demo),
       SessionController(),
     );
   }
@@ -73,6 +83,7 @@ Future<TestDeps> pumpRoute(
       auth: d.auth,
       interbarrial: d.interbarrial,
       avisos: d.avisos,
+      cuidadoApoyo: d.cuidadoApoyo,
       session: d.session,
       demo: d.demo,
       child: MaterialApp(
@@ -123,4 +134,3 @@ Future<void> enter(WidgetTester tester, Finder field, String text) async {
   );
   await tester.pump();
 }
-
