@@ -5,6 +5,7 @@ import 'package:movil/data/fake/demo_settings.dart';
 import 'package:movil/data/fake/fake_auth_repository.dart';
 import 'package:movil/data/fake/fake_avisos_repository.dart';
 import 'package:movil/data/fake/fake_interbarrial_repository.dart';
+import 'package:movil/data/fake/fake_reportes_repository.dart';
 import 'package:movil/models/account_models.dart';
 import 'package:movil/navigation/app_routes.dart';
 import 'package:movil/state/app_scope.dart';
@@ -16,6 +17,9 @@ import 'package:movil/widgets/ui_kit/bs_text_field.dart';
 class TestDeps {
   final DemoSettings demo;
   final FakeAuthRepository auth;
+  late final FakeReportesRepository reportes = FakeReportesRepository(
+    settings: demo,
+  );
   final FakeInterbarrialRepository interbarrial;
   final FakeAvisosRepository avisos;
   final SessionController session;
@@ -71,6 +75,7 @@ Future<TestDeps> pumpRoute(
   await tester.pumpWidget(
     AppScope(
       auth: d.auth,
+      reportes: d.reportes,
       interbarrial: d.interbarrial,
       avisos: d.avisos,
       session: d.session,

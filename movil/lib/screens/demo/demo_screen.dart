@@ -85,6 +85,11 @@ class DemoScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             BsButton.outline(
+              label: 'Inicio del morador',
+              onPressed: () => AppNavigator.toDemoHome(context),
+            ),
+            const SizedBox(height: 8),
+            BsButton.outline(
               label: 'Red interbarrial (presidencia)',
               onPressed: () => AppNavigator.toInterbarrial(context),
             ),

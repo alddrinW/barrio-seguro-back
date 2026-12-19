@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
+import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/ui_feedback.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
@@ -143,8 +144,7 @@ class HomeScreen extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: () =>
-                  UiFeedback.showInDevelopment(context, 'Registrar emergencia'),
+              onPressed: () => AppNavigator.toPanicButton(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
                 foregroundColor: AppColors.warningText,
@@ -195,8 +195,7 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.warning,
                 title: 'Crear alerta',
                 subtitle: 'Avisar al barrio',
-                onTap: () =>
-                    UiFeedback.showInDevelopment(context, 'Crear alerta'),
+                onTap: () => AppNavigator.toNewReport(context),
               ),
             ),
           ],
@@ -216,13 +215,16 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _QuickActionCard(
-                icon: Icons.notifications_none_rounded,
-                iconBg: AppColors.primarySoft,
-                iconColor: AppColors.primary,
-                title: 'Avisos',
-                subtitle: '2 sin leer',
-                onTap: () => UiFeedback.showInDevelopment(context, 'Avisos'),
+              child: ValueListenableBuilder(
+                valueListenable: AppScope.of(context).reportes.counters,
+                builder: (context, counters, _) => _QuickActionCard(
+                  icon: Icons.notifications_none_rounded,
+                  iconBg: AppColors.primarySoft,
+                  iconColor: AppColors.primary,
+                  title: 'Avisos',
+                  subtitle: '${counters.unread} sin leer',
+                  onTap: () => AppNavigator.toAlerts(context),
+                ),
               ),
             ),
           ],
@@ -237,16 +239,23 @@ class HomeScreen extends StatelessWidget {
       children: [
         const SectionTitle('Avisos y necesidades'),
         const SizedBox(height: 12),
-        const _NeedCard(
-          icon: Icons.description_outlined,
-          iconBg: AppColors.primarySoft,
-          iconColor: AppColors.primary,
-          title: 'Avisos abiertos',
-          subtitle: '3 pendientes',
-          trailing: StatusPill(
-            label: 'Urgente',
-            background: AppColors.warningSoft,
-            foreground: AppColors.warningText,
+        GestureDetector(
+          onTap: () => AppNavigator.toMyReports(context),
+          behavior: HitTestBehavior.opaque,
+          child: ValueListenableBuilder(
+            valueListenable: AppScope.of(context).reportes.counters,
+            builder: (context, counters, _) => _NeedCard(
+              icon: Icons.description_outlined,
+              iconBg: AppColors.primarySoft,
+              iconColor: AppColors.primary,
+              title: 'Avisos abiertos',
+              subtitle: '${counters.openReports} pendientes',
+              trailing: const StatusPill(
+                label: 'Urgente',
+                background: AppColors.warningSoft,
+                foreground: AppColors.warningText,
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 10),
