@@ -386,5 +386,72 @@ void main() {
     await pumpRoute(t, AppRoutes.avisos, textScale: 2);
     await _shot(t, 'directiva/A11Y-gestion-texto-200');
   });
-}
 
+  testWidgets('MOR-REP reportes, alertas y emergencias', (t) async {
+    const dir = 'reportes';
+    Finder button(String label) => find.widgetWithText(TextButton, label);
+
+    /// Alto suficiente para ver la pantalla completa.
+    Future<void> shot(String name, double height) async {
+      t.view.physicalSize = Size(390 * 3, height * 3);
+      await t.pumpAndSettle();
+      await _shot(t, '$dir/$name');
+    }
+
+    final deps = TestDeps();
+    final report = await deps.reportes.detail('JIP-027');
+    final emergency = await deps.reportes.emergency('EMG-028');
+    Future<void> open(String route, [Object? arguments]) =>
+        pumpRoute(t, route, deps: deps, arguments: arguments, signedIn: true);
+
+    await open(AppRoutes.newReport, report.data);
+    await shot('REP-10-nuevo-aviso-paso-1', 920);
+    await tapVisible(t, button('Siguiente: indicar el lugar'));
+    await shot('REP-11-nuevo-aviso-paso-2', 1260);
+    await tapVisible(t, button('Revisar aviso'));
+    await shot('REP-12-nuevo-aviso-paso-3', 1150);
+    await open(AppRoutes.reportSent, report);
+    await shot('REP-13-aviso-recibido', 844);
+    final saved = deps.reportes.saveDraft(report.data);
+    await open(AppRoutes.reportOffline, saved);
+    await shot('REP-50-aviso-no-enviado', 1060);
+    deps.reportes.discardDraft();
+
+    await open(AppRoutes.myReports);
+    await shot('REP-14-mis-avisos', 1030);
+    for (final (code, name) in [
+      ('JIP-027', 'REP-28-recibido'),
+      ('JIP-025', 'REP-29-en-revision'),
+      ('JIP-026', 'REP-15-enviado-para-atencion'),
+      ('JIP-024', 'REP-30-atendido'),
+      ('JIP-023', 'REP-31-cerrado'),
+      ('JIP-022', 'REP-31-falsa-alarma'),
+    ]) {
+      await open(AppRoutes.reportTracking, code);
+      await shot(name, 1060);
+    }
+    await open(AppRoutes.correctReport, report);
+    await shot('REP-26-corregir-aviso', 960);
+    await open(AppRoutes.incidentDetail);
+    await shot('REP-detalle-de-incidente', 960);
+
+    await open(AppRoutes.panicButton);
+    await shot('REP-34-boton-de-panico', 900);
+    await open(AppRoutes.confirmEmergency);
+    await tapVisible(t, button('Usar mi ubicación (ejemplo)'));
+    await shot('REP-35-confirmar-emergencia', 900);
+    await open(AppRoutes.emergencyRegistered, emergency);
+    await shot('REP-36-emergencia-registrada', 900);
+    await open(AppRoutes.emergencyDetail, emergency.code);
+    await shot('REP-38-detalle-de-emergencia', 960);
+    await open(AppRoutes.emergencyUnconfirmed, emergency.place);
+    await shot('REP-emergencia-no-confirmada', 1080);
+
+    await open(AppRoutes.alerts);
+    await shot('REP-37-alertas-recibidas', 1030);
+    await tapVisible(t, button('Marcar como leída'));
+    await shot('REP-39-alerta-leida', 844);
+    await open(AppRoutes.alertPreferences);
+    await shot('REP-40-configurar-alertas', 1260);
+  });
+}
