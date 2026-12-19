@@ -4,9 +4,11 @@ import '../data/fake/demo_settings.dart';
 import '../data/fake/fake_auth_repository.dart';
 import '../data/fake/fake_avisos_repository.dart';
 import '../data/fake/fake_interbarrial_repository.dart';
+import '../data/fake/fake_reportes_repository.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/avisos_repository.dart';
 import '../data/repositories/interbarrial_repository.dart';
+import '../data/repositories/reportes_repository.dart';
 import 'session_controller.dart';
 
 /// Dependencias compartidas por las pantallas (repositorios y sesion).
@@ -15,6 +17,7 @@ import 'session_controller.dart';
 /// repositorio al crear el scope.
 class AppScope extends InheritedWidget {
   final AuthRepository auth;
+  final ReportesRepository reportes;
   final InterbarrialRepository interbarrial;
   final AvisosRepository avisos;
   final SessionController session;
@@ -23,6 +26,7 @@ class AppScope extends InheritedWidget {
   const AppScope({
     super.key,
     required this.auth,
+    required this.reportes,
     required this.interbarrial,
     required this.avisos,
     required this.session,
@@ -36,6 +40,7 @@ class AppScope extends InheritedWidget {
     return AppScope(
       key: key,
       auth: FakeAuthRepository(settings: settings),
+      reportes: FakeReportesRepository(settings: settings),
       interbarrial: FakeInterbarrialRepository(settings: settings),
       avisos: FakeAvisosRepository(settings: settings),
       session: SessionController(),
@@ -53,6 +58,7 @@ class AppScope extends InheritedWidget {
   @override
   bool updateShouldNotify(AppScope oldWidget) =>
       auth != oldWidget.auth ||
+      reportes != oldWidget.reportes ||
       interbarrial != oldWidget.interbarrial ||
       avisos != oldWidget.avisos ||
       session != oldWidget.session ||
