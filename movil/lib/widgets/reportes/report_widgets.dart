@@ -22,12 +22,20 @@ const _months = [
   'dic.',
 ];
 
+String _dayMonth(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+String _time(DateTime d) =>
+    '${'${d.hour}'.padLeft(2, '0')}:${'${d.minute}'.padLeft(2, '0')}';
+
+/// "27 nov. 2026"
+String formatReportDate(DateTime d) => '${_dayMonth(d)} ${d.year}';
+
 /// "27 nov. 2026 · 10:20"
-String formatReportDateTime(DateTime d) {
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${d.day} ${_months[d.month - 1]} ${d.year} · '
-      '${two(d.hour)}:${two(d.minute)}';
-}
+String formatReportDateTime(DateTime d) =>
+    '${formatReportDate(d)} · ${_time(d)}';
+
+/// "27 nov. · 10:20"
+String formatReportShortTime(DateTime d) => '${_dayMonth(d)} · ${_time(d)}';
 
 /// Tarjeta "¿Hay peligro inmediato?" con el acceso al 911.
 class Emergency911Card extends StatelessWidget {

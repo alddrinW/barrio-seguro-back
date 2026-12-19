@@ -9,7 +9,6 @@ import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/privacy_guard.dart';
-import '../../utils/ui_feedback.dart';
 import '../../utils/validators.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/map/jipiro_map.dart';
@@ -22,11 +21,20 @@ import '../../widgets/ui_kit/bs_text_field.dart';
 
 /// MOR-REP 10, 11 y 12 · Nuevo aviso en tres pasos. Los datos viven en un
 /// solo [ReportDraft], así que volver a un paso anterior no los pierde.
+/// MOR-REP 26 · Corregir aviso usa los mismos pasos con los datos enviados.
 class NewReportScreen extends StatefulWidget {
   /// Borrador que se sigue editando (desde "Aviso no enviado").
   final ReportDraft initial;
 
-  const NewReportScreen({super.key, this.initial = const ReportDraft()});
+  /// Aviso ya enviado que se corrige; `null` si es uno nuevo.
+  final MyReport? correcting;
+
+  const NewReportScreen({super.key, this.initial = const ReportDraft()})
+    : correcting = null;
+
+  NewReportScreen.correct(MyReport report, {super.key})
+    : initial = report.data,
+      correcting = report;
 
   @override
   State<NewReportScreen> createState() => _NewReportScreenState();
@@ -57,6 +65,9 @@ class _NewReportScreenState extends State<NewReportScreen> {
   int _step = 1;
   bool _touched = false;
   bool _sending = false;
+  bool _saveFailed = false;
+
+  bool get _correcting => widget.correcting != null;
 
   @override
   void dispose() {
@@ -115,23 +126,31 @@ class _NewReportScreenState extends State<NewReportScreen> {
     setState(() {
       _step = step;
       _errors = {};
+      _saveFailed = false;
     });
   }
 
   Future<void> _back() async {
     if (_sending) return;
     if (_step > 1) return _goTo(_step - 1);
-    if (_touched) {
-      final leave = await showBsSheet(
-        context,
-        title: '¿Salir sin enviar?',
-        message: 'Se perderá lo que escribiste en este aviso.',
-        primaryLabel: 'Seguir escribiendo',
-        secondaryLabel: 'Salir',
-      );
-      if (!leave || !mounted) return;
-    }
-    Navigator.of(context).pop();
+    if (await _confirmLeave() && mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _toMyReports() async {
+    if (await _confirmLeave() && mounted) AppNavigator.toMyReports(context);
+  }
+
+  Future<bool> _confirmLeave() async {
+    if (!_touched) return true;
+    return showBsSheet(
+      context,
+      title: _correcting ? '¿Salir sin guardar?' : '¿Salir sin enviar?',
+      message: _correcting
+          ? 'Tu aviso quedará como estaba.'
+          : 'Se perderá lo que escribiste en este aviso.',
+      primaryLabel: 'Seguir escribiendo',
+      secondaryLabel: 'Salir',
+    );
   }
 
   void _addFile(ReportFileKind kind) {
@@ -168,6 +187,24 @@ class _NewReportScreenState extends State<NewReportScreen> {
     }
   }
 
+  Future<void> _saveCorrection() async {
+    final reportes = AppScope.of(context).reportes;
+    setState(() {
+      _sending = true;
+      _saveFailed = false;
+    });
+    try {
+      final report = await reportes.correct(widget.correcting!.code, _draft);
+      if (mounted) Navigator.of(context).pop(report);
+    } on NetworkException {
+      if (!mounted) return;
+      setState(() {
+        _sending = false;
+        _saveFailed = true;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -178,7 +215,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
       child: BsFormScaffold(
         // Cada paso empieza desde arriba.
         key: ValueKey(_step),
-        topBar: BsTopBar(title: 'Nuevo aviso', onBack: _back),
+        topBar: BsTopBar(
+          title: _correcting ? 'Corregir aviso' : 'Nuevo aviso',
+          onBack: _back,
+        ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -204,18 +244,29 @@ class _NewReportScreenState extends State<NewReportScreen> {
   List<Widget> _actions() => switch (_step) {
     1 => [
       BsButton(label: 'Siguiente: indicar el lugar', onPressed: _next),
-      BsButton.text(
-        label: 'Volver a mis avisos',
-        // MOR-REP 14 llega en la siguiente tarea.
-        onPressed: () => UiFeedback.showInDevelopment(context, 'Mis avisos'),
-      ),
+      _correcting
+          ? BsButton.text(label: 'Volver al aviso', onPressed: _back)
+          : BsButton.text(
+              label: 'Volver a mis avisos',
+              onPressed: _toMyReports,
+            ),
     ],
     2 => [
       BsButton(label: 'Revisar aviso', onPressed: _next),
       BsButton.text(label: 'Volver al paso 1', onPressed: () => _goTo(1)),
     ],
     _ => [
-      BsButton(label: 'Enviar aviso', loading: _sending, onPressed: _send),
+      if (_saveFailed)
+        const BsAlert(
+          tone: BsTone.error,
+          title: 'No se guardaron los cambios',
+          message: 'Revisa tu conexión e inténtalo de nuevo.',
+        ),
+      BsButton(
+        label: _correcting ? 'Guardar cambios' : 'Enviar aviso',
+        loading: _sending,
+        onPressed: _correcting ? _saveCorrection : _send,
+      ),
       const Text(
         'Si hay peligro inmediato, llama al 911.',
         textAlign: TextAlign.center,
@@ -225,8 +276,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
   };
 
   List<Widget> _stepOne() => [
-    const BsPageHeading(
-      title: 'Cuéntanos qué ocurre',
+    BsPageHeading(
+      title: _correcting
+          ? 'Corrige la descripción del aviso'
+          : 'Cuéntanos qué ocurre',
       subtitle:
           'Completa los campos con *. No incluyas datos de otras personas.',
     ),
@@ -369,8 +422,10 @@ class _NewReportScreenState extends State<NewReportScreen> {
   List<Widget> _stepThree() {
     final d = _draft;
     return [
-      const BsPageHeading(
-        title: 'Revisa antes de enviar',
+      BsPageHeading(
+        title: _correcting
+            ? 'Revisa antes de guardar'
+            : 'Revisa antes de enviar',
         subtitle: 'Si algo no está bien, toca «Editar datos».',
       ),
       const SizedBox(height: 16),
@@ -384,7 +439,7 @@ class _NewReportScreenState extends State<NewReportScreen> {
               children: [
                 Expanded(child: _Heading(d.title)),
                 const SizedBox(width: 8),
-                const BsStatusChip(label: 'Borrador'),
+                BsStatusChip(label: _correcting ? 'Sin guardar' : 'Borrador'),
               ],
             ),
             const SizedBox(height: 6),
@@ -425,9 +480,9 @@ class _NewReportScreenState extends State<NewReportScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      const BsAlert(
+      BsAlert(
         tone: BsTone.info,
-        title: 'Al enviar',
+        title: _correcting ? 'Al guardar' : 'Al enviar',
         message:
             'Confirmas que cuentas lo ocurrido de buena fe y que sabes quién '
             'puede ver tus datos.',

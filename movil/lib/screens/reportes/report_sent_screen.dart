@@ -4,7 +4,6 @@ import '../../models/reporte_models.dart';
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/reportes/report_widgets.dart';
 import '../../widgets/ui_kit/bs_button.dart';
@@ -86,8 +85,7 @@ class ReportSentScreen extends StatelessWidget {
       actions: [
         BsButton(
           label: 'Ver mis avisos',
-          // MOR-REP 14 llega en la siguiente tarea.
-          onPressed: () => UiFeedback.showInDevelopment(context, 'Mis avisos'),
+          onPressed: () => AppNavigator.toMyReports(context),
         ),
         BsButton.text(
           label: 'Volver al inicio',

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/layout/app_header.dart';
 import '../../widgets/map/category_chips.dart';
@@ -174,8 +173,7 @@ class _HighlightedReportScreenState extends State<HighlightedReportScreen> {
           const SizedBox(height: 16),
           OutlinedActionButton(
             label: 'Ver detalle',
-            onPressed: () =>
-                UiFeedback.showInDevelopment(context, 'El detalle del reporte'),
+            onPressed: () => AppNavigator.toIncidentDetail(context),
           ),
         ],
       ),

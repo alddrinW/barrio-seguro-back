@@ -221,7 +221,7 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.primary,
                 title: 'Avisos',
                 subtitle: '2 sin leer',
-                onTap: () => UiFeedback.showInDevelopment(context, 'Avisos'),
+                onTap: () => AppNavigator.toMyReports(context),
               ),
             ),
           ],

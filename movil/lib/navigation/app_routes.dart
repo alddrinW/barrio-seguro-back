@@ -18,9 +18,12 @@ import '../screens/cuidado_participacion/private_help_screen.dart';
 import '../screens/cuidado_participacion/community_events_screen.dart';
 import '../screens/cuidado_participacion/event_detail_screen.dart';
 import '../models/reporte_models.dart';
+import '../screens/reportes/incident_detail_screen.dart';
+import '../screens/reportes/my_reports_screen.dart';
 import '../screens/reportes/new_report_screen.dart';
 import '../screens/reportes/report_offline_screen.dart';
 import '../screens/reportes/report_sent_screen.dart';
+import '../screens/reportes/report_tracking_screen.dart';
 import '../state/app_scope.dart';
 import '../screens/seguridad/security_hub_screen.dart';
 import '../screens/seguridad/roles_permissions_screen.dart';
@@ -92,6 +95,10 @@ abstract final class AppRoutes {
   static const String newReport = '/reportes/nuevo';
   static const String reportSent = '/reportes/recibido';
   static const String reportOffline = '/reportes/no-enviado';
+  static const String myReports = '/reportes/mis-avisos';
+  static const String reportTracking = '/reportes/seguimiento';
+  static const String correctReport = '/reportes/corregir';
+  static const String incidentDetail = '/reportes/incidente';
 
   // MOR-CUID y MOR-PART · Cuidado y participación
   static const String participaCuida = '/cuidado-participacion';
@@ -146,6 +153,20 @@ abstract final class AppRoutes {
           settings,
           ReportOfflineScreen(saved: settings.arguments! as SavedDraft),
         );
+      case myReports:
+        return _page(settings, const MyReportsScreen());
+      case reportTracking:
+        return _page(
+          settings,
+          ReportTrackingScreen(code: settings.arguments! as String),
+        );
+      case correctReport:
+        return _page(
+          settings,
+          NewReportScreen.correct(settings.arguments! as MyReport),
+        );
+      case incidentDetail:
+        return _page(settings, const IncidentDetailScreen());
       case participaCuida:
         return _page(settings, const ParticipaCuidaHubScreen());
       case myAbsences:
@@ -436,15 +457,37 @@ abstract final class AppNavigator {
       Navigator.of(context).pushNamed(AppRoutes.home);
 
   /// Abre "Nuevo aviso" o, si quedó uno sin enviar, "Aviso no enviado".
-  static void toNewReport(BuildContext context) {
+  static Future<void> toNewReport(BuildContext context) {
     final saved = AppScope.of(context).reportes.pendingDraft;
-    if (saved == null) {
-      Navigator.of(context).pushNamed(AppRoutes.newReport);
-    } else {
-      Navigator.of(context)
-          .pushNamed(AppRoutes.reportOffline, arguments: saved);
-    }
+    return saved == null
+        ? Navigator.of(context).pushNamed(AppRoutes.newReport)
+        : Navigator.of(context)
+              .pushNamed(AppRoutes.reportOffline, arguments: saved);
   }
+
+  /// "Mis avisos" queda justo encima de Inicio, venga de donde venga.
+  static void toMyReports(BuildContext context) =>
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.myReports,
+        (route) => route.isFirst || route.settings.name == AppRoutes.home,
+      );
+
+  static Future<void> toReportTracking(BuildContext context, String code) =>
+      Navigator.of(context)
+          .pushNamed(AppRoutes.reportTracking, arguments: code);
+
+  /// Devuelve el aviso corregido, o `null` si no se guardaron cambios.
+  static Future<MyReport?> toCorrectReport(
+    BuildContext context,
+    MyReport report,
+  ) async {
+    final result = await Navigator.of(context)
+        .pushNamed(AppRoutes.correctReport, arguments: report);
+    return result as MyReport?;
+  }
+
+  static void toIncidentDetail(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.incidentDetail);
 
   // Estas tres reemplazan la pantalla actual: "Atrás" no repite un envío.
 
