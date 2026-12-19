@@ -14,6 +14,9 @@ abstract interface class ReportesRepository {
   /// Corrige un aviso que todavía no se revisa ([MyReport.canCorrect]).
   Future<MyReport> correct(String code, ReportDraft draft);
 
+  /// Termina sin error si hay conexión.
+  Future<void> checkConnection();
+
   /// Aviso sin enviar guardado en el teléfono, si hay uno.
   SavedDraft? get pendingDraft;
 

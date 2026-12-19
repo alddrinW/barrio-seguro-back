@@ -195,8 +195,7 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.warning,
                 title: 'Crear alerta',
                 subtitle: 'Avisar al barrio',
-                onTap: () =>
-                    UiFeedback.showInDevelopment(context, 'Crear alerta'),
+                onTap: () => AppNavigator.toNewReport(context),
               ),
             ),
           ],

@@ -17,6 +17,11 @@ import '../screens/cuidado_participacion/ecu_911_screen.dart';
 import '../screens/cuidado_participacion/private_help_screen.dart';
 import '../screens/cuidado_participacion/community_events_screen.dart';
 import '../screens/cuidado_participacion/event_detail_screen.dart';
+import '../models/reporte_models.dart';
+import '../screens/reportes/new_report_screen.dart';
+import '../screens/reportes/report_offline_screen.dart';
+import '../screens/reportes/report_sent_screen.dart';
+import '../state/app_scope.dart';
 import '../screens/seguridad/security_hub_screen.dart';
 import '../screens/seguridad/roles_permissions_screen.dart';
 import '../screens/seguridad/edit_user_access_screen.dart';
@@ -83,6 +88,11 @@ abstract final class AppRoutes {
   static const String highlightedReport = '/map/reports/highlighted';
   static const String emptyState = '/map/reports/empty';
 
+  // MOR-REP · Reportes del morador
+  static const String newReport = '/reportes/nuevo';
+  static const String reportSent = '/reportes/recibido';
+  static const String reportOffline = '/reportes/no-enviado';
+
   // MOR-CUID y MOR-PART · Cuidado y participación
   static const String participaCuida = '/cuidado-participacion';
   static const String myAbsences = '/cuidado/mis-ausencias';
@@ -119,6 +129,23 @@ abstract final class AppRoutes {
         return _page(settings, const HighlightedReportScreen());
       case emptyState:
         return _page(settings, const EmptyReportsScreen());
+      case newReport:
+        return _page(
+          settings,
+          NewReportScreen(
+            initial: settings.arguments as ReportDraft? ?? const ReportDraft(),
+          ),
+        );
+      case reportSent:
+        return _page(
+          settings,
+          ReportSentScreen(report: settings.arguments! as MyReport),
+        );
+      case reportOffline:
+        return _page(
+          settings,
+          ReportOfflineScreen(saved: settings.arguments! as SavedDraft),
+        );
       case participaCuida:
         return _page(settings, const ParticipaCuidaHubScreen());
       case myAbsences:
@@ -251,8 +278,9 @@ abstract final class AppRoutes {
 
 /// Ayudas de navegación para mantener las pantallas sin strings de ruta sueltos.
 abstract final class AppNavigator {
-  static void toHome(BuildContext context) =>
-      Navigator.of(context).popUntil((route) => route.isFirst);
+  static void toHome(BuildContext context) => Navigator.of(context).popUntil(
+    (route) => route.isFirst || route.settings.name == AppRoutes.home,
+  );
 
   static void toMap(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.map);
@@ -400,6 +428,37 @@ abstract final class AppNavigator {
 
   static void toDemo(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.demo);
+
+  // MOR-REP · Reportes del morador
+
+  /// Inicio sobre el Modo demo: "Atrás" vuelve para cambiar el escenario.
+  static void toDemoHome(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.home);
+
+  /// Abre "Nuevo aviso" o, si quedó uno sin enviar, "Aviso no enviado".
+  static void toNewReport(BuildContext context) {
+    final saved = AppScope.of(context).reportes.pendingDraft;
+    if (saved == null) {
+      Navigator.of(context).pushNamed(AppRoutes.newReport);
+    } else {
+      Navigator.of(context)
+          .pushNamed(AppRoutes.reportOffline, arguments: saved);
+    }
+  }
+
+  // Estas tres reemplazan la pantalla actual: "Atrás" no repite un envío.
+
+  static void toEditDraft(BuildContext context, ReportDraft draft) =>
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.newReport, arguments: draft);
+
+  static void toReportSent(BuildContext context, MyReport report) =>
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.reportSent, arguments: report);
+
+  static void toReportOffline(BuildContext context, SavedDraft saved) =>
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.reportOffline, arguments: saved);
 
   // ADM-INT · Red interbarrial
 

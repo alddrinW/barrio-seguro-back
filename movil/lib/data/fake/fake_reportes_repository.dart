@@ -81,6 +81,9 @@ class FakeReportesRepository implements ReportesRepository {
   }
 
   @override
+  Future<void> checkConnection() => _respond();
+
+  @override
   SavedDraft? get pendingDraft => _pending;
 
   @override
