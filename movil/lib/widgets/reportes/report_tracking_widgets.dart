@@ -30,7 +30,7 @@ class ReportStatusChip extends StatelessWidget {
   }
 }
 
-enum _StepState { done, current, pending }
+enum ReportStepState { done, current, pending }
 
 /// "Historial del aviso": pasos cumplidos, paso actual y pasos pendientes.
 /// Un aviso cerrado o marcado como falsa alarma ya no muestra pendientes.
@@ -62,22 +62,22 @@ class ReportHistoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final event in events)
-            _Step(
+            ReportStep(
               label: event.status.residentLabel,
               detail: [
                 if (event.at != null) formatReportShortTime(event.at!),
                 ?event.note,
               ].join(' · '),
               state: finished || event != events.last
-                  ? _StepState.done
-                  : _StepState.current,
+                  ? ReportStepState.done
+                  : ReportStepState.current,
             ),
           if (!finished)
             for (final status in _flow.skip(reached + 1))
-              _Step(
+              ReportStep(
                 label: status.residentLabel,
                 detail: 'Pendiente',
-                state: _StepState.pending,
+                state: ReportStepState.pending,
               ),
         ],
       ),
@@ -85,16 +85,22 @@ class ReportHistoryCard extends StatelessWidget {
   }
 }
 
-class _Step extends StatelessWidget {
+/// Paso de un historial (avisos y emergencias).
+class ReportStep extends StatelessWidget {
   final String label;
   final String detail;
-  final _StepState state;
+  final ReportStepState state;
 
-  const _Step({required this.label, required this.detail, required this.state});
+  const ReportStep({
+    super.key,
+    required this.label,
+    required this.detail,
+    required this.state,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final pending = state == _StepState.pending;
+    final pending = state == ReportStepState.pending;
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -108,26 +114,26 @@ class _Step extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: switch (state) {
-                  _StepState.done => AppColors.success,
-                  _StepState.current => AppColors.primary,
-                  _StepState.pending => AppColors.background,
+                  ReportStepState.done => AppColors.success,
+                  ReportStepState.current => AppColors.primary,
+                  ReportStepState.pending => AppColors.background,
                 },
                 border: pending ? Border.all(color: AppColors.border) : null,
               ),
               child: switch (state) {
-                _StepState.done => const Icon(
+                ReportStepState.done => const Icon(
                   Icons.check_rounded,
                   size: 16,
                   color: AppColors.white,
                   semanticLabel: 'Completado',
                 ),
-                _StepState.current => const Icon(
+                ReportStepState.current => const Icon(
                   Icons.circle,
                   size: 10,
                   color: AppColors.white,
                   semanticLabel: 'Paso actual',
                 ),
-                _StepState.pending => null,
+                ReportStepState.pending => null,
               },
             ),
             const SizedBox(width: 12),

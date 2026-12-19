@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../models/alerta_models.dart';
+import '../../models/mi_emergencia_models.dart';
 import '../../models/reporte_models.dart';
 
 /// Contrato de MOR-REP · Reportes del morador. Errores: [NetworkException].
@@ -41,4 +42,10 @@ abstract interface class ReportesRepository {
   Future<AlertPreferences> alertPreferences();
 
   Future<void> saveAlertPreferences(AlertPreferences preferences);
+
+  /// Registra una emergencia privada y agrega su alerta.
+  Future<MyEmergency> registerEmergency(String place);
+
+  /// Emergencia propia por su código (ej. `EMG-028`).
+  Future<MyEmergency> emergency(String code);
 }

@@ -5,7 +5,6 @@ import '../../navigation/app_routes.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/reportes/report_widgets.dart';
 import '../../widgets/ui_kit/bs_button.dart';
@@ -86,9 +85,8 @@ class AlertReadScreen extends StatelessWidget {
         ),
         BsButton.text(
           label: 'Ver emergencia',
-          // MOR-REP 38 llega con las emergencias.
           onPressed: () =>
-              UiFeedback.showInDevelopment(context, 'Detalle de emergencia'),
+              AppNavigator.toEmergencyDetail(context, alert.refCode!),
         ),
         BsButton(
           label: 'Llamar al 911',

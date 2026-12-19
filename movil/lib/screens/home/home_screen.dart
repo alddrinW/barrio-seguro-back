@@ -144,8 +144,7 @@ class HomeScreen extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: () =>
-                  UiFeedback.showInDevelopment(context, 'Registrar emergencia'),
+              onPressed: () => AppNavigator.toPanicButton(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
                 foregroundColor: AppColors.warningText,

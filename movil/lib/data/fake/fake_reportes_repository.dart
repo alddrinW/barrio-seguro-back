@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../models/alerta_models.dart';
 import '../../models/aviso_models.dart';
 import '../../models/map_models.dart';
+import '../../models/mi_emergencia_models.dart';
 import '../../models/reporte_models.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/reportes_repository.dart';
@@ -20,6 +21,8 @@ class FakeReportesRepository implements ReportesRepository {
   final List<MyReport> _items = _seed();
   final List<ResidentAlert> _alerts = _seedAlerts();
   AlertPreferences _preferences = const AlertPreferences();
+  final List<MyEmergency> _emergencies = _seedEmergencies();
+  int _nextEmergency = 29;
   int _nextReport = 28;
   int _nextDraft = 1;
   SavedDraft? _pending;
@@ -143,6 +146,32 @@ class FakeReportesRepository implements ReportesRepository {
     _preferences = preferences;
   }
 
+  @override
+  Future<MyEmergency> registerEmergency(String place) async {
+    await _respond();
+    final now = clock();
+    final number = '${_nextEmergency++}'.padLeft(3, '0');
+    final emergency = MyEmergency(
+      code: 'EMG-$number',
+      place: place,
+      description: MyEmergency.describe(place),
+      createdAt: now,
+    );
+    _emergencies.add(emergency);
+    _alerts.insert(0, _emergencyAlert(number, now));
+    counters.value = _count();
+    return emergency;
+  }
+
+  @override
+  Future<MyEmergency> emergency(String code) async {
+    await _respond();
+    return _emergencies.firstWhere(
+      (e) => e.code == code,
+      orElse: () => throw ArgumentError.value(code, 'code', 'No existe'),
+    );
+  }
+
   int _indexOf(String code) {
     final index = _items.indexWhere((r) => r.code == code);
     if (index < 0) throw ArgumentError.value(code, 'code', 'No existe');
@@ -150,19 +179,30 @@ class FakeReportesRepository implements ReportesRepository {
   }
 }
 
+/// MOR-REP 38 · Emergencia de ejemplo.
+List<MyEmergency> _seedEmergencies() => [
+  MyEmergency(
+    code: 'EMG-028',
+    place: 'Acceso norte del parque',
+    description: MyEmergency.describe('Acceso norte del parque'),
+    createdAt: DateTime(2026, 11, 27, 10, 25),
+  ),
+];
+
+ResidentAlert _emergencyAlert(String number, DateTime at) => ResidentAlert(
+  id: 'ALR-$number',
+  kind: AlertKind.emergencia,
+  refCode: 'EMG-$number',
+  title: 'Emergencia registrada',
+  message:
+      'Se guardó el registro. Aún no se confirma que la ayuda esté en camino.',
+  at: at,
+  visibility: 'Privada, solo para ti',
+);
+
 /// MOR-REP 37 · Alertas de ejemplo.
 List<ResidentAlert> _seedAlerts() => [
-  ResidentAlert(
-    id: 'ALR-028',
-    kind: AlertKind.emergencia,
-    refCode: 'EMG-028',
-    title: 'Emergencia registrada',
-    message:
-        'Se guardó el registro. Aún no se confirma que la ayuda esté en '
-        'camino.',
-    at: DateTime(2026, 11, 27, 10, 25),
-    visibility: 'Privada, solo para ti',
-  ),
+  _emergencyAlert('028', DateTime(2026, 11, 27, 10, 25)),
   ResidentAlert(
     id: 'ALR-027',
     kind: AlertKind.seguimiento,

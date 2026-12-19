@@ -18,13 +18,19 @@ import '../screens/cuidado_participacion/private_help_screen.dart';
 import '../screens/cuidado_participacion/community_events_screen.dart';
 import '../screens/cuidado_participacion/event_detail_screen.dart';
 import '../models/alerta_models.dart';
+import '../models/mi_emergencia_models.dart';
 import '../models/reporte_models.dart';
 import '../screens/reportes/alert_preferences_screen.dart';
 import '../screens/reportes/alert_read_screen.dart';
 import '../screens/reportes/alerts_screen.dart';
+import '../screens/reportes/confirm_emergency_screen.dart';
+import '../screens/reportes/emergency_detail_screen.dart';
+import '../screens/reportes/emergency_registered_screen.dart';
+import '../screens/reportes/emergency_unconfirmed_screen.dart';
 import '../screens/reportes/incident_detail_screen.dart';
 import '../screens/reportes/my_reports_screen.dart';
 import '../screens/reportes/new_report_screen.dart';
+import '../screens/reportes/panic_button_screen.dart';
 import '../screens/reportes/report_offline_screen.dart';
 import '../screens/reportes/report_sent_screen.dart';
 import '../screens/reportes/report_tracking_screen.dart';
@@ -106,6 +112,13 @@ abstract final class AppRoutes {
   static const String alerts = '/reportes/alertas';
   static const String alertRead = '/reportes/alertas/leida';
   static const String alertPreferences = '/reportes/alertas/configurar';
+  static const String panicButton = '/reportes/emergencia';
+  static const String confirmEmergency = '/reportes/emergencia/confirmar';
+  static const String emergencyRegistered =
+      '/reportes/emergencia/registrada';
+  static const String emergencyUnconfirmed =
+      '/reportes/emergencia/no-confirmada';
+  static const String emergencyDetail = '/reportes/emergencia/detalle';
 
   // MOR-CUID y MOR-PART · Cuidado y participación
   static const String participaCuida = '/cuidado-participacion';
@@ -183,6 +196,27 @@ abstract final class AppRoutes {
         );
       case alertPreferences:
         return _page(settings, const AlertPreferencesScreen());
+      case panicButton:
+        return _page(settings, const PanicButtonScreen());
+      case confirmEmergency:
+        return _page(settings, const ConfirmEmergencyScreen());
+      case emergencyRegistered:
+        return _page(
+          settings,
+          EmergencyRegisteredScreen(
+            emergency: settings.arguments! as MyEmergency,
+          ),
+        );
+      case emergencyUnconfirmed:
+        return _page(
+          settings,
+          EmergencyUnconfirmedScreen(place: settings.arguments! as String),
+        );
+      case emergencyDetail:
+        return _page(
+          settings,
+          EmergencyDetailScreen(code: settings.arguments! as String),
+        );
       case participaCuida:
         return _page(settings, const ParticipaCuidaHubScreen());
       case myAbsences:
@@ -506,13 +540,40 @@ abstract final class AppNavigator {
       Navigator.of(context).pushNamed(AppRoutes.incidentDetail);
 
   static void toAlerts(BuildContext context) =>
-      Navigator.of(context).pushNamed(AppRoutes.alerts);
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.alerts,
+        (route) => route.isFirst || route.settings.name == AppRoutes.home,
+      );
 
   static void toAlertRead(BuildContext context, ResidentAlert alert) =>
       Navigator.of(context).pushNamed(AppRoutes.alertRead, arguments: alert);
 
   static void toAlertPreferences(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.alertPreferences);
+
+  static void toPanicButton(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.panicButton);
+
+  static void toConfirmEmergency(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.confirmEmergency);
+
+  /// Queda encima de Inicio: "Atrás" no repite el registro.
+  static void toEmergencyRegistered(
+    BuildContext context,
+    MyEmergency emergency,
+  ) => Navigator.of(context).pushNamedAndRemoveUntil(
+    AppRoutes.emergencyRegistered,
+    (route) => route.isFirst || route.settings.name == AppRoutes.home,
+    arguments: emergency,
+  );
+
+  static void toEmergencyUnconfirmed(BuildContext context, String place) =>
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.emergencyUnconfirmed, arguments: place);
+
+  static void toEmergencyDetail(BuildContext context, String code) =>
+      Navigator.of(context)
+          .pushNamed(AppRoutes.emergencyDetail, arguments: code);
 
   // Estas tres reemplazan la pantalla actual: "Atrás" no repite un envío.
 

@@ -6,7 +6,6 @@ import '../../navigation/app_routes.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../utils/ui_feedback.dart';
 import '../../widgets/common/common_cards.dart';
 import '../../widgets/layout/app_bottom_nav.dart';
 import '../../widgets/reportes/report_widgets.dart';
@@ -86,8 +85,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
       case AlertKind.emergencia when !alert.isRead:
         AppNavigator.toAlertRead(context, current);
       case AlertKind.emergencia:
-        // MOR-REP 38 llega con las emergencias.
-        UiFeedback.showInDevelopment(context, 'Detalle de emergencia');
+        AppNavigator.toEmergencyDetail(context, alert.refCode!);
       case AlertKind.seguimiento:
         AppNavigator.toReportTracking(context, alert.refCode!);
       case AlertKind.barrio:
