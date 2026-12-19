@@ -9,6 +9,7 @@ import 'package:movil/screens/map/incident_filters_screen.dart';
 import 'package:movil/screens/map/highlighted_report_screen.dart';
 import 'package:movil/screens/map/empty_reports_screen.dart';
 import 'package:movil/screens/map/place_detail_screen.dart';
+import 'package:movil/state/app_scope.dart';
 
 void main() {
   final brandedCases = <(String, Widget, String)>[
@@ -23,7 +24,7 @@ void main() {
 
   for (final (name, screen, expectedText) in brandedCases) {
     testWidgets('$name renders', (WidgetTester tester) async {
-      await tester.pumpWidget(MaterialApp(home: screen));
+      await tester.pumpWidget(AppScope.fake(child: MaterialApp(home: screen)));
 
       expect(find.text('BARRIO SEGURO'), findsOneWidget);
       expect(find.text(expectedText), findsWidgets);

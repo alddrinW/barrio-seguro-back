@@ -14,7 +14,7 @@ void main() {
       tester,
     ) async {
       await pumpRoute(tester, AppRoutes.home, signedIn: true);
-      await tapVisible(tester, find.text('Avisos').first);
+      await tapVisible(tester, find.text('Avisos abiertos'));
       expect(find.text('6 avisos · 3 abiertos'), findsOneWidget);
       expect(find.textContaining('JIP-'), findsNWidgets(6));
 

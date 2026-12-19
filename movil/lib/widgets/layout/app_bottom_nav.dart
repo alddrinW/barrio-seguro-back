@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../navigation/app_routes.dart';
 import '../../theme/app_colors.dart';
-import '../../utils/ui_feedback.dart';
 
 enum AppNavItem { home, map, alerts, profile }
 
@@ -44,7 +43,7 @@ class AppBottomNav extends StatelessWidget {
       onAlertsTap!();
       return;
     }
-    UiFeedback.showInDevelopment(context, 'Avisos');
+    AppNavigator.toMyReports(context);
   }
 
   void _handleProfile(BuildContext context) {

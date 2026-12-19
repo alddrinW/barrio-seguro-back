@@ -17,7 +17,11 @@ import '../screens/cuidado_participacion/ecu_911_screen.dart';
 import '../screens/cuidado_participacion/private_help_screen.dart';
 import '../screens/cuidado_participacion/community_events_screen.dart';
 import '../screens/cuidado_participacion/event_detail_screen.dart';
+import '../models/alerta_models.dart';
 import '../models/reporte_models.dart';
+import '../screens/reportes/alert_preferences_screen.dart';
+import '../screens/reportes/alert_read_screen.dart';
+import '../screens/reportes/alerts_screen.dart';
 import '../screens/reportes/incident_detail_screen.dart';
 import '../screens/reportes/my_reports_screen.dart';
 import '../screens/reportes/new_report_screen.dart';
@@ -99,6 +103,9 @@ abstract final class AppRoutes {
   static const String reportTracking = '/reportes/seguimiento';
   static const String correctReport = '/reportes/corregir';
   static const String incidentDetail = '/reportes/incidente';
+  static const String alerts = '/reportes/alertas';
+  static const String alertRead = '/reportes/alertas/leida';
+  static const String alertPreferences = '/reportes/alertas/configurar';
 
   // MOR-CUID y MOR-PART · Cuidado y participación
   static const String participaCuida = '/cuidado-participacion';
@@ -167,6 +174,15 @@ abstract final class AppRoutes {
         );
       case incidentDetail:
         return _page(settings, const IncidentDetailScreen());
+      case alerts:
+        return _page(settings, const AlertsScreen());
+      case alertRead:
+        return _page(
+          settings,
+          AlertReadScreen(alert: settings.arguments! as ResidentAlert),
+        );
+      case alertPreferences:
+        return _page(settings, const AlertPreferencesScreen());
       case participaCuida:
         return _page(settings, const ParticipaCuidaHubScreen());
       case myAbsences:
@@ -488,6 +504,15 @@ abstract final class AppNavigator {
 
   static void toIncidentDetail(BuildContext context) =>
       Navigator.of(context).pushNamed(AppRoutes.incidentDetail);
+
+  static void toAlerts(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.alerts);
+
+  static void toAlertRead(BuildContext context, ResidentAlert alert) =>
+      Navigator.of(context).pushNamed(AppRoutes.alertRead, arguments: alert);
+
+  static void toAlertPreferences(BuildContext context) =>
+      Navigator.of(context).pushNamed(AppRoutes.alertPreferences);
 
   // Estas tres reemplazan la pantalla actual: "Atrás" no repite un envío.
 

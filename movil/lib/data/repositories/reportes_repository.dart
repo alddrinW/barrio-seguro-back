@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+
+import '../../models/alerta_models.dart';
 import '../../models/reporte_models.dart';
 
 /// Contrato de MOR-REP · Reportes del morador. Errores: [NetworkException].
@@ -25,4 +28,17 @@ abstract interface class ReportesRepository {
 
   /// Borra el aviso sin enviar.
   void discardDraft();
+
+  /// Totales que muestra Inicio; cambian al enviar avisos o leer alertas.
+  ValueListenable<({int openReports, int unread})> get counters;
+
+  /// Alertas recibidas, de la más reciente a la más antigua.
+  Future<List<ResidentAlert>> alerts();
+
+  /// Marca la alerta como leída y la devuelve con su hora de lectura.
+  Future<ResidentAlert> markAlertRead(String id);
+
+  Future<AlertPreferences> alertPreferences();
+
+  Future<void> saveAlertPreferences(AlertPreferences preferences);
 }

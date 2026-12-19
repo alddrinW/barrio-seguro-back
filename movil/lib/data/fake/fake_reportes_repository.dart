@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+
+import '../../models/alerta_models.dart';
 import '../../models/aviso_models.dart';
 import '../../models/map_models.dart';
 import '../../models/reporte_models.dart';
@@ -15,12 +18,23 @@ class FakeReportesRepository implements ReportesRepository {
   final DateTime Function() clock;
 
   final List<MyReport> _items = _seed();
+  final List<ResidentAlert> _alerts = _seedAlerts();
+  AlertPreferences _preferences = const AlertPreferences();
   int _nextReport = 28;
   int _nextDraft = 1;
   SavedDraft? _pending;
 
   FakeReportesRepository({required this.settings, DateTime Function()? clock})
     : clock = clock ?? DateTime.now;
+
+  @override
+  late final ValueNotifier<({int openReports, int unread})> counters =
+      ValueNotifier(_count());
+
+  ({int openReports, int unread}) _count() => (
+    openReports: _items.where((r) => r.isOpen).length,
+    unread: _alerts.where((a) => !a.isRead).length,
+  );
 
   Future<void> _respond() async {
     final latency = settings.latency;
@@ -47,6 +61,7 @@ class FakeReportesRepository implements ReportesRepository {
       ],
     );
     _items.add(report);
+    counters.value = _count();
     return report;
   }
 
@@ -99,12 +114,76 @@ class FakeReportesRepository implements ReportesRepository {
   @override
   void discardDraft() => _pending = null;
 
+  @override
+  Future<List<ResidentAlert>> alerts() async {
+    await _respond();
+    if (settings.scenario == DemoScenario.empty) return const [];
+    return List.of(_alerts);
+  }
+
+  @override
+  Future<ResidentAlert> markAlertRead(String id) async {
+    await _respond();
+    final index = _alerts.indexWhere((a) => a.id == id);
+    if (index < 0) throw ArgumentError.value(id, 'id', 'No existe');
+    final alert = _alerts[index] = _alerts[index].markRead(clock());
+    counters.value = _count();
+    return alert;
+  }
+
+  @override
+  Future<AlertPreferences> alertPreferences() async {
+    await _respond();
+    return _preferences;
+  }
+
+  @override
+  Future<void> saveAlertPreferences(AlertPreferences preferences) async {
+    await _respond();
+    _preferences = preferences;
+  }
+
   int _indexOf(String code) {
     final index = _items.indexWhere((r) => r.code == code);
     if (index < 0) throw ArgumentError.value(code, 'code', 'No existe');
     return index;
   }
 }
+
+/// MOR-REP 37 · Alertas de ejemplo.
+List<ResidentAlert> _seedAlerts() => [
+  ResidentAlert(
+    id: 'ALR-028',
+    kind: AlertKind.emergencia,
+    refCode: 'EMG-028',
+    title: 'Emergencia registrada',
+    message:
+        'Se guardó el registro. Aún no se confirma que la ayuda esté en '
+        'camino.',
+    at: DateTime(2026, 11, 27, 10, 25),
+    visibility: 'Privada, solo para ti',
+  ),
+  ResidentAlert(
+    id: 'ALR-027',
+    kind: AlertKind.seguimiento,
+    refCode: 'JIP-026',
+    title: 'Aviso enviado para atención',
+    message: 'Abre el historial para ver cómo va tu aviso.',
+    at: DateTime(2026, 11, 27, 10, 5),
+    visibility: 'Privada, solo para ti',
+  ),
+  ResidentAlert(
+    id: 'ALR-026',
+    kind: AlertKind.barrio,
+    title: 'Aviso preventivo del barrio',
+    message:
+        'Información comunitaria de ejemplo. Consulta siempre los canales '
+        'oficiales del barrio.',
+    at: DateTime(2026, 11, 26, 16),
+    visibility: 'Visible para Jipiro',
+    readAt: DateTime(2026, 11, 26, 18),
+  ),
+];
 
 const _received = ReportEvent(
   status: IncidentStatus.recibido,
