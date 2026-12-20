@@ -1,12 +1,14 @@
 # MOR-CUID · Cuidado del hogar
 Responsable inicial (diseño): Evelyn Valverde.
 
-`Module.jsx` es un índice temporal de desarrollo. Crear `pages/`, `components/`, `services/` y `hooks/` dentro de este módulo según se necesiten. No implementar rutas finales ni permisos sin verificar el contrato.
+`Module.jsx` enlaza las pantallas ya dibujadas. El contenido vive en `pages/`, `components/`, `modals/`, `data/` y `styles/`. La vista previa del morador muestra esas pantallas en Cuidar mi hogar y Contactos.
 
-Vistas de referencia:
-- 19 · Cuidar mi hogar (vista)
-- 20 · Registrar ausencia (vista)
-- 21 · Solicitar vigilancia (vista)
-- 22 · Seguimiento privado (vista)
-- 24 · Contactos oficiales (vista)
-- 49 · Ayuda en privado (vista)
+Vistas de esta fase:
+- 19 · Cuidar mi hogar
+- 20 · Registrar ausencia, con calendario 20A
+- 21 · Solicitar vigilancia, con contacto 21A y aviso 21B
+- 22 · Seguimiento privado, con acceso, retiro, visita e historial finalizado
+- 24 · Contactos oficiales, con indicaciones 25
+- 49 · Ayuda en privado, con revisión, recibida, error y retiro de permiso
+
+Los datos son ficticios. No hay llamadas al backend.

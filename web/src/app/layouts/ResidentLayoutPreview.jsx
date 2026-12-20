@@ -25,6 +25,12 @@ import ResidentHomePage from
 import ResidentMapPage from
   '../../features/mor-map/pages/ResidentMapPage.jsx';
 
+import MorCuidExperience from
+  '../../features/mor-cuid/MorCuidExperience.jsx';
+
+import OfficialContactsPage from
+  '../../features/mor-cuid/pages/OfficialContactsPage.jsx';
+
 export default function ResidentLayoutPreview() {
   const navigate = useNavigate();
   const { section } = useParams();
@@ -91,6 +97,18 @@ export default function ResidentLayoutPreview() {
         ) : section === 'mapa' ? (
 
           <ResidentMapPage />
+
+        ) : section === 'cuidado' ? (
+
+          <MorCuidExperience onEmergency={handleEmergency} />
+
+        ) : section === 'contactos' ? (
+
+          <OfficialContactsPage
+            onOpenHelp={() => {
+              navigate(`${getResidentPath('cuidado')}?vista=ayuda`);
+            }}
+          />
 
         ) : (
 
