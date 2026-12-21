@@ -24,6 +24,11 @@ const commonSections = {
     module: 'adm-seg',
     code: '02',
   },
+  reportes: {
+    title: 'Reportes por validar',
+    module: 'adm-seg',
+    code: '33',
+  },
   moradores: {
     title: 'Moradores',
     module: 'adm-seg',

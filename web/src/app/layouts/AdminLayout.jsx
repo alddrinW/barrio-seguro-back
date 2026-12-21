@@ -28,6 +28,7 @@ const directivaNavigation = [
   { id: 'resumen', label: 'Resumen', icon: House },
   { id: 'emergencias', label: 'Emergencias', icon: Siren },
   { id: 'avisos', label: 'Avisos', icon: FileText },
+  { id: 'reportes', label: 'Reportes por validar', icon: ClipboardCheck },
   { id: 'moradores', label: 'Moradores', icon: Users },
   { id: 'puntos', label: 'Puntos públicos', icon: Map },
   { id: 'censo', label: 'Censo familiar', icon: Users },
