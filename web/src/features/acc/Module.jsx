@@ -14,6 +14,8 @@ import {
   Edit3,
   UsersRound,
   Link2,
+  Crown,
+  LockKeyhole,
 } from 'lucide-react';
 import ModuleOverview from '../../shared/components/ModuleOverview.jsx';
 import { Card } from '../../shared/components/Card.jsx';
@@ -31,6 +33,8 @@ import EditProfilePage from './pages/EditProfilePage.jsx';
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import FamilyPage from './pages/FamilyPage.jsx';
 import InvitationPage from './pages/InvitationPage.jsx';
+import RestrictedAccessPage from './pages/RestrictedAccessPage.jsx';
+import PresidencyTransferPage from './pages/PresidencyTransferPage.jsx';
 import AccountStatus from './components/AccountStatus.jsx';
 import {
   ACCOUNT_STATUS,
@@ -62,6 +66,8 @@ const PREVIEW_VIEWS = [
   'cambiar-contrasena',
   'familia',
   'invitacion',
+  'restringido',
+  'presidencia',
 ];
 
 export default function Module() {
@@ -201,6 +207,20 @@ export default function Module() {
               27 · Invitación
             </Link>
             <Link
+              to="/dev/acc?vista=restringido"
+              className="acc-module-tab"
+              aria-current={activeView === 'restringido' ? 'page' : undefined}
+            >
+              31 · Restringido
+            </Link>
+            <Link
+              to="/dev/acc?vista=presidencia"
+              className="acc-module-tab"
+              aria-current={activeView === 'presidencia' ? 'page' : undefined}
+            >
+              33 · Presidencia
+            </Link>
+            <Link
               to={`/dev/acc?vista=estados&estado=${activeStatus}`}
               className="acc-module-tab"
               aria-current={activeView === 'estados' ? 'page' : undefined}
@@ -298,6 +318,14 @@ export default function Module() {
 
         {activeView === 'invitacion' && <InvitationPage />}
 
+        {activeView === 'restringido' && (
+          <RestrictedAccessPage onBack={backToCatalog} />
+        )}
+
+        {activeView === 'presidencia' && (
+          <PresidencyTransferPage initialModalOpen={params.get('modal') === 'confirmar'} />
+        )}
+
         {activeView === 'estados' && (
           <section aria-labelledby="acc-states-title">
             <header
@@ -350,10 +378,10 @@ export default function Module() {
       <ModuleOverview module={accModule} />
 
       <Card className="acc-catalog-section">
-        <h2>Pantallas implementadas · Entregas 1, 2, 3, 4 y 5</h2>
+        <h2>Pantallas implementadas · Entregas 1, 2, 3, 4, 5 y 6</h2>
         <p className="text-muted">
           Previsualización visual con datos ficticios de la rama{' '}
-          <code>feature/web-acc-family</code>.
+          <code>feature/web-acc-presidency</code>.
         </p>
 
         <div className="acc-catalog-grid">
@@ -535,6 +563,31 @@ export default function Module() {
               Abrir Invitación comunitaria
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 31 · Acceso restringido</h3>
+            <p>Respuesta clara para rol insuficiente, con motivo, permiso requerido y retorno seguro al catálogo.</p>
+            <Link to="/dev/acc?vista=restringido" className={buttonStyles('primary', 'acc-catalog-action w-full')}>
+              <LockKeyhole size={18} aria-hidden="true" />
+              Abrir Acceso restringido
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 33 · Traspaso de presidencia</h3>
+            <p>Selección local de residente verificado, condiciones institucionales y confirmación doble EST_03.</p>
+            <div className="acc-status-links">
+              <Link to="/dev/acc?vista=presidencia" className={buttonStyles('primary', 'acc-status-link')}>
+                <Crown size={18} aria-hidden="true" />
+                Abrir traspaso
+              </Link>
+              <Link to="/dev/acc?vista=presidencia&modal=confirmar" className={buttonStyles('secondary', 'acc-status-link')}>
+                <ShieldCheck size={18} aria-hidden="true" />
+                Previsualizar EST_03
+              </Link>
+            </div>
           </article>
 
           <article className="acc-catalog-item">

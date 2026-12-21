@@ -851,6 +851,221 @@
 
 .acc-demo-note svg { vertical-align: -2px; margin-right: 4px; }
 
+/* ACC 31 · Acceso restringido */
+
+.acc-restricted-shell {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.acc-restricted-card,
+.acc-restricted-heading,
+.acc-restricted-suggestion {
+  display: grid;
+  gap: 12px;
+}
+
+.acc-restricted-card {
+  justify-items: start;
+}
+
+.acc-restricted-heading h1,
+.acc-restricted-suggestion h2,
+.acc-presidency-card-heading h2,
+.acc-presidency-summary h2 {
+  margin: 0;
+}
+
+.acc-restricted-heading p,
+.acc-restricted-suggestion p,
+.acc-presidency-summary p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.acc-restricted-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.acc-restricted-details div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--color-canvas);
+}
+
+.acc-restricted-details div + div {
+  border-left: 1px solid var(--color-line);
+}
+
+.acc-restricted-details span,
+.acc-transfer-summary span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* ACC 33 · Traspaso de presidencia y EST_03 */
+
+.acc-presidency-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.acc-presidency-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 330px);
+  gap: 20px;
+  align-items: start;
+}
+
+.acc-presidency-main,
+.acc-presidency-current,
+.acc-presidency-form-card,
+.acc-presidency-summary,
+.acc-presidency-card-heading,
+.acc-presidency-conditions,
+.acc-presidency-candidate,
+.acc-transfer-result {
+  display: grid;
+  gap: 16px;
+}
+
+.acc-presidency-card-heading {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.acc-presidency-card-heading p {
+  margin: 4px 0 0;
+}
+
+.acc-presidency-definition-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.acc-presidency-definition-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.acc-presidency-definition-list dt {
+  color: var(--color-muted);
+}
+
+.acc-presidency-definition-list dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.acc-field-label {
+  display: block;
+  margin: 4px 0 8px;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.acc-field-error {
+  margin: 6px 0 0;
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.acc-presidency-candidate,
+.acc-presidency-conditions,
+.acc-transfer-reason,
+.acc-transfer-summary {
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-canvas);
+}
+
+.acc-presidency-candidate {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  color: var(--color-success);
+}
+
+.acc-presidency-candidate div {
+  display: grid;
+  gap: 3px;
+}
+
+.acc-presidency-candidate span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.acc-presidency-conditions {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  background: var(--color-primary-soft);
+}
+
+.acc-presidency-conditions h3,
+.acc-transfer-reason p {
+  margin: 0;
+}
+
+.acc-presidency-conditions ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.acc-presidency-summary > svg {
+  color: var(--color-primary);
+}
+
+.acc-transfer-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  background: var(--color-primary-soft);
+}
+
+.acc-transfer-summary > div:not(.acc-transfer-summary__arrow) {
+  display: grid;
+  gap: 3px;
+}
+
+.acc-transfer-summary__arrow {
+  color: var(--color-primary);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.acc-transfer-reason {
+  display: grid;
+  gap: 6px;
+}
+
+.acc-transfer-modal {
+  width: min(100%, 680px);
+}
+
+.acc-transfer-result {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.acc-transfer-result > button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
 /* Foco visible consistente */
 
 .acc-module-back:focus-visible,
@@ -898,8 +1113,27 @@
 
   .acc-family-layout,
   .acc-invitation-layout,
-  .acc-family-grid {
+  .acc-family-grid,
+  .acc-presidency-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acc-restricted-details,
+  .acc-transfer-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acc-restricted-details div + div {
+    border-top: 1px solid var(--color-line);
+    border-left: 0;
+  }
+
+  .acc-transfer-summary__arrow {
+    display: none;
+  }
+
+  .acc-transfer-result > button {
+    justify-self: stretch;
   }
 
   .acc-family-section-heading,

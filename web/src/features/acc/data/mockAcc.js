@@ -1162,3 +1162,122 @@ export function validateCommunityInvitation(code) {
   };
 }
 
+/** Datos visuales de ACC 31 · Acceso restringido. No provienen de autorización real. */
+export const MOCK_RESTRICTED_ACCESS = {
+  currentRole: 'Directiva barrial',
+  requiredRole: 'Presidencia titular o Superadministración',
+  reason:
+    'La gestión de traspaso de presidencia requiere que la persona solicitante sea la titular activa del sector.',
+  suggestedAction:
+    'Verifica que ingresaste con la cuenta institucional correcta o solicita a la presidencia actual que inicie el traspaso.',
+};
+
+/** Datos ficticios para ACC 33 y EST_03. No representan personas ni cargos reales. */
+export const MOCK_PRESIDENCY_CANDIDATES = [
+  {
+    id: 'pres-candidate-01',
+    fullName: 'María Fernanda Castillo',
+    unit: 'Manzana B · Casa 12',
+    roleLabel: 'Residente verificada',
+    verificationStatus: 'verificado',
+  },
+  {
+    id: 'pres-candidate-02',
+    fullName: 'Jorge Armijos',
+    unit: 'Manzana C · Casa 04',
+    roleLabel: 'Residente verificado',
+    verificationStatus: 'verificado',
+  },
+  {
+    id: 'pres-candidate-03',
+    fullName: 'Valentina Cueva',
+    unit: 'Manzana A · Casa 21',
+    roleLabel: 'Residente verificada',
+    verificationStatus: 'verificado',
+  },
+];
+
+export const MOCK_PRESIDENCY_TRANSFER = {
+  sector: 'Jipiro · Sector Centro',
+  period: '2025–2027',
+  currentPresident: {
+    id: 'president-demo-01',
+    fullName: 'Ana Torres',
+    roleLabel: 'Presidenta titular',
+  },
+  outgoingPresident: null,
+  currentRoleLabel: 'Presidenta titular activa',
+  suggestedReason: 'Elección barrial ordinaria según acta comunitaria ficticia 04-2026.',
+  conditions: [
+    'La persona sucesora debe pertenecer al mismo sector y estar verificada.',
+    'El historial comunitario se conserva visualmente durante esta demostración.',
+    'El cambio requiere una confirmación explícita antes de reflejarse en pantalla.',
+  ],
+  transferredAt: '',
+  history: [],
+};
+
+/** Valida los datos previos al modal ACC 33 en modo demostración. */
+export function validatePresidencyTransferDraft({ candidateId, reason }) {
+  const errors = {};
+  const candidate = MOCK_PRESIDENCY_CANDIDATES.find((item) => item.id === candidateId);
+
+  if (!candidate || candidate.verificationStatus !== 'verificado') {
+    errors.candidateId = 'Selecciona un residente verificado del sector para continuar.';
+  }
+
+  if (String(reason ?? '').trim().length < 10) {
+    errors.reason = 'Describe el motivo o referencia del acta con al menos 10 caracteres.';
+  }
+
+  return errors;
+}
+
+/**
+ * Simula EST_03: confirma el traspaso solo en memoria, sin persistencia ni API.
+ */
+export function confirmMockPresidencyTransfer({
+  currentPresident,
+  candidate,
+  reason,
+  confirmationAccepted,
+}) {
+  const draftErrors = validatePresidencyTransferDraft({
+    candidateId: candidate?.id,
+    reason,
+  });
+
+  if (Object.keys(draftErrors).length > 0) {
+    return {
+      ok: false,
+      statusCode: 'EST_03',
+      reason: 'validation',
+      message: 'Revisa la persona sucesora y el motivo antes de confirmar el traspaso.',
+      errors: draftErrors,
+    };
+  }
+
+  if (!confirmationAccepted) {
+    return {
+      ok: false,
+      statusCode: 'EST_03',
+      reason: 'confirmation_required',
+      message: 'Marca la confirmación explícita para registrar el traspaso visual.',
+    };
+  }
+
+  return {
+    ok: true,
+    statusCode: 'EST_03',
+    message: `El traspaso visual hacia ${candidate.fullName} fue confirmado en esta sesión.`,
+    transfer: {
+      id: 'transfer-local-est-03',
+      previousPresident: currentPresident,
+      newPresident: candidate,
+      reason: String(reason).trim(),
+      transferredAt: '21 dic. 2026 · 10:30',
+      status: 'confirmed-local',
+    },
+  };
+}
+
