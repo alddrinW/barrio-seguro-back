@@ -978,3 +978,187 @@ export function submitMockPasswordChange({
   };
 }
 
+
+/**
+ * Datos ficticios de la unidad familiar (ACC 26 · Unidad familiar).
+ */
+export const MOCK_FAMILY_MEMBERS = [
+  {
+    id: 'fam-001',
+    fullName: 'Roberto Almeida',
+    relationship: 'Padre',
+    verificationStatus: 'verificado',
+    verificationLabel: 'Verificado',
+    verificationTone: 'success',
+  },
+  {
+    id: 'fam-002',
+    fullName: 'Mariela Almeida',
+    relationship: 'Madre',
+    verificationStatus: 'verificado',
+    verificationLabel: 'Verificado',
+    verificationTone: 'success',
+  },
+  {
+    id: 'fam-003',
+    fullName: 'Carlos Almeida',
+    relationship: 'Hijo',
+    verificationStatus: 'pendiente',
+    verificationLabel: 'Pendiente',
+    verificationTone: 'warning',
+  },
+  {
+    id: 'fam-004',
+    fullName: 'Luisa Almeida',
+    relationship: 'Hija',
+    verificationStatus: 'verificado',
+    verificationLabel: 'Verificado',
+    verificationTone: 'success',
+  },
+];
+
+/**
+ * Datos ficticios de invitaciones comunitarias (ACC 27 · Invitación comunitaria).
+ */
+export const MOCK_COMMUNITY_INVITATIONS = [
+  {
+    id: 'inv-001',
+    code: 'INV-JIPIRO-FAM-01',
+    status: 'valid',
+    sector: 'Jipiro · Sector Centro',
+    expiresAt: '31 dic. 2026',
+    usesRemaining: 5,
+    label: 'Invitación familiar Jipiro',
+  },
+  {
+    id: 'inv-002',
+    code: 'INV-EXPIRED-01',
+    status: 'expired',
+    sector: 'Loja · Centro',
+    expiresAt: '15 nov. 2025',
+    usesRemaining: 0,
+    label: 'Invitación vencida',
+  },
+  {
+    id: 'inv-003',
+    code: 'INV-INVALID-01',
+    status: 'invalid',
+    sector: '—',
+    expiresAt: null,
+    usesRemaining: 0,
+    label: 'Invitación inválida',
+  },
+  {
+    id: 'inv-004',
+    code: 'INV-PENDING-01',
+    status: 'pending',
+    sector: 'Jipiro · Sector Norte',
+    expiresAt: '31 ene. 2027',
+    usesRemaining: 10,
+    label: 'Invitación pendiente',
+  },
+];
+
+/**
+ * Valida visualmente el formulario de agregar familiar (campos obligatorios:
+ * nombre completo y parentesco; opcionales: cédula, teléfono y correo validados).
+ */
+export function validateAddFamilyMemberFields(form) {
+  const errors = {};
+
+  const fullName = String(form.fullName ?? '').trim();
+  if (!fullName || fullName.length < 2) {
+    errors.fullName = 'Ingresa el nombre completo del familiar (mínimo 2 caracteres).';
+  }
+
+  if (!String(form.relationship ?? '').trim()) {
+    errors.relationship = 'Selecciona el parentesco con el titular de la vivienda.';
+  }
+
+  const cedula = String(form.cedula ?? '').trim();
+  if (cedula) {
+    const cedulaError = validateCedulaValue(cedula);
+    if (cedulaError) {
+      errors.cedula = cedulaError;
+    }
+  }
+
+  const phone = String(form.phone ?? '').trim();
+  if (phone) {
+    const phoneError = validatePhoneValue(phone);
+    if (phoneError) {
+      errors.phone = phoneError;
+    }
+  }
+
+  const email = String(form.email ?? '').trim();
+  if (email) {
+    const emailError = validateEmailValue(email, { required: false });
+    if (emailError) {
+      errors.email = emailError;
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Valida visualmente un código o enlace de invitación comunitaria (ACC 27).
+ * Estados: válido, pendiente, vencido o inválido.
+ */
+export function validateCommunityInvitation(code) {
+  const normalized = String(code ?? '').trim().toUpperCase();
+
+  if (!normalized) {
+    return {
+      valid: false,
+      status: 'empty',
+      message: 'Ingresa el código o enlace de invitación comunitaria.',
+    };
+  }
+
+  const found = MOCK_COMMUNITY_INVITATIONS.find((item) => item.code === normalized);
+
+  if (!found) {
+    return {
+      valid: false,
+      status: 'invalid',
+      message: 'El código de invitación no es válido o no corresponde a una invitación activa.',
+    };
+  }
+
+  if (found.status === 'expired') {
+    return {
+      valid: false,
+      status: 'expired',
+      message: 'Esta invitación ya expiró. Solicita una nueva a la directiva del barrio.',
+      invitation: found,
+    };
+  }
+
+  if (found.status === 'invalid') {
+    return {
+      valid: false,
+      status: 'invalid',
+      message: 'El código de invitación no se reconoce en el sistema comunitario.',
+      invitation: found,
+    };
+  }
+
+  if (found.status === 'pending') {
+    return {
+      valid: true,
+      status: 'pending',
+      message: 'La invitación está pendiente de confirmación por la directiva.',
+      invitation: found,
+    };
+  }
+
+  return {
+    valid: true,
+    status: 'valid',
+    message: 'Código de invitación válido.',
+    invitation: found,
+  };
+}
+

@@ -12,6 +12,8 @@ import {
   User,
   UserPlus,
   Edit3,
+  UsersRound,
+  Link2,
 } from 'lucide-react';
 import ModuleOverview from '../../shared/components/ModuleOverview.jsx';
 import { Card } from '../../shared/components/Card.jsx';
@@ -27,6 +29,8 @@ import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import EditProfilePage from './pages/EditProfilePage.jsx';
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
+import FamilyPage from './pages/FamilyPage.jsx';
+import InvitationPage from './pages/InvitationPage.jsx';
 import AccountStatus from './components/AccountStatus.jsx';
 import {
   ACCOUNT_STATUS,
@@ -56,6 +60,8 @@ const PREVIEW_VIEWS = [
   'perfil',
   'editar-perfil',
   'cambiar-contrasena',
+  'familia',
+  'invitacion',
 ];
 
 export default function Module() {
@@ -181,6 +187,20 @@ export default function Module() {
               14 · Clave
             </Link>
             <Link
+              to="/dev/acc?vista=familia"
+              className="acc-module-tab"
+              aria-current={activeView === 'familia' ? 'page' : undefined}
+            >
+              26 · Familia
+            </Link>
+            <Link
+              to="/dev/acc?vista=invitacion"
+              className="acc-module-tab"
+              aria-current={activeView === 'invitacion' ? 'page' : undefined}
+            >
+              27 · Invitación
+            </Link>
+            <Link
               to={`/dev/acc?vista=estados&estado=${activeStatus}`}
               className="acc-module-tab"
               aria-current={activeView === 'estados' ? 'page' : undefined}
@@ -274,6 +294,10 @@ export default function Module() {
           />
         )}
 
+        {activeView === 'familia' && <FamilyPage initialModalOpen={params.get('modal') === 'agregar'} />}
+
+        {activeView === 'invitacion' && <InvitationPage />}
+
         {activeView === 'estados' && (
           <section aria-labelledby="acc-states-title">
             <header
@@ -326,10 +350,10 @@ export default function Module() {
       <ModuleOverview module={accModule} />
 
       <Card className="acc-catalog-section">
-        <h2>Pantallas implementadas · Entregas 1, 2, 3 y 4</h2>
+        <h2>Pantallas implementadas · Entregas 1, 2, 3, 4 y 5</h2>
         <p className="text-muted">
           Previsualización visual con datos ficticios de la rama{' '}
-          <code>feature/web-acc-profile</code>.
+          <code>feature/web-acc-family</code>.
         </p>
 
         <div className="acc-catalog-grid">
@@ -489,6 +513,26 @@ export default function Module() {
             >
               <KeyRound size={18} aria-hidden="true" />
               Abrir Cambiar clave
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 26 · Unidad familiar</h3>
+            <p>Listado y resumen del hogar, con alta visual de familiares en estado local.</p>
+            <Link to="/dev/acc?vista=familia" className={buttonStyles('primary', 'acc-catalog-action w-full')}>
+              <UsersRound size={18} aria-hidden="true" />
+              Abrir Unidad familiar
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 27 · Invitación comunitaria</h3>
+            <p>Validación visual de código o enlace de invitación con estados ficticios.</p>
+            <Link to="/dev/acc?vista=invitacion" className={buttonStyles('primary', 'acc-catalog-action w-full')}>
+              <Link2 size={18} aria-hidden="true" />
+              Abrir Invitación comunitaria
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </article>

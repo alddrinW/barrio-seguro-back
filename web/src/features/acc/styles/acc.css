@@ -605,6 +605,252 @@
   color: var(--color-primary);
 }
 
+/* ACC 26 · Unidad familiar y ACC 27 · Invitación comunitaria */
+
+.acc-family-shell,
+.acc-invitation-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.acc-family-layout,
+.acc-invitation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 20px;
+  align-items: start;
+}
+
+.acc-family-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.acc-family-section-heading h2,
+.acc-family-summary h2,
+.acc-invitation-examples h2 {
+  margin-bottom: 4px;
+}
+
+.acc-family-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.acc-family-member-card {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+}
+
+.acc-family-member-card__header,
+.acc-family-member-card__footer,
+.acc-modal-dialog__header,
+.acc-modal-dialog__actions,
+.acc-invitation-result__header,
+.acc-invitation-example,
+.acc-invitation-example__actions,
+.acc-family-summary__address {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.acc-family-member-card__header h3,
+.acc-family-member-card__header p {
+  margin: 0;
+}
+
+.acc-family-member-card__header p {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.acc-family-member-card__avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  flex-shrink: 0;
+}
+
+.acc-family-member-card__footer {
+  justify-content: space-between;
+}
+
+.acc-family-member-card__footer .inline-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.acc-family-member-card__action {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+.acc-family-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.acc-family-summary > .acc-status-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.acc-family-summary dl,
+.acc-invitation-result__details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.acc-family-summary dl div,
+.acc-invitation-result__details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.acc-family-summary dt,
+.acc-invitation-result__details dt {
+  color: var(--color-muted);
+}
+
+.acc-family-summary dd,
+.acc-invitation-result__details dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.acc-family-summary__address {
+  align-items: flex-start;
+  padding-top: 2px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.acc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(21 36 64 / 0.55);
+}
+
+.acc-modal-dialog {
+  width: min(100%, 620px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-dialog);
+}
+
+.acc-modal-dialog__header {
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.acc-modal-dialog__header h2 {
+  margin: 4px 0 0;
+}
+
+.acc-modal-close,
+.acc-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.acc-modal-close:hover,
+.acc-icon-button:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.acc-modal-dialog__actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.acc-invitation-result {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-canvas);
+}
+
+.acc-invitation-result--valid { border-color: #b7dec7; background: var(--color-success-soft); }
+.acc-invitation-result--pending { border-color: var(--color-warning-border); background: var(--color-warning-soft); }
+.acc-invitation-result--expired,
+.acc-invitation-result--invalid { border-color: #ebc2bf; background: var(--color-danger-soft); }
+
+.acc-invitation-result__header {
+  align-items: flex-start;
+}
+
+.acc-invitation-result__header h2 {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.acc-invitation-examples {
+  display: grid;
+  gap: 14px;
+}
+
+.acc-invitation-example-list {
+  display: grid;
+  gap: 10px;
+}
+
+.acc-invitation-example {
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-canvas);
+}
+
+.acc-invitation-example > div:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.acc-invitation-example code {
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+}
+
+.acc-invitation-example__actions { flex-shrink: 0; }
+
+.acc-demo-note svg { vertical-align: -2px; margin-right: 4px; }
+
 /* Foco visible consistente */
 
 .acc-module-back:focus-visible,
@@ -648,6 +894,25 @@
 
   .acc-status-header {
     flex-direction: column;
+  }
+
+  .acc-family-layout,
+  .acc-invitation-layout,
+  .acc-family-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acc-family-section-heading,
+  .acc-family-member-card__footer,
+  .acc-invitation-example {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .acc-family-section-heading > button,
+  .acc-modal-dialog__actions > *,
+  .acc-invitation-example__actions > button:not(.acc-icon-button) {
+    width: 100%;
   }
 }
 
