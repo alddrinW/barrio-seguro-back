@@ -841,3 +841,140 @@ export function submitMockPasswordReset({
       'Tu contraseña se actualizó en modo demostración. Inicia sesión con tu nueva clave.',
   };
 }
+
+
+/**
+ * Valida la edición de perfil (13 · Editar perfil).
+ * Nombre (mínimo 2 caracteres), teléfono ecuatoriano válido, correo opcional pero válido, y cédula opcionalmente verificada.
+ */
+export function validateEditProfileFields(form) {
+  const errors = {};
+
+  const fullName = String(form.fullName ?? '').trim();
+  if (!fullName || fullName.length < 2) {
+    errors.fullName = 'Ingresa tu nombre completo (mínimo 2 caracteres).';
+  }
+
+  const phone = String(form.phone ?? '').trim();
+  if (phone) {
+    const phoneError = validatePhoneValue(phone);
+    if (phoneError) {
+      errors.phone = phoneError;
+    }
+  }
+
+  const email = String(form.email ?? '').trim();
+  if (email) {
+    const emailError = validateEmailValue(email, { required: false });
+    if (emailError) {
+      errors.email = emailError;
+    }
+  }
+
+  const sector = String(form.sector ?? '').trim();
+  if (!sector || sector.length < 3) {
+    errors.sector = 'Ingresa tu sector o dirección (mínimo 3 caracteres).';
+  }
+
+  return errors;
+}
+
+/**
+ * Valida el cambio de contraseña (14 · Cambiar contraseña):
+ * Contraseña actual obligatoria, nueva contraseña segura (8-128 caracteres, mayúscula y número),
+ * coincidencia en confirmación y validación de que la nueva clave sea distinta a la actual.
+ */
+export function validateChangePasswordFields({
+  currentPassword,
+  newPassword,
+  confirmPassword,
+}) {
+  const errors = {};
+
+  if (!String(currentPassword ?? '')) {
+    errors.currentPassword = 'Ingresa tu contraseña actual.';
+  }
+
+  const passwordError = validateStrongPassword(newPassword);
+  if (passwordError) {
+    errors.newPassword = passwordError;
+  } else if (currentPassword && newPassword === currentPassword) {
+    errors.newPassword = 'La nueva contraseña debe ser distinta a la contraseña actual.';
+  }
+
+  if (!String(confirmPassword ?? '')) {
+    errors.confirmPassword = 'Confirma tu nueva contraseña.';
+  } else if (newPassword !== confirmPassword) {
+    errors.confirmPassword = 'Las contraseñas no coinciden.';
+  }
+
+  return errors;
+}
+
+/**
+ * Simula la actualización del perfil de un usuario ficticio.
+ */
+export function submitMockProfileUpdate(user, form) {
+  const errors = validateEditProfileFields(form);
+  if (Object.keys(errors).length > 0) {
+    return {
+      ok: false,
+      errors,
+      message: 'Revisa los campos marcados antes de guardar los cambios.',
+    };
+  }
+
+  const updatedUser = {
+    ...user,
+    fullName: String(form.fullName ?? user.fullName).trim(),
+    phone: String(form.phone ?? user.phone ?? '').trim(),
+    email: String(form.email ?? user.email ?? '').trim(),
+    sector: String(form.sector ?? user.sector).trim(),
+    updatedAt: '21 dic. 2026',
+  };
+
+  return {
+    ok: true,
+    user: updatedUser,
+    message: 'Tus datos de perfil se actualizaron correctamente (simulación local).',
+  };
+}
+
+/**
+ * Simula el cambio de contraseña desde la sección de perfil (14 · Cambiar contraseña).
+ */
+export function submitMockPasswordChange({
+  user,
+  currentPassword,
+  newPassword,
+  confirmPassword,
+}) {
+  const errors = validateChangePasswordFields({
+    currentPassword,
+    newPassword,
+    confirmPassword,
+  });
+
+  if (Object.keys(errors).length > 0) {
+    return {
+      ok: false,
+      errors,
+      message: 'Revisa la información ingresada para cambiar tu contraseña.',
+    };
+  }
+
+  const expectedPassword = user?.password || DEMO_PASSWORD_NOTE;
+  if (currentPassword !== expectedPassword) {
+    return {
+      ok: false,
+      errors: { currentPassword: 'La contraseña actual no es correcta.' },
+      message: 'La contraseña actual no coincide con tus credenciales de prueba.',
+    };
+  }
+
+  return {
+    ok: true,
+    message: 'Tu contraseña se actualizó con éxito. Usa tu nueva clave en tu próximo inicio de sesión.',
+  };
+}
+

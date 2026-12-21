@@ -9,7 +9,9 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  User,
   UserPlus,
+  Edit3,
 } from 'lucide-react';
 import ModuleOverview from '../../shared/components/ModuleOverview.jsx';
 import { Card } from '../../shared/components/Card.jsx';
@@ -22,6 +24,9 @@ import ResidentValidationPage from './pages/ResidentValidationPage.jsx';
 import CollaboratorRegisterPage from './pages/CollaboratorRegisterPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import EditProfilePage from './pages/EditProfilePage.jsx';
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
 import AccountStatus from './components/AccountStatus.jsx';
 import {
   ACCOUNT_STATUS,
@@ -48,12 +53,17 @@ const PREVIEW_VIEWS = [
   'recuperar',
   'nueva-contrasena',
   'estados',
+  'perfil',
+  'editar-perfil',
+  'cambiar-contrasena',
 ];
 
 export default function Module() {
   const [params, setParams] = useSearchParams();
   const [validatedInvite, setValidatedInvite] = useState(null);
   const [recoveryCode, setRecoveryCode] = useState(DEMO_RECOVERY_TOKEN);
+  const [demoUser, setDemoUser] = useState(MOCK_ACC_USERS[0]);
+
   const activeView = params.get('vista');
   const activeStatus = params.get('estado') || ACCOUNT_STATUS.PENDIENTE;
 
@@ -148,6 +158,29 @@ export default function Module() {
               10 · Nueva clave
             </Link>
             <Link
+              to="/dev/acc?vista=perfil"
+              className="acc-module-tab"
+              aria-current={activeView === 'perfil' ? 'page' : undefined}
+            >
+              12 · Perfil
+            </Link>
+            <Link
+              to="/dev/acc?vista=editar-perfil"
+              className="acc-module-tab"
+              aria-current={activeView === 'editar-perfil' ? 'page' : undefined}
+            >
+              13 · Editar
+            </Link>
+            <Link
+              to="/dev/acc?vista=cambiar-contrasena"
+              className="acc-module-tab"
+              aria-current={
+                activeView === 'cambiar-contrasena' ? 'page' : undefined
+              }
+            >
+              14 · Clave
+            </Link>
+            <Link
               to={`/dev/acc?vista=estados&estado=${activeStatus}`}
               className="acc-module-tab"
               aria-current={activeView === 'estados' ? 'page' : undefined}
@@ -217,6 +250,30 @@ export default function Module() {
           />
         )}
 
+        {activeView === 'perfil' && (
+          <ProfilePage
+            currentUser={demoUser}
+            onGoEdit={() => openView('editar-perfil')}
+            onGoPassword={() => openView('cambiar-contrasena')}
+            onGoLogin={() => openView('iniciar-sesion')}
+            onSelectUser={setDemoUser}
+          />
+        )}
+
+        {activeView === 'editar-perfil' && (
+          <EditProfilePage
+            currentUser={demoUser}
+            onGoProfile={() => openView('perfil')}
+          />
+        )}
+
+        {activeView === 'cambiar-contrasena' && (
+          <ChangePasswordPage
+            currentUser={demoUser}
+            onGoProfile={() => openView('perfil')}
+          />
+        )}
+
         {activeView === 'estados' && (
           <section aria-labelledby="acc-states-title">
             <header
@@ -269,10 +326,10 @@ export default function Module() {
       <ModuleOverview module={accModule} />
 
       <Card className="acc-catalog-section">
-        <h2>Pantallas implementadas · Entregas 1, 2 y 3</h2>
+        <h2>Pantallas implementadas · Entregas 1, 2, 3 y 4</h2>
         <p className="text-muted">
           Previsualización visual con datos ficticios de la rama{' '}
-          <code>feature/web-acc-recovery</code>.
+          <code>feature/web-acc-profile</code>.
         </p>
 
         <div className="acc-catalog-grid">
@@ -384,6 +441,54 @@ export default function Module() {
             >
               <KeyRound size={18} aria-hidden="true" />
               Abrir Nueva contraseña
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 12 · Perfil y cuenta</h3>
+            <p>
+              Visualización de datos personales, sector asignado y acceso a
+              gestión de perfil y seguridad.
+            </p>
+            <Link
+              to="/dev/acc?vista=perfil"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
+            >
+              <User size={18} aria-hidden="true" />
+              Abrir Mi perfil
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 13 · Editar perfil</h3>
+            <p>
+              Actualización de datos de contacto y referencia domiciliaria con
+              validaciones de fase visual.
+            </p>
+            <Link
+              to="/dev/acc?vista=editar-perfil"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
+            >
+              <Edit3 size={18} aria-hidden="true" />
+              Abrir Editar perfil
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 14 · Cambiar contraseña</h3>
+            <p>
+              Gestión de seguridad desde el perfil con validación de clave
+              actual y nueva regla fuerte.
+            </p>
+            <Link
+              to="/dev/acc?vista=cambiar-contrasena"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
+            >
+              <KeyRound size={18} aria-hidden="true" />
+              Abrir Cambiar clave
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </article>

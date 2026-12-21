@@ -100,9 +100,9 @@ Implementar visualmente el flujo de recuperación de contraseña del módulo **A
 
 Capturas reales obtenidas en Chrome headless (1280px) sin datos sensibles:
 
-- `![ACC 08 · Recuperar contraseña](evidencias/08-recuperar-contrasena.webp)`
-- `![ACC 10 · Nueva contraseña](evidencias/10-nueva-contrasena.webp)`
-- `![ACC EST_02 · Enlace expirado](evidencias/est-02-enlace-expirado.webp)`
+- ![ACC 08 · Recuperar contraseña](evidencias/08-recuperar-contrasena.webp)
+- ![ACC 10 · Nueva contraseña](evidencias/10-nueva-contrasena.webp)
+- ![ACC EST_02 · Enlace expirado](evidencias/est-02-enlace-expirado.webp)
 
 ## 11. Instrucciones para visualizar
 
