@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Briefcase,
+  KeyRound,
   LogIn,
   ShieldAlert,
   ShieldCheck,
@@ -19,8 +20,14 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import ResidentValidationPage from './pages/ResidentValidationPage.jsx';
 import CollaboratorRegisterPage from './pages/CollaboratorRegisterPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import AccountStatus from './components/AccountStatus.jsx';
-import { ACCOUNT_STATUS, MOCK_ACC_USERS } from './data/mockAcc.js';
+import {
+  ACCOUNT_STATUS,
+  DEMO_RECOVERY_TOKEN,
+  MOCK_ACC_USERS,
+} from './data/mockAcc.js';
 import './styles/acc.css';
 
 const accModule = modules.find((item) => item.code === 'ACC');
@@ -38,12 +45,15 @@ const PREVIEW_VIEWS = [
   'registro',
   'validar-morador',
   'colaborador',
+  'recuperar',
+  'nueva-contrasena',
   'estados',
 ];
 
 export default function Module() {
   const [params, setParams] = useSearchParams();
   const [validatedInvite, setValidatedInvite] = useState(null);
+  const [recoveryCode, setRecoveryCode] = useState(DEMO_RECOVERY_TOKEN);
   const activeView = params.get('vista');
   const activeStatus = params.get('estado') || ACCOUNT_STATUS.PENDIENTE;
 
@@ -58,6 +68,11 @@ export default function Module() {
   function handleContinueWithInvitation(invitation) {
     setValidatedInvite(invitation);
     openView('registro');
+  }
+
+  function handleContinueToReset(code = DEMO_RECOVERY_TOKEN) {
+    setRecoveryCode(code);
+    openView('nueva-contrasena');
   }
 
   if (PREVIEW_VIEWS.includes(activeView)) {
@@ -117,6 +132,22 @@ export default function Module() {
               32 · Colaborador
             </Link>
             <Link
+              to="/dev/acc?vista=recuperar"
+              className="acc-module-tab"
+              aria-current={activeView === 'recuperar' ? 'page' : undefined}
+            >
+              08 · Recuperar
+            </Link>
+            <Link
+              to="/dev/acc?vista=nueva-contrasena"
+              className="acc-module-tab"
+              aria-current={
+                activeView === 'nueva-contrasena' ? 'page' : undefined
+              }
+            >
+              10 · Nueva clave
+            </Link>
+            <Link
               to={`/dev/acc?vista=estados&estado=${activeStatus}`}
               className="acc-module-tab"
               aria-current={activeView === 'estados' ? 'page' : undefined}
@@ -138,6 +169,7 @@ export default function Module() {
           <LoginPage
             onGoWelcome={() => openView('bienvenida')}
             onGoRegister={() => openView('registro')}
+            onGoRecover={() => openView('recuperar')}
           />
         )}
 
@@ -166,6 +198,22 @@ export default function Module() {
             onGoRegister={() => openView('registro')}
             onGoLogin={() => openView('iniciar-sesion')}
             onGoWelcome={() => openView('bienvenida')}
+          />
+        )}
+
+        {activeView === 'recuperar' && (
+          <ForgotPasswordPage
+            onGoLogin={() => openView('iniciar-sesion')}
+            onGoReset={handleContinueToReset}
+          />
+        )}
+
+        {activeView === 'nueva-contrasena' && (
+          <ResetPasswordPage
+            key={recoveryCode}
+            initialCode={recoveryCode}
+            onGoLogin={() => openView('iniciar-sesion')}
+            onGoForgot={() => openView('recuperar')}
           />
         )}
 
@@ -221,10 +269,10 @@ export default function Module() {
       <ModuleOverview module={accModule} />
 
       <Card className="acc-catalog-section">
-        <h2>Pantallas implementadas · Entregas 1 y 2</h2>
+        <h2>Pantallas implementadas · Entregas 1, 2 y 3</h2>
         <p className="text-muted">
           Previsualización visual con datos ficticios de la rama{' '}
-          <code>feature/web-acc-register</code>.
+          <code>feature/web-acc-recovery</code>.
         </p>
 
         <div className="acc-catalog-grid">
@@ -304,6 +352,38 @@ export default function Module() {
             >
               <Briefcase size={18} aria-hidden="true" />
               Abrir Colaborador externo
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 08 · Recuperar contraseña</h3>
+            <p>
+              Solicitud de recuperación por correo o cédula estricta con código
+              simulado y transición a nueva clave.
+            </p>
+            <Link
+              to="/dev/acc?vista=recuperar"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
+            >
+              <KeyRound size={18} aria-hidden="true" />
+              Abrir Recuperar contraseña
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+
+          <article className="acc-catalog-item">
+            <h3>ACC 10 · Nueva contraseña</h3>
+            <p>
+              Definición de nueva clave segura (regla F2), confirmación y estado
+              de enlace expirado EST_02.
+            </p>
+            <Link
+              to="/dev/acc?vista=nueva-contrasena"
+              className={buttonStyles('primary', 'acc-catalog-action w-full')}
+            >
+              <KeyRound size={18} aria-hidden="true" />
+              Abrir Nueva contraseña
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </article>

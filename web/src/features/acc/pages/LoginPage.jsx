@@ -46,6 +46,7 @@ const STATUS_BADGE_MAP = {
 export default function LoginPage({
   welcomePath = '/dev/acc?vista=bienvenida',
   registerPath = '/dev/acc?vista=registro',
+  recoveryPath = '/dev/acc?vista=recuperar',
   onGoWelcome,
   onGoRegister,
   onGoRecover,
@@ -149,14 +150,6 @@ export default function LoginPage({
     setAuthError('');
     setErrors({});
     setInfoNotice('');
-  }
-
-  function handlePendingNavigation(callback, fallbackMessage) {
-    if (callback) {
-      callback();
-      return;
-    }
-    setInfoNotice(fallbackMessage);
   }
 
   if (blockedUser) {
@@ -308,19 +301,21 @@ export default function LoginPage({
         </form>
 
         <nav className="acc-form-links" aria-label="Opciones de acceso">
-          <button
-            type="button"
-            className="acc-text-link"
-            onClick={() =>
-              handlePendingNavigation(
-                onGoRecover,
-                'La vista 08 · Recuperar contraseña se implementará en la siguiente entrega de ACC.'
-              )
-            }
-          >
-            <KeyRound size={17} aria-hidden="true" />
-            ¿Olvidaste tu contraseña?
-          </button>
+          {onGoRecover ? (
+            <button
+              type="button"
+              className="acc-text-link"
+              onClick={onGoRecover}
+            >
+              <KeyRound size={17} aria-hidden="true" />
+              ¿Olvidaste tu contraseña?
+            </button>
+          ) : (
+            <Link to={recoveryPath} className="acc-text-link">
+              <KeyRound size={17} aria-hidden="true" />
+              ¿Olvidaste tu contraseña?
+            </Link>
+          )}
 
           {onGoRegister ? (
             <button

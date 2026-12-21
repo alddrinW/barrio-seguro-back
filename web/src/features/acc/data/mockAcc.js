@@ -670,3 +670,174 @@ export function validateCollaboratorRegisterFields(form) {
 
   return errors;
 }
+
+export const DEMO_RECOVERY_TOKEN = 'REC-JIP-2026';
+export const DEMO_EXPIRED_RECOVERY_TOKEN = 'REC-EXPIRADO-01';
+
+export const RECOVERY_LINK_STATES = {
+  VALID: 'valid',
+  EXPIRED: 'expired',
+  INVALID: 'invalid',
+};
+
+/**
+ * Valida la solicitud de recuperación (08 · Recuperar contraseña) usando
+ * correo o cédula estricta de 10 dígitos sin letras ni recorte silencioso.
+ */
+export function validateRecoveryRequest({ accessMethod, identifier }) {
+  const errors = {};
+
+  if (accessMethod === ACCESS_METHODS.CEDULA) {
+    const cedulaError = validateCedulaValue(identifier);
+    if (cedulaError) {
+      errors.identifier = cedulaError;
+    }
+  } else {
+    const emailError = validateEmailValue(identifier);
+    if (emailError) {
+      errors.identifier = emailError;
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Simula el envío de recuperación contra los perfiles ficticios de ACC.
+ */
+export function submitMockRecoveryRequest({ accessMethod, identifier }) {
+  const errors = validateRecoveryRequest({ accessMethod, identifier });
+  if (Object.keys(errors).length > 0) {
+    return {
+      ok: false,
+      reason: 'validation',
+      errors,
+      message: 'Revisa el dato ingresado antes de solicitar la recuperación.',
+    };
+  }
+
+  const normalized = normalizeIdentifier(accessMethod, identifier);
+  const user = MOCK_ACC_USERS.find((item) => {
+    const target =
+      accessMethod === ACCESS_METHODS.CEDULA
+        ? normalizeIdentifier(ACCESS_METHODS.CEDULA, item.cedula)
+        : normalizeIdentifier(ACCESS_METHODS.EMAIL, item.email);
+    return target === normalized;
+  });
+
+  if (!user) {
+    return {
+      ok: false,
+      reason: 'not_found',
+      message:
+        accessMethod === ACCESS_METHODS.CEDULA
+          ? 'La cédula ingresada no coincide con ninguna cuenta ficticia de demostración.'
+          : 'El correo ingresado no coincide con ninguna cuenta ficticia de demostración.',
+    };
+  }
+
+  return {
+    ok: true,
+    user: {
+      id: user.id,
+      fullName: user.fullName,
+      sector: user.sector,
+      maskedTarget:
+        accessMethod === ACCESS_METHODS.CEDULA
+          ? maskCedula(user.cedula)
+          : user.email,
+    },
+    simulatedCode: DEMO_RECOVERY_TOKEN,
+    expiresInMinutes: 15,
+  };
+}
+
+/**
+ * Valida visualmente el formulario 10 · Nueva contraseña (regla F2 y coincidencia).
+ */
+export function validateResetPasswordFields({
+  recoveryCode,
+  password,
+  confirmPassword,
+  requireCode = true,
+}) {
+  const errors = {};
+
+  if (requireCode && !String(recoveryCode ?? '').trim()) {
+    errors.recoveryCode = 'Ingresa el código o enlace de recuperación.';
+  }
+
+  const passwordError = validateStrongPassword(password);
+  if (passwordError) {
+    errors.password = passwordError;
+  }
+
+  if (!confirmPassword) {
+    errors.confirmPassword = 'Confirma tu nueva contraseña.';
+  } else if (password !== confirmPassword) {
+    errors.confirmPassword = 'Las contraseñas no coinciden.';
+  }
+
+  return errors;
+}
+
+/**
+ * Simula el restablecimiento de contraseña y el estado EST_02 (enlace expirado/inválido).
+ */
+export function submitMockPasswordReset({
+  recoveryCode,
+  password,
+  confirmPassword,
+  linkState = RECOVERY_LINK_STATES.VALID,
+  requireCode = true,
+}) {
+  const normalizedCode = String(recoveryCode ?? '').trim().toUpperCase();
+
+  if (
+    linkState === RECOVERY_LINK_STATES.EXPIRED ||
+    normalizedCode === DEMO_EXPIRED_RECOVERY_TOKEN
+  ) {
+    return {
+      ok: false,
+      reason: 'expired',
+      statusCode: 'EST_02',
+      message:
+        'El enlace o código de recuperación ha expirado. Solicita uno nuevo para restablecer tu clave.',
+    };
+  }
+
+  const errors = validateResetPasswordFields({
+    recoveryCode,
+    password,
+    confirmPassword,
+    requireCode,
+  });
+
+  if (Object.keys(errors).length > 0) {
+    return {
+      ok: false,
+      reason: 'validation',
+      errors,
+      message: 'Revisa los campos marcados antes de guardar tu nueva contraseña.',
+    };
+  }
+
+  if (
+    linkState === RECOVERY_LINK_STATES.INVALID ||
+    (requireCode && normalizedCode !== DEMO_RECOVERY_TOKEN)
+  ) {
+    return {
+      ok: false,
+      reason: 'invalid_token',
+      statusCode: 'EST_02',
+      message:
+        'El código de recuperación no es válido o ya fue utilizado. Solicita uno nuevo.',
+    };
+  }
+
+  return {
+    ok: true,
+    message:
+      'Tu contraseña se actualizó en modo demostración. Inicia sesión con tu nueva clave.',
+  };
+}
