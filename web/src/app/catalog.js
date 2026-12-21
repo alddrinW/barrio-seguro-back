@@ -10,98 +10,112 @@ export const modules = [
         "title": "Bienvenida",
         "id": "01-bienvenida",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 01 · Bienvenida V2.png"
+        "source": "BS · WEB · ACC · 01 · Bienvenida V2.png",
+        "branch": "acc-login"
       },
       {
         "code": "02",
         "title": "Iniciar sesión",
         "id": "02-iniciar-sesion",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 02 · Iniciar sesión V2.png"
+        "source": "BS · WEB · ACC · 02 · Iniciar sesión V2.png",
+        "branch": "acc-login"
       },
       {
         "code": "04",
         "title": "Crear cuenta",
         "id": "04-crear-cuenta",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 04 · Crear cuenta V2.png"
+        "source": "BS · WEB · ACC · 04 · Crear cuenta V2.png",
+        "branch": "acc-register"
       },
       {
         "code": "05",
         "title": "Validar morador",
         "id": "05-validar-morador",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 05 · Validar morador V2.png"
+        "source": "BS · WEB · ACC · 05 · Validar morador V2.png",
+        "branch": "acc-register"
       },
       {
         "code": "08",
         "title": "Recuperar contraseña",
         "id": "08-recuperar-contrasena",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 08 · Recuperar contraseña V2.png"
+        "source": "BS · WEB · ACC · 08 · Recuperar contraseña V2.png",
+        "branch": "acc-recovery"
       },
       {
         "code": "10",
         "title": "Nueva contraseña",
         "id": "10-nueva-contrasena",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 10 · Nueva contraseña V2.png"
+        "source": "BS · WEB · ACC · 10 · Nueva contraseña V2.png",
+        "branch": "acc-recovery"
       },
       {
         "code": "12",
         "title": "Mi perfil",
         "id": "12-mi-perfil",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 12 · Mi perfil V2.png"
+        "source": "BS · WEB · ACC · 12 · Mi perfil V2.png",
+        "branch": "acc-profile"
       },
       {
         "code": "13",
         "title": "Editar perfil",
         "id": "13-editar-perfil",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 13 · Editar perfil V2.png"
+        "source": "BS · WEB · ACC · 13 · Editar perfil V2.png",
+        "branch": "acc-profile"
       },
       {
         "code": "14",
         "title": "Cambiar contraseña",
         "id": "14-cambiar-contrasena",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 14 · Cambiar contraseña V2.png"
+        "source": "BS · WEB · ACC · 14 · Cambiar contraseña V2.png",
+        "branch": "acc-profile"
       },
       {
         "code": "26",
         "title": "Mi familia",
         "id": "26-mi-familia",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 26 · Mi familia V2.png"
+        "source": "BS · WEB · ACC · 26 · Mi familia V2.png",
+        "branch": "acc-family"
       },
       {
         "code": "27",
         "title": "Invitación comunitaria",
         "id": "27-invitacion-comunitaria",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 27 · Invitación comunitaria V2.png"
+        "source": "BS · WEB · ACC · 27 · Invitación comunitaria V2.png",
+        "branch": "acc-family"
       },
       {
         "code": "31",
         "title": "Acceso restringido",
         "id": "31-acceso-restringido",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 31 · Acceso restringido V2.png"
+        "source": "BS · WEB · ACC · 31 · Acceso restringido V2.png",
+        "branch": "acc-presidency"
       },
       {
         "code": "32",
         "title": "Registro de colaborador externo",
         "id": "32-registro-de-colaborador-externo",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 32 · Registro de colaborador externo V2.png"
+        "source": "BS · WEB · ACC · 32 · Registro de colaborador externo V2.png",
+        "branch": "acc-register"
       },
       {
         "code": "33",
         "title": "Traspaso de presidencia",
         "id": "33-traspaso-de-presidencia",
         "kind": "vista",
-        "source": "BS · WEB · ACC · 33 · Traspaso de presidencia V2.png"
+        "source": "BS · WEB · ACC · 33 · Traspaso de presidencia V2.png",
+        "branch": "acc-presidency"
       }
     ]
   },
