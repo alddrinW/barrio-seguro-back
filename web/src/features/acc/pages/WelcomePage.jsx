@@ -4,6 +4,7 @@ import { LogIn, UserPlus, Info, ArrowRight } from 'lucide-react';
 import { Card } from '../../../shared/components/Card.jsx';
 import { Button } from '../../../shared/components/Button.jsx';
 import logo from '../../../assets/logo-barrio-seguro.webp';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
 import '../styles/acc.css';
 
 /**
@@ -40,11 +41,11 @@ export default function WelcomePage({
           />
           <div className="acc-brand-title">
             <strong>BARRIO SEGURO</strong>
-            <small className="muted">Jipiro · Loja</small>
+            <small className="text-muted">Jipiro · Loja</small>
           </div>
         </div>
 
-        <span className="eyebrow">ACC 01 · Bienvenida</span>
+        <span className="text-sm font-bold text-primary">ACC 01 · Bienvenida</span>
         <h1 id="acc-welcome-title">Tu barrio conectado y seguro</h1>
         <p className="acc-welcome-lead">
           Ingresa con tu cuenta de morador para consultar el mapa comunitario,
@@ -59,7 +60,7 @@ export default function WelcomePage({
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
           ) : (
-            <Link to={loginPath} className="button button--primary">
+            <Link to={loginPath} className={buttonStyles('primary')}>
               <LogIn size={20} aria-hidden="true" />
               Iniciar sesión
               <ArrowRight size={18} aria-hidden="true" />
@@ -86,7 +87,7 @@ export default function WelcomePage({
           </div>
         )}
 
-        <small className="muted">
+        <small className="text-muted">
           Entorno visual · Datos ficticios sin conexión a servidor
         </small>
       </Card>

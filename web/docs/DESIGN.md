@@ -116,13 +116,24 @@ Están en `src/shared/components/` y se estilan con utilidades de Tailwind. Usar
 | `buttonStyles(variant, className)` | Función en `buttonStyles.js` | Da el aspecto de botón a un `<Link>` o `<a>`: `<Link className={buttonStyles('primary')}>` |
 | `Card` | `className` | `<section>` con borde, fondo de superficie, `rounded-xl` y `p-6`. Cada tarjeta lleva un encabezado |
 | `Field` | `label`, `hint`, `error`, `required`, `id` + atributos de `<input>` | Etiqueta siempre visible (no solo `placeholder`). `error` marca `aria-invalid` (el borde pasa a peligro con `aria-invalid:border-danger`) y enlaza el mensaje con `aria-describedby`. Solo cubre `<input>` |
-| `Status` | `tone`: `neutral`, `success`, `warning`, `danger` | Etiqueta redondeada. **El color no basta:** el texto debe decir el estado |
-| `Loading` | `message` | `role="status"` |
-| `Empty` | `title`, hijos | Para listas sin resultados |
-| `ErrorMessage` | hijos | `role="alert"` |
+| `Status` | `tone`: `neutral`, `success`, `warning`, `danger`; `icon`, `className` | Etiqueta redondeada. **El color no basta:** el texto debe decir el estado |
+| `Loading` | `message` | `role="status"`, con indicador que se detiene con `motion-reduce` |
+| `Empty` | `title`, hijos, `action` | Para listas sin resultados |
+| `ErrorMessage` | hijos, `onRetry` | `role="alert"`; con `onRetry` muestra el botón Reintentar |
 | `SkipLink` | `href`, hijos (por defecto "Saltar al contenido") | Aparece al recibir el foco. Lo usan `DevLayout`, `ResidentLayout` y `AdminLayout` |
 | `Standalone` | hijos | Página independiente centrada y sin layout (inicio público, 404) |
 | `ModuleOverview` | `module` | Solo para el catálogo de desarrollo |
+| `IconButton` | `label` (obligatorio), `icon`, `variant`, `size` | Botón solo con ícono; `label` es su nombre accesible |
+| `Select`, `TextArea`, `Checkbox`, `RadioGroup`, `Switch`, `SearchField`, `PasswordField` | Como `Field`: `label`, `hint`, `error`, `required`, `id` | Mismo patrón de etiqueta, ayuda y error. `Switch` usa `role="switch"`; `Checkbox` admite `indeterminate` |
+| `Modal` | `open`, `onClose`, `title`, `description`, `size`, `footer`, `initialFocusRef`, `dismissible` | Sobre `<dialog>`: foco al título, Esc cierra, el foco vuelve a quien lo abrió |
+| `ConfirmDialog` | `open`, `onConfirm`, `onCancel`, `tone`, `loading`, `demo` | En `danger` el foco empieza en Cancelar. Explicar el efecto de la acción |
+| `ToastProvider`, `useToast` | `show({ tone, title, message, duration })` | Los errores no se cierran solos. Poner el proveedor una vez por pantalla o layout |
+| `DataTable`, `Pagination` | `columns`, `rows`, `state`, `sort`, `onSortChange`, `meta`, `onPageChange` | `meta` tiene la forma del backend (`total`, `page`, `limit`, `totalPages`). `useTableState` resuelve orden y página con datos ficticios |
+| `StatusBadge`, `UrgencyBadge` | `status` / `level` | Textos del catálogo `lib/statusCatalog.js`; siempre con ícono |
+| `KpiCard`, `PageHeader`, `Tabs` + `TabPanel`, `Timeline`, `FilterPanel` + `FilterChips` | Ver `/dev/ui-kit` | |
+| `Calendar`, `AccessSelector` | Ver `/dev/ui-kit` | `AccessSelector` es provisional |
+| `BarChart`, `LineChart` | `title`, `summary`, datos | SVG propio con tabla equivalente; sin librería |
+| `ScreenViewer` | `screens` | Visor de desarrollo de un módulo (`?pantalla=` y `?estado=`) |
 
 ### Cómo se escriben las clases
 
@@ -133,9 +144,9 @@ Están en `src/shared/components/` y se estilan con utilidades de Tailwind. Usar
 5. **Variantes de estado con las del propio Tailwind:** `hover:`, `focus-visible:`, `disabled:`, `aria-invalid:`, `motion-reduce:`.
 6. **Datos dinámicos:** lo que depende de un valor calculado (posición de un marcador, zoom) puede usar `style`. Hoy hay 2 usos, ambos en `IllustrativeMap.jsx`.
 
-### Componentes que faltan (necesarios para los otros módulos)
+### Componentes que aún faltan
 
-`select`, `textarea`, casilla y grupo de opciones con el mismo patrón de `Field`; selector de fecha y hora; subida de archivos con vista previa; tabla con orden y paginación (el backend pagina con `page` y `limit`); modal de confirmación genérico (solo existe el de emergencia); aviso o "toast"; pestañas; paginador. Crearlos en `shared/components/` con las mismas reglas de accesibilidad.
+Selector de fecha y hora (hoy solo existe `Calendar` de un día), subida de archivos con vista previa y selector de ubicación. Crearlos en `shared/components/` con las mismas reglas de accesibilidad. El catálogo de todo lo existente está en `/dev/ui-kit`.
 
 ## 4. Estados de una pantalla
 
