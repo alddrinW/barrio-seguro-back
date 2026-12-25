@@ -8,15 +8,15 @@ export default function EventList({
 }) {
     if (events.length === 0) {
         return (
-            <div className="mor-part-empty">
-                <p>{emptyMessage}</p>
+            <div className="grid justify-items-center gap-3 py-6 text-center text-muted">
+                <p className="m-0">{emptyMessage}</p>
                 {emptyAction}
             </div>
         );
     }
 
     return (
-        <ul className="mor-part-list">
+        <ul className="m-0 grid list-none gap-3 p-0">
             {events.map((event) => (
                 <li key={event.id}>
                     <EventCard

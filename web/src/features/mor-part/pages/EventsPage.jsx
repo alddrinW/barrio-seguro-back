@@ -3,7 +3,9 @@ import { Link, useSearchParams } from 'react-router';
 import { CalendarDays, List } from 'lucide-react';
 
 import { Button } from '../../../shared/components/Button.jsx';
+import { buttonStyles } from '../../../shared/components/buttonStyles.js';
 import { Card } from '../../../shared/components/Card.jsx';
+import { addMonths } from '../../../shared/lib/calendar.js';
 import { getResidentPath } from '../../../app/navigation/residentNavigation.js';
 
 import EventCalendar from '../components/EventCalendar.jsx';
@@ -18,8 +20,7 @@ import {
     mockEvents,
     sortEvents,
 } from '../data/mockEvents.js';
-
-import '../styles/mor-part.css';
+import { listColumns, note, page, segmentButton } from '../ui.js';
 
 export default function EventsPage() {
     const [params] = useSearchParams();
@@ -35,8 +36,8 @@ export default function EventsPage() {
 
     function shiftMonth(delta) {
         setCursor(({ year, month }) => {
-            const next = new Date(year, month + delta, 1);
-            return { year: next.getFullYear(), month: next.getMonth() };
+            const next = addMonths(year, month, delta);
+            return { year: next.year, month: next.monthIndex };
         });
     }
 
@@ -56,12 +57,15 @@ export default function EventsPage() {
     // Detalle de un evento que no existe.
     if (eventId && !event) {
         return (
-            <section className="mor-part-page">
-                <h1>Detalle del evento</h1>
+            <section className={page}>
+                <h1 className="m-0">Detalle del evento</h1>
 
                 <Card>
                     <p>No encontramos este evento.</p>
-                    <Link to={getResidentPath('eventos')} className="button button--primary">
+                    <Link
+                        to={getResidentPath('eventos')}
+                        className={buttonStyles('primary')}
+                    >
                         Volver a eventos
                     </Link>
                 </Card>
@@ -113,14 +117,21 @@ export default function EventsPage() {
         ) : null;
 
     return (
-        <section className="mor-part-page" aria-labelledby="mor-part-events-heading">
-            <h1 id="mor-part-events-heading">Eventos comunitarios</h1>
+        <section className={page} aria-labelledby="mor-part-events-heading">
+            <h1 id="mor-part-events-heading" className="m-0">
+                Eventos comunitarios
+            </h1>
 
-            <div className="mor-part-toolbar">
-                <div className="mor-part-segment" role="group" aria-label="Filtrar eventos">
+            <div className="flex flex-wrap justify-between gap-3">
+                <div
+                    className="inline-flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Filtrar eventos"
+                >
                     <button
                         type="button"
                         aria-pressed={scope === 'todos'}
+                        className={segmentButton(scope === 'todos')}
                         onClick={() => setScope('todos')}
                     >
                         Todos los eventos
@@ -129,6 +140,7 @@ export default function EventsPage() {
                     <button
                         type="button"
                         aria-pressed={scope === 'mis'}
+                        className={segmentButton(scope === 'mis')}
                         onClick={() => setScope('mis')}
                     >
                         Mi asistencia
@@ -136,10 +148,15 @@ export default function EventsPage() {
                     </button>
                 </div>
 
-                <div className="mor-part-segment" role="group" aria-label="Tipo de vista">
+                <div
+                    className="inline-flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Tipo de vista"
+                >
                     <button
                         type="button"
                         aria-pressed={view === 'calendario'}
+                        className={segmentButton(view === 'calendario')}
                         onClick={() => setView('calendario')}
                     >
                         <CalendarDays size={20} aria-hidden="true" />
@@ -149,6 +166,7 @@ export default function EventsPage() {
                     <button
                         type="button"
                         aria-pressed={view === 'lista'}
+                        className={segmentButton(view === 'lista')}
                         onClick={() => setView('lista')}
                     >
                         <List size={20} aria-hidden="true" />
@@ -158,7 +176,7 @@ export default function EventsPage() {
             </div>
 
             {view === 'calendario' ? (
-                <div className="mor-part-layout">
+                <div className={listColumns}>
                     <Card>
                         <EventCalendar
                             year={cursor.year}
@@ -190,7 +208,7 @@ export default function EventsPage() {
                 />
             )}
 
-            <p className="mor-part-note">
+            <p className={note}>
                 Datos de demostración. No se publican eventos ni asistencias reales.
             </p>
         </section>

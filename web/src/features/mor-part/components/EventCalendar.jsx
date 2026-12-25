@@ -1,27 +1,18 @@
 import { Link } from 'react-router';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import {
-    MONTH_NAMES,
-    getEventDay,
-    getEventPath,
-} from '../data/mockEvents.js';
+import { IconButton } from '../../../shared/components/IconButton.jsx';
+import { buildMonthGrid } from '../../../shared/lib/calendar.js';
+import { cn } from '../../../shared/lib/cn.js';
+import { MONTH_NAMES, getEventPath } from '../data/mockEvents.js';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-// La semana inicia en lunes. Se completan las filas con celdas vacías.
-function buildCells(year, month) {
-    const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-    const total = new Date(year, month + 1, 0).getDate();
-    const cells = [];
+const cell =
+    'flex min-h-[76px] min-w-0 flex-col gap-1 rounded-lg p-1.5 max-[640px]:min-h-[60px] max-[640px]:p-1';
 
-    for (let i = 0; i < offset; i += 1) cells.push(null);
-    for (let day = 1; day <= total; day += 1) cells.push(day);
-    while (cells.length % 7 !== 0) cells.push(null);
-
-    return cells;
-}
-
+// Calendario mensual con eventos. `month` es el índice 0-11.
+// La cuadrícula (semana desde el lunes) viene de shared/lib/calendar.js.
 export default function EventCalendar({
     year,
     month,
@@ -30,75 +21,83 @@ export default function EventCalendar({
     onPrevious,
     onNext,
 }) {
-    const cells = buildCells(year, month);
+    const days = buildMonthGrid(year, month).flat();
     const monthName = MONTH_NAMES[month];
 
     return (
-        <div className="mor-part-calendar">
-            <header className="mor-part-calendar-header">
-                <h2>
+        <div>
+            <header className="mb-4 flex items-center justify-between gap-3">
+                <h2 className="m-0 text-[22px]">
                     {monthName} {year}
                 </h2>
 
-                <div className="mor-part-calendar-nav">
-                    <button
-                        type="button"
-                        className="mor-part-icon-button"
-                        aria-label="Mes anterior"
+                <div className="flex gap-2">
+                    <IconButton
+                        variant="secondary"
+                        icon={ChevronLeft}
+                        label="Mes anterior"
+                        className="text-primary"
                         onClick={onPrevious}
-                    >
-                        <ArrowLeft size={20} aria-hidden="true" />
-                    </button>
-
-                    <button
-                        type="button"
-                        className="mor-part-icon-button"
-                        aria-label="Mes siguiente"
+                    />
+                    <IconButton
+                        variant="secondary"
+                        icon={ChevronRight}
+                        label="Mes siguiente"
+                        className="text-primary"
                         onClick={onNext}
-                    >
-                        <ArrowRight size={20} aria-hidden="true" />
-                    </button>
+                    />
                 </div>
             </header>
 
-            <div className="mor-part-weekdays" aria-hidden="true">
+            <div
+                aria-hidden="true"
+                className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-sm font-semibold text-muted"
+            >
                 {WEEKDAYS.map((name) => (
                     <span key={name}>{name}</span>
                 ))}
             </div>
 
-            <ol className="mor-part-days" aria-label={`Días de ${monthName} ${year}`}>
-                {cells.map((day, index) => {
-                    if (day === null) {
+            <ol
+                aria-label={`Días de ${monthName} ${year}`}
+                className="m-0 grid list-none grid-cols-7 gap-1.5 p-0"
+            >
+                {days.map((day) => {
+                    if (!day.inMonth) {
                         return (
                             <li
-                                key={`empty-${index}`}
-                                className="mor-part-day mor-part-day--empty"
+                                key={day.iso}
                                 aria-hidden="true"
+                                className={cn(cell, 'bg-canvas')}
                             />
                         );
                     }
 
-                    const dayEvents = events.filter(
-                        (event) => getEventDay(event) === day
-                    );
+                    const dayEvents = events.filter((event) => event.date === day.iso);
 
                     return (
-                        <li key={day} className="mor-part-day">
-                            <span className="mor-part-day-number">{day}</span>
+                        <li
+                            key={day.iso}
+                            className={cn(cell, 'border border-line bg-surface')}
+                        >
+                            <span className="font-bold">{day.day}</span>
 
                             {dayEvents.map((event) => (
                                 <Link
                                     key={event.id}
                                     to={getEventPath(event.id)}
-                                    className={`mor-part-chip${attendingIds.includes(event.id)
-                                            ? ' mor-part-chip--attending'
-                                            : ''
-                                        }`}
-                                    aria-label={`${event.title}, ${day} de ${monthName.toLowerCase()}`}
+                                    aria-label={`${event.title}, ${day.day} de ${monthName.toLowerCase()}`}
+                                    className={cn(
+                                        'flex min-w-0 flex-col rounded-md px-1.5 py-0.5 text-xs leading-tight text-ink no-underline hover:outline-2 hover:outline-primary',
+                                        attendingIds.includes(event.id)
+                                            ? 'bg-success-soft'
+                                            : 'bg-primary-soft',
+                                    )}
                                 >
-                                    <strong>{event.shortTitle}</strong>
-                                    <span>{event.start ?? 'Por definir'}</span>
+                                    <strong className="truncate">{event.shortTitle}</strong>
+                                    <span className="truncate text-muted max-[640px]:hidden">
+                                        {event.start ?? 'Por definir'}
+                                    </span>
                                 </Link>
                             ))}
                         </li>

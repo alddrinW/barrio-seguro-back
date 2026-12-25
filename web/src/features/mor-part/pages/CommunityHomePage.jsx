@@ -1,8 +1,7 @@
 import { Lock, Megaphone, Users, Vote, Wrench } from 'lucide-react';
 
 import CommunityCard from '../components/CommunityCard.jsx';
-
-import '../styles/mor-part.css';
+import { page } from '../ui.js';
 
 // Destino provisional: el catálogo del módulo COMUNIDAD.
 // Se reemplazará cuando se integren las pantallas 41, 42, 43 y de solicitudes.
@@ -37,10 +36,12 @@ const communitySections = [
 
 export default function CommunityHomePage() {
     return (
-        <section className="mor-part-page" aria-labelledby="mor-part-community-heading">
-            <h1 id="mor-part-community-heading">Comunidad</h1>
+        <section className={page} aria-labelledby="mor-part-community-heading">
+            <h1 id="mor-part-community-heading" className="m-0">
+                Comunidad
+            </h1>
 
-            <ul className="mor-part-community-grid">
+            <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 max-[800px]:grid-cols-1">
                 {communitySections.map((section) => (
                     <li key={section.id}>
                         <CommunityCard
@@ -53,7 +54,7 @@ export default function CommunityHomePage() {
                 ))}
             </ul>
 
-            <p className="mor-part-community-privacy">
+            <p className="m-0 flex items-center gap-2 text-sm text-muted">
                 <Lock size={18} aria-hidden="true" />
                 No se publican direcciones de viviendas ni listas privadas de asistentes.
             </p>
