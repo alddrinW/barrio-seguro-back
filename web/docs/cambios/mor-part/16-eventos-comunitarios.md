@@ -39,7 +39,6 @@ Permitir al morador consultar los eventos comunitarios del mes en un calendario 
 | `web/src/features/mor-part/components/EventList.jsx` | Creado | Lista de eventos con mensaje de vacío |
 | `web/src/features/mor-part/components/EventCard.jsx` | Creado | Tarjeta de evento con fecha, hora, lugar y estado |
 | `web/src/features/mor-part/data/mockEvents.js` | Creado | Eventos ficticios y funciones de formato |
-| `web/src/features/mor-part/styles/mor-part.css` | Creado | Estilos del módulo |
 | `web/src/features/mor-part/Module.jsx` | Modificado | Accesos a las pantallas implementadas |
 | `web/src/features/mor-part/README.md` | Modificado | Estructura y rutas de visualización |
 | `web/src/app/layouts/ResidentLayoutPreview.jsx` | Modificado | Importa `EventsPage` y la muestra en la sección `eventos` |

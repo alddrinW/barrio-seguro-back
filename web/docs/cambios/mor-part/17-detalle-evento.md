@@ -38,7 +38,6 @@ No aplica.
 | `web/src/features/mor-part/modals/CancelAttendanceModal.jsx` | Creado | Modal 32A con `<dialog>` nativo |
 | `web/src/features/mor-part/pages/EventsPage.jsx` | Creado | Controla el detalle y la asistencia (ver `16-eventos-comunitarios.md`) |
 | `web/src/features/mor-part/data/mockEvents.js` | Creado | Datos y funciones de formato compartidos con la pantalla 16 |
-| `web/src/features/mor-part/styles/mor-part.css` | Creado | Estilos compartidos con la pantalla 16 |
 
 ## 6. Cambios respecto a los wireframes
 | Diseño original | Cambio | Justificación |

@@ -32,7 +32,6 @@ Dar al morador un punto de entrada a las funciones de participación comunitaria
 |---|---|---|
 | `web/src/features/mor-part/pages/CommunityHomePage.jsx` | Creado | Pantalla 23 con las cuatro tarjetas y la nota de privacidad |
 | `web/src/features/mor-part/components/CommunityCard.jsx` | Creado | Tarjeta de acceso con icono, título y descripción |
-| `web/src/features/mor-part/styles/mor-part.css` | Modificado | Estilos de la cuadrícula y las tarjetas de comunidad |
 | `web/src/features/mor-part/Module.jsx` | Modificado | Acceso a la pantalla 23 |
 | `web/src/features/mor-part/README.md` | Modificado | La referencia 23 pasa a implementada |
 | `web/src/app/layouts/ResidentLayoutPreview.jsx` | Modificado | Importa `CommunityHomePage` y la muestra en la sección `comunidad` |
